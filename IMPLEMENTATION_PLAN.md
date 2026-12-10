@@ -70,9 +70,21 @@ Migration `006_krafttraining.sql` (in Supabase ausgeführt; nur additive Spalten
 
 Bewusst offen: Kalender zeigt nur eigene Einträge (Partner-Ansicht folgt in Phase 5); Kalenderzellen sind bei 320 px ca. 36 px breit (Höhe 44 px); keine Übungsvideos/-bilder.
 
-### Phase 3 – Laufen und Schritte ⬜
+### Phase 3 – Laufen und Schritte ✅ (2026-12-10)
 
-Lauftracker auf `activities` (Lauftyp, Höhenmeter, Puls als neue Spalten), Rekorde nur aus echten Distanzen. Schritte-Vollausbau, Apple-Health-Import per Kurzbefehl über eine Supabase Edge Function mit gehashtem, widerrufbarem Import-Token.
+Migration `007_laufen_schritte.sql` (in Supabase ausgeführt; rein additiv).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Migration 007 | ✅ | `activities` + duration_sec, run_type, elevation_m, avg_hr; `steps` + source; `import_tokens` (nur Hash, nur Besitzer liest); Funktionen create/revoke_import_token, import_steps |
+| Lauflogik + Tests | ✅ | `src/lib/running.ts`: Zeit-Eingabe, Pace, Rekorde nur aus echten Distanzen (D bis D + 3 %), längster Lauf, schnellste Pace ab 3 km, Wochenkilometer |
+| Schritte-Logik + Tests | ✅ | `src/lib/steps.ts`: Reihe mit Lücken (null ≠ 0), Durchschnitt, Zieltage, Serie, Bestwert; 19 Tests in `src/lib/phase3.test.ts` (gesamt 76) |
+| Lauf-UI | ✅ | Training → Laufen: Statistik, Wochenbalken, Rekorde, Liste, Bearbeiten, Löschen mit Rückgängig; Schnelleintrag „Joggen“ nutzt dasselbe Formular (keine zweite Datenquelle) |
+| Schritte-Vollausbau | ✅ | Widget mit Serie und Herkunft, Verlauf 7/30 Tage mit Ziellinie |
+| Kurzbefehl-Import | ✅ | Ohne Edge Function: `security definer`-Funktion `import_steps` per REST mit anon-Key + persönlichem Schlüssel; getestet: gültig 200, falsch/widerrufen 403, Datum/Grenzen 400, Tabelle ohne Login nicht lesbar |
+| Getestet im Browser | ✅ | 320/375/390/430 px, Testkonto (gelöscht). **Nicht** auf einem echten iPhone getestet, Kurzbefehl nicht real durchgespielt. |
+
+Abweichung vom Plan: statt Edge Function eine Postgres-Funktion (weniger bewegliche Teile, kein Deploy, gleiche Sicherheit: Hash, Widerruf, nur Schritte). Bewusst offen: Läufe erscheinen noch nicht im Trainingskalender (kommt mit dem gemeinsamen Kalender in Phase 5); keine GPS-Aufzeichnung (bewusst, nur Eintragen); keine Rate-Begrenzung für import_steps über die Supabase-Grenzen hinaus.
 
 ### Phase 4 – Ernährung ⬜
 
@@ -103,10 +115,14 @@ Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übe
 
 ## Nächster Schritt
 
-**Phase 3 – Laufen und Schritte**, beginnend mit:
-1. `QuickActivity.tsx`, `ActivityHistory.tsx`, `lib/activities.ts` und `components/health/Steps.tsx` lesen
-2. Migration `007_laufen_schritte.sql`: `activities` um Lauftyp, Höhenmeter, Puls (optional) erweitern; Import-Token-Tabelle (gehashter Token, widerrufbar) für den Schritte-Import
-3. Lauflogik mit Tests (Pace, Rekorde nur aus echten Distanzen), dann Schritte-Vollausbau und Kurzbefehl-Import über eine Edge Function (kostenlos im Free-Tier)
+**Phase 4 – Ernährung**, beginnend mit:
+1. `RecipesPage.tsx`, `data/recipes.json`, Migration 003 (Rezepte, Favoriten) lesen
+2. Migration `008_ernaehrung.sql`: Speiseplan (Tag × Mahlzeit → Rezept), Einkaufsliste, eigene Rezepte (Besitzer, Foto im Storage), Rezept-Swipes für das Matching
+3. Logik mit Tests: Zutaten zusammenfassen (Einheiten umrechnen), Match nur bei beidseitigem Herz
+
+### Archiv: Phase 3 Start
+
+Phase 3 begann mit Migration 007 (rein additiv, vor dem UI ausgeführt), dann Logik + Tests, dann UI.
 
 ### Archiv: Phase 2 Start
 

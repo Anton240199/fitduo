@@ -127,7 +127,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
       case 'routinen':
         return <RoutinesWidget health={health} />;
       case 'schritte':
-        return <StepsWidget health={health} goal={profile.steps_goal ?? DEFAULT_STEPS_GOAL} onGoal={(n) => updateProfile({ steps_goal: n })} />;
+        return <StepsWidget userId={userId} health={health} goal={profile.steps_goal ?? DEFAULT_STEPS_GOAL} onGoal={(n) => updateProfile({ steps_goal: n })} />;
       case 'workout':
         return (
           <div className="card stack">

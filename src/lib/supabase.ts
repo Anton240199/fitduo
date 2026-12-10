@@ -8,6 +8,10 @@ const anonKey = clean(import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 export const isConfigured = Boolean(url && anonKey && !url.includes('dein-projekt'));
 
+/** Öffentliche Projekt-URL und anon-Key (stehen ohnehin im App-Bundle; z. B. für den iPhone-Kurzbefehl) */
+export const publicSupabaseUrl = url ?? '';
+export const publicAnonKey = anonKey ?? '';
+
 export const supabase: SupabaseClient = isConfigured
   ? createClient(url!, anonKey!, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },

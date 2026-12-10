@@ -68,7 +68,7 @@ export function useHealth(userId: string) {
       supabase.from('routine_step_logs').select('step_id, date').eq('user_id', userId).gte('date', from),
       supabase.from('habits').select('*').eq('user_id', userId).order('created_at'),
       supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).gte('date', from),
-      supabase.from('steps').select('id, user_id, day, steps, updated_at').eq('user_id', userId).gte('day', from).order('day'),
+      supabase.from('steps').select('id, user_id, day, steps, updated_at, source').eq('user_id', userId).gte('day', from).order('day'),
     ]);
     const results = [c, w, s, sl, r, st, stl, h, hl, sd];
     const err = results.find((x) => x.error)?.error;
@@ -293,8 +293,8 @@ export function useHealth(userId: string) {
     setError(null);
     const { data: saved, error } = await supabase
       .from('steps')
-      .upsert({ user_id: userId, day, steps }, { onConflict: 'user_id,day' })
-      .select('id, user_id, day, steps, updated_at')
+      .upsert({ user_id: userId, day, steps, source: 'manuell' }, { onConflict: 'user_id,day' })
+      .select('id, user_id, day, steps, updated_at, source')
       .single();
     if (error) return errorText(error);
     patch((d) => ({ ...d, stepsDays: [...d.stepsDays.filter((x) => x.day !== day), saved as StepsDay] }));

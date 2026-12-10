@@ -11,7 +11,8 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
 - **Wasser:** Tagesziel, Schnellbuttons 250/500/750 ml, eigene Mengen, Getränkeart, letzten Eintrag rückgängig, Einträge bearbeiten/löschen und nachtragen, animiertes Glas, Wochen-/Monatsübersicht mit Zieltagen
 - **Supplements:** Name, Marke, Dosierung als Freitext, eine oder mehrere Einnahmezeiten, Wochentage, Start, Notiz, Vorlagen (ohne Dosierungsempfehlung), Abhaken per Tap, Quote der letzten 30 Tage, Archiv
 - **Routinen:** Morgen-, Abend- oder eigene Routine mit Schritten (Reihenfolge per ↑/↓), optional verknüpft mit Gewohnheit, Supplement, Wasser oder Check-in. Ein verknüpfter Schritt trägt direkt dort ein – kein doppelter Eintrag. Geführter Modus mit Timer, Abschlussanimation, Routinen-Streak.
-- **Schritte:** Tageswert von Hand eintragen (ersetzt, addiert nicht), Schrittziel, Ring. Import per iPhone-Kurzbefehl folgt.
+- **Schritte:** Tageswert von Hand oder automatisch per iPhone-Kurzbefehl (ersetzt, addiert nicht), Schrittziel, Ring, Serie „Ziel erreicht“, Verlauf über 7/30 Tage mit Durchschnitt und Bestwert. Einrichtung siehe [Schritte](#schritte).
+- **Laufen** (Training → Laufen): Lauf mit Distanz und Zeit eintragen, Pace live, Art des Laufs, optional Höhenmeter und Puls. Kilometer pro Woche, Rekorde für 1 km, 5 km, 10 km, Halbmarathon und Marathon – nur aus Läufen, die wirklich so lang waren (bis 3 % länger wegen GPS), nichts hochgerechnet. Dazu längster Lauf und schnellste Pace. Bearbeiten, Löschen mit „Rückgängig“. Läufe sind normale Aktivitäten (Typ „Joggen“), der Schnelleintrag auf „Heute“ nutzt dasselbe Formular.
 - **Gewohnheiten (Habit-Tracker):** „Tun“ (z. B. Wasser trinken) und „Lassen“ (z. B. keine Süßigkeiten), Rhythmus täglich, an bestimmten Wochentagen oder X-mal pro Woche. Abhaken per Tap auf „Heute“ (zweiter Tap macht es rückgängig, gestern lässt sich nachtragen), Tageszähler mit Fortschrittsring, Streaks mit Flamme, Meilensteine bei 3/7/14/30/60/100 mit Konfetti, Detailansicht mit Erfolgsquote und Kalender-Raster, Archiv statt Löschen. Vorschläge zum Anlegen mit einem Tap.
 - **Training:** Trainingspläne mit Wiederholungsbereich und Satzpause, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe). Abgeschlossene Workouts erscheinen automatisch als Aktivität „Krafttraining“. Dazu:
   - **Satzpausentimer** nach jedem abgehakten Satz (läuft über einen Zeitstempel weiter, auch nach Neuladen oder Sperrbildschirm), ±15 s, überspringen, Vibration am Ende (wo das Gerät es unterstützt)
@@ -103,7 +104,7 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
-| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
@@ -127,6 +128,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/004_habits.sql`](supabase/migrations/004_habits.sql) | 004 – habits, habit_logs, Funktion berlin_today() |
 | [`supabase/migrations/005_gesundheit_dashboard.sql`](supabase/migrations/005_gesundheit_dashboard.sql) | 005 – checkins, water_logs, supplements, supplement_logs, routines, routine_steps, routine_step_logs; Profilfelder water_goal_ml, steps_goal, dashboard_layout |
 | [`supabase/migrations/006_krafttraining.sql`](supabase/migrations/006_krafttraining.sql) | 006 – Muskelgruppen/Equipment/Bewegung/Ort für exercises, Pause und Wiederholungsbereich für plan_exercises, Aufwärmsatz und RPE für sets, calendar_events |
+| [`supabase/migrations/007_laufen_schritte.sql`](supabase/migrations/007_laufen_schritte.sql) | 007 – Laufdetails für activities (duration_sec, run_type, elevation_m, avg_hr), Herkunft für steps, import_tokens, Funktionen create_import_token, revoke_import_token, import_steps |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -181,6 +183,15 @@ Fehlt die Migration, zeigt „Heute“ an Stelle der neuen Widgets einen Hinweis
 
 Die Migration ergänzt nur Spalten mit Standardwerten und eine neue Tabelle; bestehende Daten bleiben unverändert. (Im Projekt ist sie bereits ausgeführt.)
 
+### Migration 007 ausführen (Laufen und Schritte-Import)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/007_laufen_schritte.sql` einfügen → **Run**.
+3. Beim Hinweis „Potential issue detected“ → **Run query** wählen (betrifft nur `revoke`/`drop policy if exists` an der neuen Tabelle).
+4. Am Ende zeigt das Ergebnis `activity_cols 4 · steps_source 1 · token_policies 1 · functions 3`.
+
+Voraussetzung ist die Erweiterung `pgcrypto` im Schema `extensions` (bei Supabase standardmäßig aktiv). Rein additiv; im Projekt bereits ausgeführt.
+
 ### Krafttraining: wie gerechnet wird
 
 Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe Dienste:
@@ -207,6 +218,7 @@ Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe
 | --- | --- | --- |
 | Aktivitäten, Pläne, Workouts, eigene Typen/Übungen, Schritte | lesen + schreiben | nur lesen |
 | Trainingskalender (geplante Trainings, Ruhetage, Termine) | lesen + schreiben | nur lesen (für den späteren gemeinsamen Kalender) |
+| Import-Schlüssel für Schritte | nur Hinweis (letzte 4 Zeichen), anlegen/widerrufen über die App | nichts |
 | Gewicht & Körpermaße | lesen + schreiben | nur die Veränderung in % (über `weight_change_percent`) |
 | Fortschrittsfotos | lesen + schreiben | nur Fotos mit Sichtbarkeit „Für Partner“ |
 | Anstupsen-Nachrichten | Absender und Empfänger | |
@@ -225,8 +237,17 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `007_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `008_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ### Schritte
 
-Die Tabelle `steps` (ein Eintrag pro Tag und Person: `day`, `steps`) wird auf „Heute“ angezeigt und lässt sich von Hand füllen. Der Import per iPhone-Kurzbefehl folgt in Phase 3.
+Die Tabelle `steps` (ein Eintrag pro Tag und Person: `day`, `steps`, `source`) wird auf „Heute“ angezeigt. Werte kommen von Hand oder per iPhone-Kurzbefehl; beide ersetzen den Tageswert.
+
+**Import per Kurzbefehl (ohne Server, ohne Kosten):**
+
+- In der App: „Heute“ → Schritte → **Verlauf** → „Automatisch vom iPhone“ → **Schlüssel erstellen**. Dort steht auch die Schritt-für-Schritt-Anleitung für die Kurzbefehle-App.
+- Der Kurzbefehl ruft `POST <Projekt-URL>/rest/v1/rpc/import_steps` auf, mit Header `apikey` (öffentlicher anon-Key) und JSON `{"p_token": "…", "p_steps": 8421}`, optional `"p_day": "2026-12-09"`.
+- Die Datenbankfunktion `import_steps` prüft den Schlüssel, erlaubt nur heute und die letzten 7 Tage (Berliner Zeit) und Werte von 0 bis 200.000.
+- Gespeichert wird nur der SHA-256-Hash des Schlüssels (Tabelle `import_tokens`, nur für den Besitzer lesbar). Der Klartext erscheint genau einmal. Widerrufen geht in der App; höchstens 5 aktive Schlüssel.
+- Eine Edge Function ist dafür nicht nötig: Die Prüfung läuft komplett in Postgres (`security definer`), der Schlüssel kann nur Schritte schreiben.
+- Ehrlich: Die Kurzbefehl-Schritte sind nach Apple-Bezeichnungen beschrieben, aber nicht auf einem echten iPhone durchgespielt. Der Aufruf selbst ist getestet (gültig, ungültig, widerrufen, Datum, Grenzwerte).

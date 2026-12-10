@@ -3,6 +3,8 @@ import { supabase, errorText } from '../lib/supabase';
 import { DEFAULT_ACTIVITY_TYPES, DISTANCE_TYPES, DURATION_PRESETS } from '../lib/activities';
 import { INTENSITY_LABELS, type ActivityType, type Intensity } from '../lib/types';
 import { parseDecimal, todayISO } from '../lib/format';
+import { isRun } from '../lib/running';
+import RunForm from './running/RunForm';
 
 interface Props {
   userId: string;
@@ -26,6 +28,7 @@ export default function QuickActivity({ userId, onClose }: Props) {
   const [newType, setNewType] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [runRecords, setRunRecords] = useState<string[] | null>(null);
 
   useEffect(() => {
     supabase
@@ -91,8 +94,8 @@ export default function QuickActivity({ userId, onClose }: Props) {
       <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Aktivität hinzufügen">
         <div className="card-head">
           <div className="card-title">{type ?? 'Was hast du gemacht?'}</div>
-          <button className="btn-link" onClick={() => (type ? setType(null) : onClose(false))} disabled={busy}>
-            {type ? '‹ Typ ändern' : 'Schließen'}
+          <button className="btn-link" onClick={() => (runRecords ? onClose(true) : type ? setType(null) : onClose(false))} disabled={busy}>
+            {runRecords ? 'Schließen' : type ? '‹ Typ ändern' : 'Schließen'}
           </button>
         </div>
 
@@ -113,7 +116,18 @@ export default function QuickActivity({ userId, onClose }: Props) {
           </>
         )}
 
-        {type && (
+        {type && isRun({ type }) && !runRecords && (
+          <RunForm userId={userId} type={type} onBusy={setBusy} onSaved={(_, rec) => (rec.length ? setRunRecords(rec) : onClose(true))} />
+        )}
+        {runRecords && (
+          <div className="stack">
+            <p className="card-title">🏆 Neuer Rekord!</p>
+            <p>{runRecords.join(' · ')}</p>
+            <button className="btn" onClick={() => onClose(true)}>Fertig</button>
+          </div>
+        )}
+
+        {type && !isRun({ type }) && (
           <div className="stack">
             <div>
               <div className="label">Dauer</div>

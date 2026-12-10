@@ -7,6 +7,7 @@ import ExerciseLibrary from '../components/ExerciseLibrary';
 import PlanGenerator from '../components/training/PlanGenerator';
 import TrainingCalendar from '../components/training/TrainingCalendar';
 import TrainingAnalysis from '../components/training/TrainingAnalysis';
+import RunSection from '../components/running/RunSection';
 import { formatClock } from '../lib/strength';
 
 type View =
@@ -16,9 +17,10 @@ type View =
   | { kind: 'exercises' }
   | { kind: 'generator' };
 
-type Section = 'plaene' | 'kalender' | 'analyse';
+type Section = 'plaene' | 'laufen' | 'kalender' | 'analyse';
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'plaene', label: 'Pläne' },
+  { id: 'laufen', label: 'Laufen' },
   { id: 'kalender', label: 'Kalender' },
   { id: 'analyse', label: 'Analyse' },
 ];
@@ -136,6 +138,7 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
 
       {section === 'kalender' && plans && <TrainingCalendar userId={userId} plans={plans} onStart={start} />}
       {section === 'analyse' && <TrainingAnalysis userId={userId} />}
+      {section === 'laufen' && <RunSection userId={userId} />}
 
       {section === 'plaene' && (
         <>
@@ -178,7 +181,7 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
           )}
           <button className="btn secondary" onClick={() => setView({ kind: 'exercises' })}>Meine Übungen</button>
           <p className="muted small">
-            Abgeschlossene Workouts landen automatisch als „Krafttraining“ in deinen Aktivitäten. Pilates, Laufen &amp; Co. trägst du auf „Heute“ ein.
+            Abgeschlossene Workouts landen automatisch als „Krafttraining“ in deinen Aktivitäten. Läufe mit Pace und Rekorden findest du unter „Laufen“, Pilates &amp; Co. trägst du auf „Heute“ ein.
           </p>
         </>
       )}

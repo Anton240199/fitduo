@@ -40,6 +40,17 @@ export interface StepsDay {
   day: string;
   steps: number;
   updated_at: string;
+  /** ab Migration 007: 'manuell' | 'kurzbefehl' */
+  source?: string;
+}
+
+export interface ImportToken {
+  id: string;
+  label: string;
+  token_hint: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
 }
 
 export interface PlanExercise {
@@ -109,6 +120,11 @@ export interface Activity {
   note: string | null;
   workout_id: string | null;
   created_at: string;
+  // ab Migration 007 (Laufdetails, alle optional)
+  duration_sec?: number | null;
+  run_type?: string | null;
+  elevation_m?: number | null;
+  avg_hr?: number | null;
 }
 
 export interface ActivityType {

@@ -1039,3 +1039,49 @@ button.set-no:not(:disabled) { border-color: var(--border); border-style: dashed
 }
 .row > * { min-width: 0; }
 select { max-width: 100%; }
+
+/* ---------- Ab Phase 3: Laufen und Schritte ---------- */
+.align-start { align-self: flex-start; }
+.run-pace { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 14px; background: var(--card-2); border-radius: 12px; }
+.run-pace strong { font-size: 22px; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+ul.plain.run-list li { padding: 0; }
+.run-row { width: 100%; min-height: 56px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; background: none; border: none; color: var(--text); font: inherit; text-align: left; }
+.run-main, .run-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.run-side { align-items: flex-end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.undo-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px);
+  max-width: 536px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px 4px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 40;
+  animation: fade-up 0.25s ease-out;
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.steps-bars { height: 130px; }
+.bars.bars-30 { grid-template-columns: repeat(30, 1fr); gap: 2px; }
+.bars.bars-30 .bar-track { border-radius: 3px; }
+.bars.bars-30 .bar-label { font-size: 10px; white-space: nowrap; }
+.bars.bars-30 .bar-col { min-height: 0; }
+.token-box { padding: 12px; border: 1px dashed var(--accent); border-radius: 12px; background: var(--accent-soft); }
+.token-code { display: block; padding: 8px 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; word-break: break-all; user-select: all; }
+.token-row { align-items: center; gap: 8px; }
+.token-info { display: flex; flex-direction: column; min-width: 0; }
+.token-actions { display: flex; align-items: center; gap: 4px; }
+.howto summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent-strong); font-weight: 600; }
+.howto-steps { margin: 4px 0 8px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.howto-steps code, .howto code { word-break: break-all; }
+@media (prefers-reduced-motion: reduce) {
+  .undo-toast { animation: none; }
+}.bar-goal.steps-goal { border-top-color: var(--text); opacity: 0.55; z-index: 1; }
+.run-stats .stat-value { font-size: clamp(21px, 7vw, 28px); white-space: nowrap; }

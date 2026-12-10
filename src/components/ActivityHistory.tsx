@@ -3,6 +3,7 @@ import { supabase, errorText } from '../lib/supabase';
 import { INTENSITY_LABELS, type Activity } from '../lib/types';
 import { formatDay, formatMinutes, formatNumber } from '../lib/format';
 import { inLastDays, thisWeek, totalMinutes } from '../lib/activities';
+import { formatPace, isApprox, isRun, paceSec, runKm, runSeconds } from '../lib/running';
 
 /** Alle Aktivitäten (inkl. automatisch erzeugter Krafttrainings) mit Statistik. */
 export default function ActivityHistory({ userId }: { userId: string }) {
@@ -61,6 +62,7 @@ export default function ActivityHistory({ userId }: { userId: string }) {
                 <div className="muted small">
                   {formatDay(a.activity_date)} · {a.duration_min} min
                   {a.distance_km ? ` · ${formatNumber(Number(a.distance_km))} km` : ''}
+                  {isRun(a) && runKm(a) ? ` · ${isApprox(a) ? 'ca. ' : ''}${formatPace(paceSec(runSeconds(a), runKm(a)))}` : ''}
                   {a.intensity ? ` · ${INTENSITY_LABELS[a.intensity]}` : ''}
                 </div>
               </div>
