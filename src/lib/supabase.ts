@@ -1,7 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// Unsichtbare Zeichen (BOM, Leerzeichen, Zeilenumbrüche) entfernen, sonst
+// scheitern die HTTP-Header mit "non ISO-8859-1 code point".
+const clean = (v: string | undefined) => v?.replace(/[^\x21-\x7e]/g, '') || undefined;
+const url = clean(import.meta.env.VITE_SUPABASE_URL);
+const anonKey = clean(import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 export const isConfigured = Boolean(url && anonKey && !url.includes('dein-projekt'));
 
