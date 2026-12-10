@@ -1,0 +1,28 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+export const isConfigured = Boolean(url && anonKey && !url.includes('dein-projekt'));
+
+export const supabase: SupabaseClient = isConfigured
+  ? createClient(url!, anonKey!, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    })
+  : (null as unknown as SupabaseClient);
+
+/** Übersetzt häufige Supabase-Fehlermeldungen ins Deutsche. */
+export function errorText(err: unknown): string {
+  const msg = err && typeof err === 'object' && 'message' in err ? String((err as { message: unknown }).message) : String(err);
+  const map: [RegExp, string][] = [
+    [/invalid login credentials/i, 'E-Mail oder Passwort ist falsch.'],
+    [/email not confirmed/i, 'Bitte bestätige zuerst deine E-Mail-Adresse.'],
+    [/user already registered/i, 'Diese E-Mail ist bereits registriert.'],
+    [/password should be at least/i, 'Das Passwort muss mindestens 6 Zeichen lang sein.'],
+    [/signups not allowed/i, 'Neue Registrierungen sind deaktiviert.'],
+    [/rate limit/i, 'Zu viele Versuche. Bitte warte kurz.'],
+    [/failed to fetch|network/i, 'Keine Verbindung. Bitte prüfe dein Internet.'],
+  ];
+  for (const [re, text] of map) if (re.test(msg)) return text;
+  return msg;
+}

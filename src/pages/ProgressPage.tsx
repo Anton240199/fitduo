@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react';
+import { supabase, errorText } from '../lib/supabase';
+import type { Workout, WorkoutSet } from '../lib/types';
+import { durationMinutes, formatDate, formatNumber, setLabel, startOfWeek } from '../lib/format';
+
+export default function ProgressPage({ userId }: { userId: string }) {
+  const [workouts, setWorkouts] = useState<Workout[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function load() {
+    const { data, error } = await supabase
+      .from('workouts')
+      .select('*, sets(*)')
+      .eq('user_id', userId)
+      .not('finished_at', 'is', null)
+      .order('started_at', { ascending: false })
+      .limit(100);
+    if (error) return setError(errorText(error));
+    setWorkouts(data as Workout[]);
+  }
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  async function remove(w: Workout) {
+    if (!confirm(`Workout vom ${formatDate(w.started_at)} löschen?`)) return;
+    const { error } = await supabase.from('workouts').delete().eq('id', w.id);
+    if (error) return setError(errorText(error));
+    setWorkouts((ws) => ws!.filter((x) => x.id !== w.id));
+  }
+
+  const weekStart = startOfWeek().getTime();
+  const monthAgo = Date.now() - 30 * 24 * 3600 * 1000;
+  const thisWeek = workouts?.filter((w) => new Date(w.started_at).getTime() >= weekStart).length ?? 0;
+  const last30 = workouts?.filter((w) => new Date(w.started_at).getTime() >= monthAgo).length ?? 0;
+
+  return (
+    <>
+      <h1>Fortschritt</h1>
+      <div className="stats">
+        <div className="stat">
+          <div className="stat-value">{workouts ? thisWeek : '–'}</div>
+          <div className="stat-label">diese Woche</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value">{workouts ? last30 : '–'}</div>
+          <div className="stat-label">letzte 30 Tage</div>
+        </div>
+      </div>
+
+      <h2>Verlauf</h2>
+      {error && <p className="error">{error}</p>}
+      {!workouts && !error && <p className="muted">Lädt …</p>}
+      {workouts?.length === 0 && <div className="card muted">Noch keine abgeschlossenen Workouts.</div>}
+
+      {workouts?.map((w) => {
+        const sets = [...(w.sets ?? [])].sort((a, b) => a.exercise_position - b.exercise_position || a.set_number - b.set_number);
+        const volume = sets.reduce((v, s) => v + (s.weight ?? 0) * s.reps, 0);
+        const mins = durationMinutes(w.started_at, w.finished_at);
+        const grouped = sets.reduce<Map<string, WorkoutSet[]>>((m, s) => {
+          m.set(s.exercise_name, [...(m.get(s.exercise_name) ?? []), s]);
+          return m;
+        }, new Map());
+        const isOpen = open === w.id;
+        return (
+          <div className="card" key={w.id}>
+            <button className="history-head" onClick={() => setOpen(isOpen ? null : w.id)} aria-expanded={isOpen}>
+              <div>
+                <div className="card-title">{w.plan_name ?? 'Workout'}</div>
+                <div className="muted small">
+                  {formatDate(w.started_at)} · {sets.length} Sätze{mins ? ` · ${mins} Min.` : ''}
+                  {volume > 0 ? ` · ${formatNumber(Math.round(volume))} kg` : ''}
+                </div>
+              </div>
+              <span className="chevron">{isOpen ? '▴' : '▾'}</span>
+            </button>
+            {isOpen && (
+              <div className="stack history-body">
+                {[...grouped].map(([name, list]) => (
+                  <div key={name}>
+                    <div>{name}</div>
+                    <div className="muted small">{list.map((s) => setLabel(s.weight === null ? null : Number(s.weight), s.reps)).join(' · ')}</div>
+                  </div>
+                ))}
+                <button className="btn small danger" onClick={() => remove(w)}>Workout löschen</button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
