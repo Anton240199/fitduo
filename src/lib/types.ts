@@ -50,6 +50,10 @@ export interface PlanExercise {
   sets: number;
   reps: number;
   position: number;
+  // ab Migration 006
+  rest_seconds?: number;
+  rep_min?: number | null;
+  rep_max?: number | null;
 }
 
 export interface Plan {
@@ -71,6 +75,9 @@ export interface WorkoutSet {
   weight: number | null;
   reps: number;
   created_at: string;
+  // ab Migration 006
+  is_warmup?: boolean;
+  rpe?: number | null;
 }
 
 export interface Workout {
@@ -124,6 +131,25 @@ export interface Exercise {
   user_id: string;
   name: string;
   category: ExerciseCategory;
+  // ab Migration 006
+  primary_muscles?: string[];
+  secondary_muscles?: string[];
+  equipment?: string | null;
+  pattern?: string | null;
+  location?: 'studio' | 'zuhause' | 'beide';
+}
+
+// ab Migration 006
+export type CalendarKind = 'training' | 'ruhetag' | 'termin';
+export interface CalendarEvent {
+  id: string;
+  user_id: string;
+  event_date: string;
+  kind: CalendarKind;
+  title: string | null;
+  plan_id: string | null;
+  note: string | null;
+  created_at: string;
 }
 
 export const MEASURE_FIELDS = [

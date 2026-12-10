@@ -116,7 +116,7 @@ function Shell({ session }: { session: Session }) {
         )}
         {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} onProfile={setProfile} />}
         <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
-        {tab === 'training' && <TrainingPage userId={userId} />}
+        {tab === 'training' && <TrainingPage userId={userId} profile={profile} />}
         {tab === 'rezepte' && <RecipesPage profile={profile} userId={userId} />}
         {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} />}
         {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} />}

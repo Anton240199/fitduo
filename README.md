@@ -13,7 +13,16 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
 - **Routinen:** Morgen-, Abend- oder eigene Routine mit Schritten (Reihenfolge per ↑/↓), optional verknüpft mit Gewohnheit, Supplement, Wasser oder Check-in. Ein verknüpfter Schritt trägt direkt dort ein – kein doppelter Eintrag. Geführter Modus mit Timer, Abschlussanimation, Routinen-Streak.
 - **Schritte:** Tageswert von Hand eintragen (ersetzt, addiert nicht), Schrittziel, Ring. Import per iPhone-Kurzbefehl folgt.
 - **Gewohnheiten (Habit-Tracker):** „Tun“ (z. B. Wasser trinken) und „Lassen“ (z. B. keine Süßigkeiten), Rhythmus täglich, an bestimmten Wochentagen oder X-mal pro Woche. Abhaken per Tap auf „Heute“ (zweiter Tap macht es rückgängig, gestern lässt sich nachtragen), Tageszähler mit Fortschrittsring, Streaks mit Flamme, Meilensteine bei 3/7/14/30/60/100 mit Konfetti, Detailansicht mit Erfolgsquote und Kalender-Raster, Archiv statt Löschen. Vorschläge zum Anlegen mit einem Tap.
-- **Training:** Trainingspläne, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe), eigene Übungen mit Kategorie. Abgeschlossene Workouts erscheinen automatisch als Aktivität „Krafttraining“.
+- **Training:** Trainingspläne mit Wiederholungsbereich und Satzpause, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe). Abgeschlossene Workouts erscheinen automatisch als Aktivität „Krafttraining“. Dazu:
+  - **Satzpausentimer** nach jedem abgehakten Satz (läuft über einen Zeitstempel weiter, auch nach Neuladen oder Sperrbildschirm), ±15 s, überspringen, Vibration am Ende (wo das Gerät es unterstützt)
+  - **Progressionsvorschlag** pro Übung mit Begründung (doppelte Progression: erst Wiederholungen, dann Gewicht; zweimal unter dem Bereich → ca. 10 % leichter), per „Übernehmen“ in die Sätze
+  - **Aufwärmsätze** (Satznummer antippen oder „+ Aufwärmsatz“) und optionale **RPE**-Angabe; Aufwärmsätze zählen nicht für Rekorde, Volumen und Vorschläge
+  - **Rekorde** (schwerstes Gewicht, geschätztes 1RM nach Epley, meiste Wiederholungen mit einem Gewicht, bester Satz) mit Hinweis und Zusammenfassung am Ende
+  - **Übung tauschen** im laufenden Workout (ähnliche Muskeln und Bewegung, Plan bleibt gleich)
+  - **Plan-Generator** (2–5 Tage, Studio/Zuhause, Erfahrung, Ziel) inklusive Termine im Kalender
+  - **Kalender** mit erledigten Workouts, geplanten Trainings, Ruhetagen und Terminen
+  - **Analyse**: Sätze/Tonnage/Workouts der letzten 8 Wochen, **Muskel-Heatmap** (vorne/hinten), Verlauf und Bestwerte pro Übung
+  - **Übungsliste** mit 56 Übungen (Muskelgruppen, Equipment, Ort) und eigene Übungen mit Muskelzuordnung
 - **Fortschritt:** Wochenübersicht aller Gewohnheiten, Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
 - **Rezepte („Empfehlungen“):** 31 gesunde Alltagsgerichte (Frühstück, Mittag, Abend, Snacks; max. 40 Min). Filter nach Kategorie und Tags, Suche, Sortierung nach Eiweiß, Kalorien oder Zeit, Detailansicht mit Zutaten für 2 Portionen, Zubereitung, ca.-Nährwerten und Quelle. Favoriten per Herz. Wer im Profil ein Kalorien- oder Eiweißziel einträgt, sieht Hinweise wie „Passt zu deinem Eiweißziel“.
 - **Wir:** Vergleich der letzten 7/30 Tage, Streaks, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge mit Punktestand, Aktivitäts-Feed (inkl. Meilensteinen freigegebener Gewohnheiten), freigegebene Fotos und Gewohnheiten mit Streak, „Anstupsen“
@@ -94,7 +103,7 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
-| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
@@ -117,6 +126,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/003_recipes.sql`](supabase/migrations/003_recipes.sql) | 003 – recipes (31 Rezepte), recipe_favorites |
 | [`supabase/migrations/004_habits.sql`](supabase/migrations/004_habits.sql) | 004 – habits, habit_logs, Funktion berlin_today() |
 | [`supabase/migrations/005_gesundheit_dashboard.sql`](supabase/migrations/005_gesundheit_dashboard.sql) | 005 – checkins, water_logs, supplements, supplement_logs, routines, routine_steps, routine_step_logs; Profilfelder water_goal_ml, steps_goal, dashboard_layout |
+| [`supabase/migrations/006_krafttraining.sql`](supabase/migrations/006_krafttraining.sql) | 006 – Muskelgruppen/Equipment/Bewegung/Ort für exercises, Pause und Wiederholungsbereich für plan_exercises, Aufwärmsatz und RPE für sets, calendar_events |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -162,6 +172,25 @@ Fehlt die Migration, zeigt „Heute“ an Stelle der Gewohnheiten einen Hinweis.
 
 Fehlt die Migration, zeigt „Heute“ an Stelle der neuen Widgets einen Hinweis. (Im Projekt ist sie bereits ausgeführt.)
 
+### Migration 006 ausführen (Krafttraining)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/006_krafttraining.sql` einfügen → **Run**.
+3. Beim Hinweis „Potential issues detected“ → **Run and enable RLS** wählen.
+4. Am Ende zeigt das Ergebnis `exercises_cols 5 · plan_cols 3 · set_cols 2 · calendar_policies 4`.
+
+Die Migration ergänzt nur Spalten mit Standardwerten und eine neue Tabelle; bestehende Daten bleiben unverändert. (Im Projekt ist sie bereits ausgeführt.)
+
+### Krafttraining: wie gerechnet wird
+
+Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe Dienste:
+
+- **Geschätztes 1RM** = Gewicht × (1 + Wdh./30) (Epley), nur bis 12 Wiederholungen.
+- **Rekord** erst ab dem zweiten Mal (das erste Mal ist der Startwert). Aufwärmsätze zählen nie.
+- **Vorschlag**: Alle Arbeitssätze am oberen Ende des Bereichs (und kein RPE 10) → Gewicht + Schritt (Langhantel 2,5 kg, Kurzhantel 2 kg, Maschine/Kabel 5 kg, Isolationsübungen kleiner). Zweimal in Folge unter dem Bereich → ca. 10 % leichter. Sonst gleiches Gewicht, eine Wiederholung mehr.
+- **Muskel-Heatmap**: Hauptmuskel = 1 Satz, Nebenmuskel = ½. Stufen: 0 / unter 5 / unter 10 / 10–20 / über 20 Sätze pro Woche (grobe Orientierung, kein fester Wert).
+- Die eingebaute Übungsliste steht im Code ([`src/lib/exerciseCatalog.ts`](src/lib/exerciseCatalog.ts)); Übungen werden über den Namen (inkl. englischer Namen) erkannt.
+
 ### Gewohnheiten: wie gezählt wird
 
 - **Tagesgrenze** ist Mitternacht in Berlin (Europe/Berlin), nicht UTC – in der App und in der Datenbank (`berlin_today()`).
@@ -177,6 +206,7 @@ Fehlt die Migration, zeigt „Heute“ an Stelle der neuen Widgets einen Hinweis
 | Daten | Ich | Partner |
 | --- | --- | --- |
 | Aktivitäten, Pläne, Workouts, eigene Typen/Übungen, Schritte | lesen + schreiben | nur lesen |
+| Trainingskalender (geplante Trainings, Ruhetage, Termine) | lesen + schreiben | nur lesen (für den späteren gemeinsamen Kalender) |
 | Gewicht & Körpermaße | lesen + schreiben | nur die Veränderung in % (über `weight_change_percent`) |
 | Fortschrittsfotos | lesen + schreiben | nur Fotos mit Sichtbarkeit „Für Partner“ |
 | Anstupsen-Nachrichten | Absender und Empfänger | |
@@ -195,7 +225,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `006_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `007_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ### Schritte
 

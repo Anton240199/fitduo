@@ -48,10 +48,27 @@ Migration `005_gesundheit_dashboard.sql` (in Supabase ausgeführt).
 
 Offen/bewusst verschoben: Check-in-/Wasser-Auswertung als eigener Bereich in „Fortschritt“ (aktuell als Sheets an den Widgets); Drag-and-drop (Hoch/Runter-Buttons umgesetzt).
 
-### Phase 2 – Krafttraining ⬜
+### Phase 2 – Krafttraining ✅ (2026-12-10)
 
-Satzpausentimer (Timestamp-basiert), Progressive Overload (regelbasiert, mit Begründung), PRs (inkl. geschätztem 1RM), Muskelgruppen-Heatmap (eigene SVG), Trainingskalender (gemeinsame Kalender-Struktur, später auch für Phase 5), Trainingsanalyse, Übungsalternativen, Plan-Generator.
-Abhängigkeiten: `exercises` braucht primäre/sekundäre Muskelgruppen, Equipment, Bewegungsmuster; `sets` braucht `is_warmup`, optional `rpe`/`rir`; Kalender-Tabelle `calendar_events`.
+Migration `006_krafttraining.sql` (in Supabase ausgeführt; nur additive Spalten mit Standardwerten + neue Tabelle).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Datenmodell + Migration 006 | ✅ | `exercises` + primary/secondary_muscles, equipment, pattern, location; `plan_exercises` + rest_seconds, rep_min, rep_max; `sets` + is_warmup, rpe (RIR bewusst weggelassen: aus RPE ableitbar); `calendar_events` (beide lesen) |
+| Übungskatalog | ✅ | `src/lib/exerciseCatalog.ts`: 56 Übungen im Code (kostenlos, offline), Namenserkennung inkl. Aliase, Alternativen, Gewichtssprünge |
+| Logik + Tests | ✅ | `src/lib/strength.ts`; 27 Tests in `src/lib/phase2.test.ts` (gesamt 57) |
+| Satzpausentimer | ✅ | Zeitstempel in localStorage pro Workout, übersteht Neuladen; ±15 s, überspringen, Vibration |
+| Progressive Overload | ✅ | Doppelte Progression mit Begründung, „Übernehmen“ |
+| Aufwärmsätze, RPE | ✅ | Zählen nicht für Rekorde/Volumen/Progression |
+| PRs | ✅ | Gewicht, e1RM, Wdh. bei Gewicht, Satzvolumen; nach Neuladen neu berechnet; Zusammenfassung am Ende |
+| Übungsalternativen | ✅ | Tauschen im laufenden Workout (bleibt nach Neuladen über plan_exercise_id erhalten) |
+| Plan-Generator | ✅ | 2–5 Tage, Studio/Zuhause, Level, Ziel; optional 4 Wochen Kalendertermine |
+| Trainingskalender | ✅ | Monatsansicht, erledigt aus `workouts` (kein Doppel-Log), geplant/Ruhetag/Termin, „Starten“ am Tag |
+| Analyse + Muskel-Heatmap | ✅ | 8 Wochen Sätze/Tonnage/Workouts, eigene SVG-Figur vorne/hinten, Verlauf und Bestwerte pro Übung |
+| Eigene Übungen | ✅ | Muskeln (Haupt/Neben), Equipment, Bewegung, Ort; Übungsliste mit Muskelfilter |
+| Getestet im Browser | ✅ | 320/375/430 px, Testkonto (gelöscht). **Nicht** auf einem echten iPhone getestet. |
+
+Bewusst offen: Kalender zeigt nur eigene Einträge (Partner-Ansicht folgt in Phase 5); Kalenderzellen sind bei 320 px ca. 36 px breit (Höhe 44 px); keine Übungsvideos/-bilder.
 
 ### Phase 3 – Laufen und Schritte ⬜
 
@@ -86,10 +103,14 @@ Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übe
 
 ## Nächster Schritt
 
-**Phase 2 – Krafttraining**, beginnend mit:
-1. Code von `TrainingPage.tsx`, `ActiveWorkout.tsx`, `PlanEditor.tsx`, `ExerciseLibrary.tsx` lesen
-2. Migration `006_krafttraining.sql`: `exercises` um Muskelgruppen (primär/sekundär), Equipment, Bewegungsmuster, Ort, Level erweitern; `sets` um `is_warmup`, `rpe`, `rir`; `plan_exercises` um Pausenzeit, Zielbereich; `calendar_events` (gemeinsame Kalenderstruktur, später auch für Phase 5)
-3. Satzpausentimer (Timestamp), dann Progressive Overload und PR-Erkennung mit Tests
+**Phase 3 – Laufen und Schritte**, beginnend mit:
+1. `QuickActivity.tsx`, `ActivityHistory.tsx`, `lib/activities.ts` und `components/health/Steps.tsx` lesen
+2. Migration `007_laufen_schritte.sql`: `activities` um Lauftyp, Höhenmeter, Puls (optional) erweitern; Import-Token-Tabelle (gehashter Token, widerrufbar) für den Schritte-Import
+3. Lauflogik mit Tests (Pace, Rekorde nur aus echten Distanzen), dann Schritte-Vollausbau und Kurzbefehl-Import über eine Edge Function (kostenlos im Free-Tier)
+
+### Archiv: Phase 2 Start
+
+Phase 2 begann mit Migration 006 (zuerst ausgeführt, da rein additiv und mit der alten App kompatibel), dann Logik + Tests, dann UI.
 
 ### Archiv: Zwischenstand vor Abschluss von Phase 1
 

@@ -917,3 +917,125 @@ input.switch:checked::after { transform: translateX(20px); }
   .water.celebrate .glass-wrap, .intake.pop .habit-check { animation: fade-in 0.25s ease-out; }
   .guide { animation: none; }
 }
+/* ---------- Ab Phase 2: Krafttraining ---------- */
+.skel-block { height: 160px; border-radius: var(--radius); background: var(--card-2); animation: pulse 1.2s ease-in-out infinite; }
+.empty-state { align-items: center; text-align: center; }
+.nowrap { white-space: nowrap; }
+.block { display: block; }
+.check-row { flex-direction: row; align-items: center; gap: 12px; color: var(--text); min-height: 44px; }
+.check-row input { width: 24px; height: 24px; flex: 0 0 24px; accent-color: var(--accent-strong); }
+.small-link { font-size: 15px; min-height: 44px; }
+.link-row { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: none; padding: 4px 0; color: inherit; font: inherit; text-align: left; min-height: 44px; justify-content: center; }
+.catalog-item { align-items: flex-start; gap: 12px; }
+.chip.half { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+
+/* Vorschlag im Workout */
+.suggest { display: flex; align-items: center; gap: 10px; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.suggest-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.suggest-start { background: var(--card-2); }
+.suggest-reduzieren { background: var(--warn-soft); }
+
+/* Aufwärmsatz und RPE */
+button.set-no { width: 40px; min-height: 44px; border-radius: 10px; border: 1px solid transparent; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--muted); }
+button.set-no:not(:disabled) { border-color: var(--border); border-style: dashed; }
+.set-row.warm button.set-no { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.set-row.warm input { border-style: dashed; }
+.rpe-chip { display: block; margin: -6px 0 6px 48px; min-height: 44px; padding: 0; background: none; border: none; color: var(--accent-strong); font-size: 14px; text-align: left; }
+
+/* Satzpausen-Leiste */
+.page:has(.rest-bar) { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 110px); }
+.rest-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px);
+  max-width: 536px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  z-index: 11;
+}
+.rest-progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: var(--accent); transform-origin: left; transition: transform 0.25s linear; }
+.rest-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.rest-info .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rest-time { font-size: 28px; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.rest-actions { display: flex; gap: 6px; }
+.rest-actions .icon-btn { font-size: 14px; font-weight: 600; }
+.rest-bar.over { background: var(--accent-soft); border-color: var(--accent); }
+.rest-bar.over .rest-time { animation: pulse 1s ease-in-out 3; }
+
+/* Rekord-Hinweis */
+.pr-toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 40;
+  animation: toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Muskel-Heatmap */
+.muscle-map { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.muscle-fig { margin: 0; text-align: center; }
+.muscle-fig svg { width: 100%; max-height: 260px; }
+.mm-outline { fill: var(--card-2); stroke: var(--border); stroke-width: 1; }
+.mm { stroke: var(--card); stroke-width: 1; transition: fill 0.3s; }
+.mm.lvl-0 { fill: var(--border); }
+.mm.lvl-1 { fill: var(--accent-soft); }
+.mm.lvl-2 { fill: var(--accent); fill-opacity: 0.6; }
+.mm.lvl-3 { fill: var(--accent-strong); }
+.mm.lvl-4 { fill: var(--warn); }
+.mm-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; }
+.mm-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; flex: 0 0 12px; }
+.mm-swatch.lvl-0 { background: var(--border); }
+.mm-swatch.lvl-1 { background: var(--accent-soft); border: 1px solid var(--accent); }
+.mm-swatch.lvl-2 { background: var(--accent); opacity: 0.6; }
+.mm-swatch.lvl-3 { background: var(--accent-strong); }
+.mm-swatch.lvl-4 { background: var(--warn); }
+.muscle-list li > span:first-child { display: flex; align-items: center; }
+
+/* Analyse */
+.bars.bars-8 { grid-template-columns: repeat(8, 1fr); height: 150px; }
+.bar-value { font-size: 11px; min-height: 14px; color: var(--muted); }
+.line-chart { width: 100%; height: auto; overflow: visible; }
+.lc-line { fill: none; stroke: var(--accent-strong); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.lc-dot { fill: var(--card); stroke: var(--accent-strong); stroke-width: 2; }
+
+/* Trainingskalender */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd { text-align: center; }
+.cal-cell { min-height: 44px; border-radius: 10px; border: 1px solid transparent; background: var(--card-2); color: var(--text); padding: 2px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; font-size: 15px; }
+.cal-cell.empty { background: none; }
+.cal-cell.today { border-color: var(--accent-strong); font-weight: 700; }
+.cal-cell.planned { background: var(--accent-soft); border: 1px dashed var(--accent); }
+.cal-cell.missed { background: var(--warn-soft); border: 1px dashed var(--warn); }
+.cal-cell.done { background: var(--accent-strong); color: var(--accent-text); border-color: var(--accent-strong); }
+.cal-marks { font-size: 11px; line-height: 1; min-height: 11px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.cal-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.cal-key.done { background: var(--accent-strong); }
+.cal-key.planned { background: var(--accent-soft); border: 1px dashed var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-toast, .rest-bar.over .rest-time, .skel-block { animation: none; }
+  .rest-progress, .mm { transition: none; }
+}
+.row > * { min-width: 0; }
+select { max-width: 100%; }
