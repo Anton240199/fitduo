@@ -29,5 +29,65 @@ export function parseDecimal(s: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Zahl → Eingabetext mit Komma ("62,5"), null → "" */
+export const numToInput = (n: number | null | undefined) =>
+  n === null || n === undefined ? '' : String(n).replace('.', ',');
+
 export const setLabel = (weight: number | null, reps: number) =>
   weight === null ? `${reps} Wdh.` : `${formatNumber(weight)} kg × ${reps}`;
+
+// ---------- Kalendertage (lokale Zeit, Format YYYY-MM-DD) ----------
+
+export function toISODate(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export const todayISO = () => toISODate(new Date());
+
+/** "2026-12-10" → Date (lokal, 00:00) */
+export function fromISODate(s: string): Date {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function addDays(s: string, days: number): string {
+  const d = fromISODate(s);
+  d.setDate(d.getDate() + days);
+  return toISODate(d);
+}
+
+/** Montag der Woche als YYYY-MM-DD */
+export const weekKey = (s: string) => toISODate(startOfWeek(fromISODate(s)));
+
+export function formatDay(s: string): string {
+  const today = todayISO();
+  if (s === today) return 'Heute';
+  if (s === addDays(today, -1)) return 'Gestern';
+  return fromISODate(s).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}
+
+export const formatShortDate = (s: string) =>
+  fromISODate(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+
+export function relativeTime(iso: string): string {
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return 'gerade eben';
+  if (diff < 3600) return `vor ${Math.floor(diff / 60)} Min.`;
+  if (diff < 86400) return `vor ${Math.floor(diff / 3600)} Std.`;
+  const days = Math.floor(diff / 86400);
+  return days === 1 ? 'gestern' : `vor ${days} Tagen`;
+}
+
+export function formatMinutes(min: number): string {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+export function formatPercent(p: number | null | undefined): string {
+  if (p === null || p === undefined) return '–';
+  const s = p.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${p > 0 ? '+' : ''}${s} %`;
+}

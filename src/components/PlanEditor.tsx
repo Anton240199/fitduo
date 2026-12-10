@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import type { Plan } from '../lib/types';
 
@@ -28,6 +28,17 @@ export default function PlanEditor({ userId, plan, onClose }: Props) {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+
+  // Eigene Übungen als Vorschläge (Tabelle gibt es ab Migration 002)
+  useEffect(() => {
+    supabase
+      .from('exercises')
+      .select('name')
+      .eq('user_id', userId)
+      .order('name')
+      .then(({ data }) => setSuggestions((data ?? []).map((x: { name: string }) => x.name)));
+  }, [userId]);
 
   const update = (key: string, patch: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -126,7 +137,12 @@ export default function PlanEditor({ userId, plan, onClose }: Props) {
         <div className="card stack" key={r.key}>
           <label>
             Übung {i + 1}
-            <input value={r.name} onChange={(e) => update(r.key, { name: e.target.value })} placeholder="z. B. Bankdrücken" />
+            <input
+              value={r.name}
+              list="exercise-suggestions"
+              onChange={(e) => update(r.key, { name: e.target.value })}
+              placeholder="z. B. Bankdrücken"
+            />
           </label>
           <div className="row">
             <label>
@@ -145,6 +161,10 @@ export default function PlanEditor({ userId, plan, onClose }: Props) {
           </div>
         </div>
       ))}
+
+      <datalist id="exercise-suggestions">
+        {suggestions.map((s) => <option key={s} value={s} />)}
+      </datalist>
 
       <button className="btn secondary" onClick={() => setRows((rs) => [...rs, newRow()])}>+ Übung hinzufügen</button>
 

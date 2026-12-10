@@ -6,6 +6,14 @@ export const GOAL_LABELS: Record<Goal, string> = {
   definition: 'Definition',
 };
 
+export type FitnessLevel = 'anfaenger' | 'fortgeschritten' | 'profi';
+
+export const LEVEL_LABELS: Record<FitnessLevel, string> = {
+  anfaenger: 'Anfänger',
+  fortgeschritten: 'Fortgeschritten',
+  profi: 'Profi',
+};
+
 export interface Profile {
   id: string;
   name: string | null;
@@ -13,6 +21,12 @@ export interface Profile {
   target_weight: number | null;
   calorie_goal: number | null;
   protein_goal: number | null;
+  // ab Migration 002
+  height_cm?: number | null;
+  fitness_level?: FitnessLevel | null;
+  training_days_per_week?: number | null;
+  target_date?: string | null;
+  onboarding_done?: boolean;
 }
 
 export interface PlanExercise {
@@ -56,4 +70,98 @@ export interface Workout {
   sets?: WorkoutSet[];
 }
 
-export type Tab = 'heute' | 'training' | 'fortschritt' | 'profil';
+export type Intensity = 'leicht' | 'mittel' | 'hart';
+
+export const INTENSITY_LABELS: Record<Intensity, string> = {
+  leicht: 'Leicht',
+  mittel: 'Mittel',
+  hart: 'Hart',
+};
+
+export interface Activity {
+  id: string;
+  user_id: string;
+  type: string;
+  activity_date: string; // YYYY-MM-DD
+  duration_min: number;
+  distance_km: number | null;
+  intensity: Intensity | null;
+  note: string | null;
+  workout_id: string | null;
+  created_at: string;
+}
+
+export interface ActivityType {
+  id: string;
+  user_id: string;
+  name: string;
+}
+
+export type ExerciseCategory = 'kraft' | 'cardio' | 'mobility' | 'pilates';
+
+export const CATEGORY_LABELS: Record<ExerciseCategory, string> = {
+  kraft: 'Kraft',
+  cardio: 'Cardio',
+  mobility: 'Mobility',
+  pilates: 'Pilates',
+};
+
+export interface Exercise {
+  id: string;
+  user_id: string;
+  name: string;
+  category: ExerciseCategory;
+}
+
+export const MEASURE_FIELDS = [
+  { key: 'chest', label: 'Brust' },
+  { key: 'waist', label: 'Taille' },
+  { key: 'hips', label: 'Hüfte' },
+  { key: 'upper_arm', label: 'Oberarm' },
+  { key: 'thigh', label: 'Oberschenkel' },
+] as const;
+
+export type MeasureKey = (typeof MEASURE_FIELDS)[number]['key'];
+
+export interface BodyMeasurement {
+  id: string;
+  user_id: string;
+  measured_on: string; // YYYY-MM-DD
+  weight: number | null;
+  chest: number | null;
+  waist: number | null;
+  hips: number | null;
+  upper_arm: number | null;
+  thigh: number | null;
+  note: string | null;
+}
+
+export type Perspective = 'vorne' | 'seitlich' | 'hinten';
+export type PhotoVisibility = 'privat' | 'partner';
+
+export const PERSPECTIVE_LABELS: Record<Perspective, string> = {
+  vorne: 'Vorne',
+  seitlich: 'Seitlich',
+  hinten: 'Hinten',
+};
+
+export interface ProgressPhoto {
+  id: string;
+  user_id: string;
+  taken_on: string;
+  storage_path: string;
+  perspective: Perspective;
+  visibility: PhotoVisibility;
+  created_at: string;
+}
+
+export interface Nudge {
+  id: string;
+  user_id: string;
+  to_user_id: string;
+  message: string;
+  created_at: string;
+  read_at: string | null;
+}
+
+export type Tab = 'heute' | 'training' | 'fortschritt' | 'wir' | 'profil';

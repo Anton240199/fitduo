@@ -3,8 +3,13 @@ import { supabase, errorText } from '../lib/supabase';
 import type { Plan, Workout } from '../lib/types';
 import PlanEditor from '../components/PlanEditor';
 import ActiveWorkout from '../components/ActiveWorkout';
+import ExerciseLibrary from '../components/ExerciseLibrary';
 
-type View = { kind: 'list' } | { kind: 'edit'; plan: Plan | null } | { kind: 'workout'; workout: Workout };
+type View =
+  | { kind: 'list' }
+  | { kind: 'edit'; plan: Plan | null }
+  | { kind: 'workout'; workout: Workout }
+  | { kind: 'exercises' };
 
 export default function TrainingPage({ userId }: { userId: string }) {
   const [plans, setPlans] = useState<Plan[] | null>(null);
@@ -46,6 +51,10 @@ export default function TrainingPage({ userId }: { userId: string }) {
     setStarting(false);
     if (error) return setError(errorText(error));
     setView({ kind: 'workout', workout: data as Workout });
+  }
+
+  if (view.kind === 'exercises') {
+    return <ExerciseLibrary userId={userId} onClose={() => setView({ kind: 'list' })} />;
   }
 
   if (view.kind === 'edit') {
@@ -103,6 +112,11 @@ export default function TrainingPage({ userId }: { userId: string }) {
         </div>
       ))}
       <button className="btn secondary" onClick={() => setView({ kind: 'edit', plan: null })}>+ Neuer Plan</button>
+      <button className="btn secondary" onClick={() => setView({ kind: 'exercises' })}>Meine Übungen</button>
+      <p className="muted small">
+        Abgeschlossene Workouts landen automatisch als „Krafttraining“ in deinen Aktivitäten. Pilates, Laufen &amp; Co.
+        trägst du auf „Heute“ ein.
+      </p>
     </>
   );
 }

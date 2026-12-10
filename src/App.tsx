@@ -3,10 +3,12 @@ import type { Session } from '@supabase/supabase-js';
 import { isConfigured, supabase, errorText } from './lib/supabase';
 import type { Profile, Tab } from './lib/types';
 import TabBar from './components/TabBar';
+import Onboarding from './components/Onboarding';
 import AuthPage from './pages/AuthPage';
 import TodayPage from './pages/TodayPage';
 import TrainingPage from './pages/TrainingPage';
 import ProgressPage from './pages/ProgressPage';
+import PartnerPage from './pages/PartnerPage';
 import ProfilePage from './pages/ProfilePage';
 
 export default function App() {
@@ -51,13 +53,18 @@ function Shell({ session }: { session: Session }) {
   const userId = session.user.id;
   const [tab, setTab] = useState<Tab>('heute');
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [partner, setPartner] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+      // Alle Profile laden (es gibt nur zwei): meins und das des Partners
+      const { data, error } = await supabase.from('profiles').select('*');
       if (error) return setError(errorText(error));
-      if (data) return setProfile(data as Profile);
+      const all = (data ?? []) as Profile[];
+      setPartner(all.find((p) => p.id !== userId) ?? null);
+      const mine = all.find((p) => p.id === userId);
+      if (mine) return setProfile(mine);
       // Fallback, falls der Trigger kein Profil angelegt hat
       const name = (session.user.user_metadata?.name as string | undefined) ?? null;
       const ins = await supabase.from('profiles').insert({ id: userId, name }).select().single();
@@ -81,13 +88,25 @@ function Shell({ session }: { session: Session }) {
   }
   if (!profile) return <div className="page center muted">Lädt …</div>;
 
+  // Nur zeigen, wenn die Spalte existiert (Migration 002) und noch nicht erledigt
+  if (profile.onboarding_done === false) {
+    return (
+      <main className="page">
+        <Onboarding profile={profile} onDone={setProfile} />
+      </main>
+    );
+  }
+
   return (
     <>
       <main className="page">
-        {tab === 'heute' && <TodayPage profile={profile} userId={userId} onNavigate={setTab} />}
+        {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} />}
         {tab === 'training' && <TrainingPage userId={userId} />}
-        {tab === 'fortschritt' && <ProgressPage userId={userId} />}
-        {tab === 'profil' && <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} />}
+        {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} />}
+        {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} />}
+        {tab === 'profil' && (
+          <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} />
+        )}
       </main>
       <TabBar active={tab} onChange={setTab} />
     </>

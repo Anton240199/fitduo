@@ -2,7 +2,18 @@
 
 Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Login + Postgres), Hosting auf GitHub Pages. Alles läuft im kostenlosen Tier.
 
-**Funktionen:** Login/Registrierung per E-Mail, Profil mit Zielen, Trainingspläne, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe), Trainingsverlauf. Installierbar auf dem iPhone über „Zum Home-Bildschirm“.
+**Funktionen:**
+
+- Login/Registrierung per E-Mail, Profil mit Zielen
+- Einrichtung nach dem ersten Login (überspringbar): Startgewicht, Größe, Körpermaße, Fitnesslevel, Trainingstage, Ziel mit Zielgewicht und Zieldatum
+- **Heute:** großer Button „Aktivität hinzufügen“ (Typ antippen → Speichern), eigene Aktivitätstypen, Nachrichten vom Partner
+- **Training:** Trainingspläne, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe), eigene Übungen mit Kategorie. Abgeschlossene Workouts erscheinen automatisch als Aktivität „Krafttraining“.
+- **Fortschritt:** Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
+- **Wir:** Vergleich der letzten 7/30 Tage, Streaks, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge mit Punktestand, Aktivitäts-Feed, freigegebene Fotos, „Anstupsen“
+
+Installierbar auf dem iPhone über „Zum Home-Bildschirm“.
+
+**Live:** https://anton240199.github.io/fitduo/
 
 ---
 
@@ -77,12 +88,50 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | `npm run build` | Produktions-Build nach `dist/` |
 | `npm run preview` | Build lokal ansehen |
 
-## Datenbank erweitern
+## Datenbank-Migrationen
 
-Am Ende von `supabase/schema.sql` stehen auskommentierte Vorlagen für `weights`, `meals`, `steps` und `challenges`. Kommentar entfernen und im SQL Editor ausführen. Jede neue Tabelle mit einer Spalte `user_id` bekommt mit
+| Datei | Inhalt |
+| --- | --- |
+| [`supabase/schema.sql`](supabase/schema.sql) | 001 – Grundgerüst: profiles, plans, plan_exercises, workouts, sets |
+| [`supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql`](supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql) | 002 – body_measurements, activities, activity_types, exercises, progress_photos (+ Storage-Bucket), nudges, steps, neue Profilfelder |
+
+Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
+
+### Migration 002 ausführen
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql` einfügen → **Run**.
+3. Supabase zeigt eventuell den Hinweis „Potential issue detected“ (wegen `drop policy if exists …`). Das ist erwartbar → **Run query** bzw. **Run and enable RLS** wählen.
+4. Prüfen: Unter **Storage** gibt es jetzt den privaten Bucket **progress-photos**. Der Bucket wird von der Migration selbst angelegt, dafür ist kein Klick nötig.
+
+Falls der Bucket nicht erscheint (z. B. weil das Projekt das Anlegen per SQL nicht erlaubt), bitte von Hand anlegen und danach die Migration **noch einmal** ausführen, damit die Zugriffsregeln greifen:
+
+1. **Storage** → **New bucket**
+2. Name: `progress-photos` (genau so)
+3. **Public bucket: aus**
+4. Unter „Additional configuration“: **Restrict file size** 1 MB, **Allowed MIME types** `image/jpeg`
+5. **Save**
+
+### Wer sieht was?
+
+| Daten | Ich | Partner |
+| --- | --- | --- |
+| Aktivitäten, Pläne, Workouts, eigene Typen/Übungen, Schritte | lesen + schreiben | nur lesen |
+| Gewicht & Körpermaße | lesen + schreiben | nur die Veränderung in % (über `weight_change_percent`) |
+| Fortschrittsfotos | lesen + schreiben | nur Fotos mit Sichtbarkeit „Für Partner“ |
+| Anstupsen-Nachrichten | Absender und Empfänger | |
+
+### Weitere Tabellen ergänzen
+
+Jede neue Tabelle mit einer Spalte `user_id` bekommt mit einer Zeile die passenden Regeln:
 
 ```sql
-select public.apply_standard_rls('public.meine_tabelle');
+select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder schreibt nur eigene Daten
+select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-dieselben Regeln: beide dürfen alles lesen, jeder schreibt nur seine eigenen Daten.
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `003_…sql`).
+
+### Schritte (Vorbereitung)
+
+Die Tabelle `steps` (ein Eintrag pro Tag und Person: `day`, `steps`) ist angelegt. Befüllung per iPhone-Kurzbefehl und die Anzeige in der App folgen in der nächsten Runde.

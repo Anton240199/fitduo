@@ -24,6 +24,11 @@ const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
     icon: icon(<><path d="M3 20h18" /><path d="M5 16l5-5 4 3 6-7" /></>),
   },
   {
+    id: 'wir',
+    label: 'Wir',
+    icon: icon(<><circle cx="9" cy="8" r="3.5" /><circle cx="16.5" cy="9.5" r="2.8" /><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5" /><path d="M15 14.6c3 .1 5.3 1.9 6.3 5.4" /></>),
+  },
+  {
     id: 'profil',
     label: 'Profil',
     icon: icon(<><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>),
