@@ -4,6 +4,7 @@ import BodySection from '../components/BodySection';
 import PhotoSection from '../components/PhotoSection';
 import ActivityHistory from '../components/ActivityHistory';
 import WorkoutHistory from '../components/WorkoutHistory';
+import HabitWeekCard from '../components/HabitWeekCard';
 
 type Section = 'koerper' | 'fotos' | 'aktivitaeten' | 'kraft';
 
@@ -39,6 +40,7 @@ export default function ProgressPage({ profile, userId }: { profile: Profile; us
   return (
     <>
       <h1>Fortschritt</h1>
+      {extended && <HabitWeekCard userId={userId} />}
       {extended && (
         <div className="segmented">
           {SECTIONS.map((s) => (

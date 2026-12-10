@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { GOAL_LABELS, type Activity, type Nudge, type Profile, type Tab, type Workout } from '../lib/types';
 import { formatDay, formatNumber, relativeTime, startOfWeek, todayISO, toISODate } from '../lib/format';
 import QuickActivity from '../components/QuickActivity';
+import HabitsToday from '../components/HabitsToday';
 
 interface Props {
   profile: Profile;
@@ -69,6 +70,8 @@ export default function TodayPage({ profile, partner, userId, onNavigate }: Prop
 
       <button className="btn big" onClick={() => setAdding(true)}>+ Aktivität hinzufügen</button>
       {toast && <p className="success">{toast}</p>}
+
+      <HabitsToday userId={userId} />
 
       <div className="card stack">
         {active ? (

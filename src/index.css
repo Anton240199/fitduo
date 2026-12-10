@@ -21,6 +21,8 @@
   --danger: #A63D32;
   --danger-border: #E3BDB6;
   --warn: #A35F3A;          /* Terrakotta, z. B. Zunahme in Tabellen */
+  --warn-soft: #F3E2D6;     /* dezente Terrakotta-Fläche, z. B. "Neuer Start" */
+  --gold: #D9A441;          /* Konfetti, Flamme */
   /* Overlays und Schatten */
   --overlay: rgba(59, 51, 43, 0.45);
   --tabbar-bg: rgba(251, 247, 240, 0.94);
@@ -523,3 +525,231 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border-radius
 .skeleton-line.short { width: 60%; }
 .skeleton .recipe-emoji { animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.5; } }
+
+/* ---------- Ab Runde 4: Gewohnheiten ---------- */
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.section-head h2 { margin: 0; }
+.stack.tight { gap: 8px; }
+.hint { margin-top: 6px; }
+
+.habit-summary { display: flex; align-items: center; gap: 16px; padding: 14px 18px; transition: background-color 0.4s, border-color 0.4s; }
+.habit-summary.complete { border-color: var(--accent); background: var(--accent-soft); }
+.habit-summary.celebrate .ring { animation: ring-glow 1s ease-out; }
+.habit-summary-text { min-width: 0; }
+.ring { position: relative; width: 60px; height: 60px; flex: 0 0 60px; border-radius: 50%; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 6; }
+.ring-bg { stroke: var(--card-2); }
+.ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: var(--accent-strong); }
+.habit-summary.complete .ring-text { font-size: 24px; }
+
+.segmented.mini button { min-height: 40px; font-size: 14px; }
+
+.habit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.habit-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.3s;
+}
+/* Akzentfläche, die sich beim Abhaken vom Häkchen aus füllt */
+.habit-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-strong);
+  clip-path: circle(0% at 38px 50%);
+  transition: clip-path 0.35s ease-in;
+}
+.habit-row.done { border-color: var(--accent-strong); }
+.habit-row.done::before { clip-path: circle(150% at 38px 50%); transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.habit-row.relapse { border-color: var(--danger-border); background: var(--warn-soft); }
+.habit-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 10px 4px 10px 14px;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+}
+.habit-check {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--card-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--accent-strong);
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.habit-row.done .habit-check { background: var(--card); border-color: var(--card); }
+.habit-row.pop .habit-check { animation: check-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.habit-emoji { font-size: 26px; flex: 0 0 auto; }
+.habit-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.habit-name { font-weight: 600; font-size: 17px; line-height: 1.25; }
+.habit-sub { font-size: 13px; color: var(--muted); transition: color 0.3s; }
+.habit-row.done .habit-name { color: var(--accent-text); }
+.habit-row.done .habit-sub { color: rgba(255, 255, 255, 0.85); }
+.habit-more {
+  flex: 0 0 48px;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 26px;
+}
+.habit-row.done .habit-more { color: rgba(255, 255, 255, 0.85); border-left-color: rgba(255, 255, 255, 0.2); }
+.free-line { line-height: 1.8; }
+
+.streak { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-size: 16px; color: var(--warn); white-space: nowrap; padding-right: 6px; }
+.streak.zero { width: 0; padding: 0; }
+.habit-row.done .streak { color: var(--accent-text); }
+.flame { display: inline-block; transform-origin: 50% 90%; }
+.streak.bump .flame { animation: flame-flicker 0.6s ease-out; }
+.streak.bump .streak-num { display: inline-block; animation: count-up 0.25s ease-out; }
+
+/* Meilenstein: kurzer Vollbild-Glückwunsch, blockiert keine Eingaben */
+.milestone {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+  background: rgba(245, 239, 230, 0.55);
+  animation: fade-in 0.25s ease-out;
+}
+.milestone-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 10px 40px rgba(59, 51, 43, 0.18);
+  padding: 28px 24px;
+  text-align: center;
+  max-width: 320px;
+  animation: milestone-in 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.milestone-emoji { font-size: 64px; line-height: 1.1; }
+.milestone-text { font-size: 22px; font-weight: 700; margin-top: 8px; color: var(--text); }
+.milestone-sub { color: var(--muted); margin-top: 6px; font-size: 15px; }
+.confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
+
+/* Detailansicht */
+.habit-hero { display: flex; gap: 14px; align-items: center; }
+.habit-hero-emoji { font-size: 40px; width: 64px; height: 64px; flex: 0 0 64px; border-radius: 16px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; }
+.habit-h2 { margin: 0 0 2px; font-size: 22px; }
+.fresh-start { background: var(--warn-soft); border-color: var(--danger-border); }
+.heatmap { display: flex; gap: 4px; margin-top: 12px; }
+.hm-labels, .hm-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 4px; }
+.hm-labels span { font-size: 10px; color: var(--muted); line-height: 1; display: flex; align-items: center; height: 100%; min-width: 18px; }
+.hm-col { flex: 1; }
+.hm-cell { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--card-2); }
+.hm-cell.done { background: var(--accent); }
+.hm-cell.relapse { background: var(--warn); opacity: 0.55; }
+.hm-cell.miss { background: var(--border); }
+.hm-cell.off { background: transparent; border: 1px dashed var(--border); }
+.hm-cell.open { background: var(--card-2); }
+.hm-cell.future { background: transparent; }
+.hm-cell.today { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+.hm-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.hm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.hm-legend .hm-cell { width: 12px; height: 12px; }
+
+/* Schalter (z. B. "Für Partner sichtbar") */
+.switch-row { flex-direction: row; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; color: var(--text); font-size: 16px; }
+.switch-row > span { display: flex; flex-direction: column; gap: 2px; }
+.switch-title { font-weight: 600; }
+input.switch {
+  flex: 0 0 52px;
+  width: 52px;
+  min-height: 0;
+  height: 32px;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--border);
+  border: none;
+  position: relative;
+  transition: background-color 0.2s;
+}
+input.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+input.switch:checked { background: var(--accent-strong); }
+input.switch:checked::after { transform: translateX(20px); }
+
+/* Editor */
+.emoji-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.emoji-pick button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); font-size: 22px; padding: 0; }
+.emoji-pick button.active { border: 2px solid var(--accent-strong); background: var(--accent-soft); }
+.emoji-input { width: 92px; min-height: 44px; padding: 6px 10px; text-align: center; }
+.day-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.day-pick .chip { min-width: 0; padding: 0; }
+.divider-text { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.divider-text::before, .divider-text::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.skeleton-row { min-height: 72px; align-items: center; padding: 0 18px; }
+.skeleton-row .skeleton-line { width: 60%; }
+
+/* Wochenübersicht (Fortschritt) */
+.week-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; table-layout: fixed; }
+.week-table th { font-size: 11px; color: var(--muted); font-weight: 500; padding: 0 0 6px; width: 21px; text-align: center; }
+.week-table th:first-child { width: auto; }
+.week-table th:last-child { width: 28px; }
+.week-table th.is-today { color: var(--accent-strong); font-weight: 700; }
+.week-table td { padding: 6px 0; border-top: 1px solid var(--border); text-align: center; }
+.week-table td.wk-name { text-align: left; padding-right: 6px; line-height: 1.25; overflow-wrap: anywhere; }
+.week-table td.wk-streak { font-weight: 700; color: var(--warn); }
+.wk-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--card-2); border: 1px solid var(--border); vertical-align: middle; }
+.wk-dot.done { background: var(--accent); border-color: var(--accent); }
+.wk-dot.relapse { background: var(--warn-soft); border-color: var(--warn); }
+.wk-dot.miss { background: var(--border); }
+.wk-dot.off, .wk-dot.future { background: transparent; border-style: dashed; }
+
+/* Partner */
+.partner-habits li { align-items: center; padding: 10px 0; }
+.feed-milestone { background: var(--accent-soft); margin: 2px -8px; padding: 8px !important; border-radius: 10px; border-bottom: none !important; }
+
+@keyframes check-pop { 0% { transform: scale(0.5); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes flame-flicker { 0% { transform: scale(1); } 35% { transform: scale(1.45) rotate(-8deg); } 70% { transform: scale(0.95) rotate(4deg); } 100% { transform: scale(1); } }
+@keyframes count-up { from { transform: translateY(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ring-glow { 0% { box-shadow: 0 0 0 0 rgba(124, 139, 92, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(124, 139, 92, 0); } }
+@keyframes milestone-in { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* "Bewegung reduzieren": nur dezentes Einblenden, keine Bewegung */
+@media (prefers-reduced-motion: reduce) {
+  .habit-row::before, .habit-row.done::before { transition: opacity 0.25s; clip-path: none; opacity: 0; }
+  .habit-row.done::before { opacity: 1; }
+  .habit-row.pop .habit-check, .streak.bump .flame, .streak.bump .streak-num, .habit-summary.celebrate .ring { animation: fade-in 0.25s ease-out; }
+  .milestone-card { animation: fade-in 0.3s ease-out; }
+  .ring-fg { transition: none; }
+  .bar span { transition: none; }
+}

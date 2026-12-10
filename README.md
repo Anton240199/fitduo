@@ -7,10 +7,11 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
 - Login/Registrierung per E-Mail, Profil mit Zielen
 - Einrichtung nach dem ersten Login (überspringbar): Startgewicht, Größe, Körpermaße, Fitnesslevel, Trainingstage, Ziel mit Zielgewicht und Zieldatum
 - **Heute:** großer Button „Aktivität hinzufügen“ (Typ antippen → Speichern), eigene Aktivitätstypen, Nachrichten vom Partner
+- **Gewohnheiten (Habit-Tracker):** „Tun“ (z. B. Wasser trinken) und „Lassen“ (z. B. keine Süßigkeiten), Rhythmus täglich, an bestimmten Wochentagen oder X-mal pro Woche. Abhaken per Tap auf „Heute“ (zweiter Tap macht es rückgängig, gestern lässt sich nachtragen), Tageszähler mit Fortschrittsring, Streaks mit Flamme, Meilensteine bei 3/7/14/30/60/100 mit Konfetti, Detailansicht mit Erfolgsquote und Kalender-Raster, Archiv statt Löschen. Vorschläge zum Anlegen mit einem Tap.
 - **Training:** Trainingspläne, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe), eigene Übungen mit Kategorie. Abgeschlossene Workouts erscheinen automatisch als Aktivität „Krafttraining“.
-- **Fortschritt:** Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
+- **Fortschritt:** Wochenübersicht aller Gewohnheiten, Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
 - **Rezepte („Empfehlungen“):** 31 gesunde Alltagsgerichte (Frühstück, Mittag, Abend, Snacks; max. 40 Min). Filter nach Kategorie und Tags, Suche, Sortierung nach Eiweiß, Kalorien oder Zeit, Detailansicht mit Zutaten für 2 Portionen, Zubereitung, ca.-Nährwerten und Quelle. Favoriten per Herz. Wer im Profil ein Kalorien- oder Eiweißziel einträgt, sieht Hinweise wie „Passt zu deinem Eiweißziel“.
-- **Wir:** Vergleich der letzten 7/30 Tage, Streaks, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge mit Punktestand, Aktivitäts-Feed, freigegebene Fotos, „Anstupsen“
+- **Wir:** Vergleich der letzten 7/30 Tage, Streaks, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge mit Punktestand, Aktivitäts-Feed (inkl. Meilensteinen freigegebener Gewohnheiten), freigegebene Fotos und Gewohnheiten mit Streak, „Anstupsen“
 - **Profil:** über den runden Knopf mit deinem Anfangsbuchstaben oben rechts
 
 Helles, warmes Beige-Design mit Oliv als Akzent. Installierbar auf dem iPhone über „Zum Home-Bildschirm“.
@@ -108,6 +109,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/schema.sql`](supabase/schema.sql) | 001 – Grundgerüst: profiles, plans, plan_exercises, workouts, sets |
 | [`supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql`](supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql) | 002 – body_measurements, activities, activity_types, exercises, progress_photos (+ Storage-Bucket), nudges, steps, neue Profilfelder |
 | [`supabase/migrations/003_recipes.sql`](supabase/migrations/003_recipes.sql) | 003 – recipes (31 Rezepte), recipe_favorites |
+| [`supabase/migrations/004_habits.sql`](supabase/migrations/004_habits.sql) | 004 – habits, habit_logs, Funktion berlin_today() |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -135,6 +137,25 @@ Falls der Bucket nicht erscheint (z. B. weil das Projekt das Anlegen per SQL nic
 
 Fehlt die Migration, zeigt die Seite „Rezepte“ einen Hinweis statt einer Fehlermeldung.
 
+### Migration 004 ausführen (Gewohnheiten)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/004_habits.sql` einfügen → **Run**.
+3. Beim Hinweis „Potential issue detected“ → **Run query** bzw. **Run and enable RLS** wählen.
+4. Am Ende zeigt das Ergebnis `habits_policies = 3` und `habit_logs_policies = 4`.
+
+Fehlt die Migration, zeigt „Heute“ an Stelle der Gewohnheiten einen Hinweis.
+
+### Gewohnheiten: wie gezählt wird
+
+- **Tagesgrenze** ist Mitternacht in Berlin (Europe/Berlin), nicht UTC – in der App und in der Datenbank (`berlin_today()`).
+- **Abhaken** geht nur für heute und gestern. Ältere Tage lehnt die Datenbank ab. Pro Gewohnheit und Tag gibt es höchstens einen Eintrag.
+- **Streaks** werden nicht gespeichert, sondern aus `habit_logs` berechnet ([`src/lib/habits.ts`](src/lib/habits.ts)).
+  - Täglich / Wochentage: aufeinanderfolgende geplante Tage. Nicht geplante Tage sind kein Fehltag. Der heutige Tag bricht den Streak nicht, solange er offen ist.
+  - X-mal pro Woche: aufeinanderfolgende Wochen (Mo–So), in denen das Ziel erreicht wurde.
+- **Rückfall** bei „Lassen“: in der Detailansicht „Heute nicht geklappt – neu starten“. Der aktuelle Streak beginnt neu, der längste bleibt sichtbar.
+- **Animationen** laufen per CSS und einem kleinen Canvas-Skript ([`src/lib/confetti.ts`](src/lib/confetti.ts)), jeweils unter 1,5 Sekunden. Bei „Bewegung reduzieren“ (iPhone: Einstellungen → Bedienungshilfen → Bewegung) gibt es nur ein dezentes Einblenden, kein Konfetti.
+
 ### Wer sieht was?
 
 | Daten | Ich | Partner |
@@ -145,6 +166,7 @@ Fehlt die Migration, zeigt die Seite „Rezepte“ einen Hinweis statt einer Feh
 | Anstupsen-Nachrichten | Absender und Empfänger | |
 | Rezepte | nur lesen (Änderungen nur per SQL Editor) | nur lesen |
 | Rezept-Favoriten | lesen + schreiben | nichts |
+| Gewohnheiten und ihre Einträge | lesen + schreiben (archivieren statt löschen) | nur bei „Für Partner sichtbar“ (Standard: aus). Ohne Freigabe nicht einmal der Name. Bei Freigabe ist auch die Notiz lesbar. |
 
 ### Weitere Tabellen ergänzen
 
@@ -155,7 +177,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `004_…sql`).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `005_…sql`).
 
 ### Schritte (Vorbereitung)
 
