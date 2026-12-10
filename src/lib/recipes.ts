@@ -33,11 +33,11 @@ export interface GoalFit {
 }
 
 /** Eiweiß: mind. 90 % des Mahlzeit-Anteils. Kalorien: höchstens 110 % des Anteils. */
-export function goalFit(r: Recipe, p: Profile): GoalFit {
+export function goalFit(r: Pick<Recipe, 'category'> & { kcal: number | null; protein_g: number | null }, p: Profile): GoalFit {
   const share = MEAL_SHARE[r.category];
   return {
-    protein: !!p.protein_goal && r.protein_g >= p.protein_goal * share * 0.9,
-    kcal: !!p.calorie_goal && r.kcal <= p.calorie_goal * share * 1.1,
+    protein: !!p.protein_goal && r.protein_g !== null && r.protein_g >= p.protein_goal * share * 0.9,
+    kcal: !!p.calorie_goal && r.kcal !== null && r.kcal <= p.calorie_goal * share * 1.1,
   };
 }
 

@@ -86,9 +86,22 @@ Migration `007_laufen_schritte.sql` (in Supabase ausgeführt; rein additiv).
 
 Abweichung vom Plan: statt Edge Function eine Postgres-Funktion (weniger bewegliche Teile, kein Deploy, gleiche Sicherheit: Hash, Widerruf, nur Schritte). Bewusst offen: Läufe erscheinen noch nicht im Trainingskalender (kommt mit dem gemeinsamen Kalender in Phase 5); keine GPS-Aufzeichnung (bewusst, nur Eintragen); keine Rate-Begrenzung für import_steps über die Supabase-Grenzen hinaus.
 
-### Phase 4 – Ernährung ⬜
+### Phase 4 – Ernährung ✅ (2026-12-10)
 
-Wochen-Speiseplan, Einkaufsliste (Einheiten zusammenfassen), eigene Rezepte (Foto komprimiert), Rezept-Matching (Swipe, Match nur bei beidseitigem Herz).
+Migration `008_ernaehrung.sql` (in Supabase ausgeführt; rein additiv).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Migration 008 | ✅ | `user_recipes` (beide lesen, Besitzer schreibt), `meal_plan` (genau eins von Rezept/eigenem Rezept/Freitext), `shopping_items` (gemeinsam bearbeitbar, Besitzer bleibt per Trigger), `recipe_swipes` (privat), `recipe_matches()` (nur beidseitige Herzen), privater Bucket `recipe-photos` (1 MB, JPEG, Schreiben nur im eigenen Ordner) |
+| Logik + Tests | ✅ | `src/lib/nutrition.ts`: Mengen parsen (g/kg, ml/l, EL, TL, Stück, Brüche), Einkaufsliste zusammenfassen und auf Portionen umrechnen, Tagesnährwerte, Swipe-Reihenfolge; 14 Tests in `src/lib/phase4.test.ts` (gesamt 90) |
+| Datenschicht | ✅ | `src/lib/useRecipes.ts`: eingebaute + eigene Rezepte als eine Liste (`AnyRecipe`), Favoriten, signierte Foto-URLs |
+| Rezepte-UI | ✅ | Bestehende Liste/Filter/Favoriten/Zielbezug unverändert, plus eigene Rezepte, Foto, „In den Wochenplan“, Bearbeiten/Löschen nur für Besitzer |
+| Wochenplan | ✅ | Wochennavigation, Tageskarten, Eintragen per Sheet (Rezeptsuche oder Freitext, Portionen), Entfernen mit Rückgängig, Plan des Partners einblendbar |
+| Einkaufsliste | ✅ | Aus dem Plan erzeugen (ersetzt nur eigene offene Plan-Einträge der Woche), manuell ergänzen, abhaken (wer hat abgehakt), „Vorrat prüfen“, Erledigte entfernen mit Rückgängig, neu laden beim Zurückkehren in die App |
+| Matching | ✅ | Kartenstapel (Partner-Rezepte zuerst), Wischen per Zeiger oder Knöpfe, Konfetti + Hinweis bei Match, Rückgängig, Match-Liste, „Nein“-Rezepte erneut zeigen |
+| Getestet im Browser | ✅ | Zwei Testkonten (gelöscht inkl. Foto): Rezept mit Foto (560 → 107 KB), Plan, Einkaufsliste (3 statt 2 Portionen korrekt umgerechnet), Match nur bei beidseitigem Herz, fremde Swipes nicht lesbar; 320/375/390/430 px ohne Überlauf. **Nicht** auf einem echten iPhone getestet. |
+
+Bewusst offen / Grenzen: keine Live-Synchronisation (Einkaufsliste lädt beim Öffnen, Zurückkehren und per „Aktualisieren“); Mengen ohne erkennbare Einheit („1 Dose (400 g)“, „je 1 TL“) werden nicht verrechnet, sondern als Text übernommen; Rückgängig beim Entfernen erledigter Einträge legt sie als eigene Einträge wieder an; Wochentag-Auswahl im Sheet ist bei 320 px pro Tag nur 38 px breit (52 px hoch).
 
 ### Phase 5 – Gemeinsam ⬜
 
@@ -115,10 +128,14 @@ Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übe
 
 ## Nächster Schritt
 
-**Phase 4 – Ernährung**, beginnend mit:
-1. `RecipesPage.tsx`, `data/recipes.json`, Migration 003 (Rezepte, Favoriten) lesen
-2. Migration `008_ernaehrung.sql`: Speiseplan (Tag × Mahlzeit → Rezept), Einkaufsliste, eigene Rezepte (Besitzer, Foto im Storage), Rezept-Swipes für das Matching
-3. Logik mit Tests: Zutaten zusammenfassen (Einheiten umrechnen), Match nur bei beidseitigem Herz
+**Phase 5 – Gemeinsam**, beginnend mit:
+1. Bestehende Wochen-Challenge, Feed („Wir“-Tab), `weekly_challenges` und Anstupsen lesen
+2. Migration `009_gemeinsam.sql`: gemeinsame Ziele, Reaktionen im Feed, Bingo-Karten, Duell-Wertung
+3. Logik mit Tests: gemeinsamer Streak, normalisierte Zielerreichung fürs Duell, Bingo-Gewinnlinien
+
+### Archiv: Phase 4 Start
+
+Phase 4 begann mit Migration 008 (rein additiv, vor dem UI ausgeführt), dann Logik + Tests, dann UI.
 
 ### Archiv: Phase 3 Start
 

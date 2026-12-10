@@ -26,6 +26,11 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
   - **Übungsliste** mit 56 Übungen (Muskelgruppen, Equipment, Ort) und eigene Übungen mit Muskelzuordnung
 - **Fortschritt:** Wochenübersicht aller Gewohnheiten, Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
 - **Rezepte („Empfehlungen“):** 31 gesunde Alltagsgerichte (Frühstück, Mittag, Abend, Snacks; max. 40 Min). Filter nach Kategorie und Tags, Suche, Sortierung nach Eiweiß, Kalorien oder Zeit, Detailansicht mit Zutaten für 2 Portionen, Zubereitung, ca.-Nährwerten und Quelle. Favoriten per Herz. Wer im Profil ein Kalorien- oder Eiweißziel einträgt, sieht Hinweise wie „Passt zu deinem Eiweißziel“.
+- **Ernährung (Tab „Rezepte“):** Bereiche Rezepte / Woche / Einkauf / Matching.
+  - **Eigene Rezepte** mit Zutaten (eine pro Zeile), Schritten, Portionen, ca.-Nährwerten, Tags und optionalem Foto (vor dem Hochladen auf max. 1200 px / ca. 300 KB verkleinert). Beide sehen die Rezepte des anderen; bearbeiten und löschen kann nur der Besitzer.
+  - **Wochen-Speiseplan** Mo–So mit Frühstück/Mittag/Abend/Snack, Rezept oder freiem Eintrag („Essen gehen“), Portionen, ca. kcal und Eiweiß pro Tag und Person, Entfernen mit Rückgängig. Der Plan des Partners lässt sich einblenden.
+  - **Einkaufsliste** (gemeinsam): per Knopfdruck aus dem Wochenplan, Mengen auf die geplanten Portionen umgerechnet und gleiche Zutaten zusammengefasst (g/kg, ml/l, EL, TL, Stück …). Unklare Mengen bleiben als Text stehen. Gewürze/Öl landen unter „Vorrat prüfen“. Beide können ergänzen und abhaken; Erledigte entfernen mit Rückgängig.
+  - **Rezept-Matching:** Karten wischen (oder ✕/♥ tippen). Ein Match gibt es nur, wenn beide ♥ gegeben haben; einzelne Swipes sieht der Partner nie.
 - **Wir:** Vergleich der letzten 7/30 Tage, Streaks, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge mit Punktestand, Aktivitäts-Feed (inkl. Meilensteinen freigegebener Gewohnheiten), freigegebene Fotos und Gewohnheiten mit Streak, „Anstupsen“
 - **Profil:** über den runden Knopf mit deinem Anfangsbuchstaben oben rechts
 
@@ -104,7 +109,7 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
-| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
@@ -129,6 +134,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/005_gesundheit_dashboard.sql`](supabase/migrations/005_gesundheit_dashboard.sql) | 005 – checkins, water_logs, supplements, supplement_logs, routines, routine_steps, routine_step_logs; Profilfelder water_goal_ml, steps_goal, dashboard_layout |
 | [`supabase/migrations/006_krafttraining.sql`](supabase/migrations/006_krafttraining.sql) | 006 – Muskelgruppen/Equipment/Bewegung/Ort für exercises, Pause und Wiederholungsbereich für plan_exercises, Aufwärmsatz und RPE für sets, calendar_events |
 | [`supabase/migrations/007_laufen_schritte.sql`](supabase/migrations/007_laufen_schritte.sql) | 007 – Laufdetails für activities (duration_sec, run_type, elevation_m, avg_hr), Herkunft für steps, import_tokens, Funktionen create_import_token, revoke_import_token, import_steps |
+| [`supabase/migrations/008_ernaehrung.sql`](supabase/migrations/008_ernaehrung.sql) | 008 – user_recipes, meal_plan, shopping_items, recipe_swipes, Funktion recipe_matches, Storage-Bucket recipe-photos |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -192,6 +198,15 @@ Die Migration ergänzt nur Spalten mit Standardwerten und eine neue Tabelle; bes
 
 Voraussetzung ist die Erweiterung `pgcrypto` im Schema `extensions` (bei Supabase standardmäßig aktiv). Rein additiv; im Projekt bereits ausgeführt.
 
+### Migration 008 ausführen (Ernährung)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/008_ernaehrung.sql` einfügen → **Run**.
+3. Beim Hinweis zu RLS → **Run and enable RLS** wählen.
+4. Am Ende zeigt das Ergebnis die Anzahl der Regeln je Tabelle: `user_recipes 4 · meal_plan 4 · shopping_items 4 · recipe_swipes 4 · photo_policies 4`.
+
+Rein additiv (neue Tabellen und ein privater Storage-Bucket mit max. 1 MB pro Foto); im Projekt bereits ausgeführt. Ohne die Migration zeigt der Tab „Rezepte“ weiter alle eingebauten Rezepte, die neuen Bereiche einen Hinweis.
+
 ### Krafttraining: wie gerechnet wird
 
 Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe Dienste:
@@ -224,6 +239,10 @@ Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe
 | Anstupsen-Nachrichten | Absender und Empfänger | |
 | Rezepte | nur lesen (Änderungen nur per SQL Editor) | nur lesen |
 | Rezept-Favoriten | lesen + schreiben | nichts |
+| Eigene Rezepte und Rezeptfotos | lesen + schreiben | nur lesen |
+| Wochen-Speiseplan | lesen + schreiben | nur lesen |
+| Einkaufsliste | gemeinsam: beide ergänzen, abhaken und entfernen | gemeinsam |
+| Rezept-Swipes | lesen + schreiben | nichts – nur gemeinsame Herzen erscheinen als Match |
 | Check-ins, Supplements, Routinen | lesen + schreiben (Supplements/Routinen archivieren statt löschen) | nichts |
 | Wasser | lesen + schreiben | nur lesen (für spätere gemeinsame Ziele/Duelle) |
 | Gewohnheiten und ihre Einträge | lesen + schreiben (archivieren statt löschen) | nur bei „Für Partner sichtbar“ (Standard: aus). Ohne Freigabe nicht einmal der Name. Bei Freigabe ist auch die Notiz lesbar. |
@@ -237,7 +256,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `008_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `009_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ### Schritte
 
