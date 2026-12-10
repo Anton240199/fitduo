@@ -6,7 +6,12 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
 
 - Login/Registrierung per E-Mail, Profil mit Zielen
 - Einrichtung nach dem ersten Login (überspringbar): Startgewicht, Größe, Körpermaße, Fitnesslevel, Trainingstage, Ziel mit Zielgewicht und Zieldatum
-- **Heute:** großer Button „Aktivität hinzufügen“ (Typ antippen → Speichern), eigene Aktivitätstypen, Nachrichten vom Partner
+- **Heute:** großer Button „Aktivität hinzufügen“ (Typ antippen → Speichern), eigene Aktivitätstypen, Nachrichten vom Partner. Darunter ein **anpassbares Dashboard**: Widgets ein-/ausblenden und mit ↑/↓ sortieren („Dashboard anpassen“ ganz unten, „Standard wiederherstellen“), gespeichert im Profil
+- **Check-in:** Schlaf, Energie, Stimmung, Stress, Muskelkater (je 1–5, alles optional), Schlafdauer, Notiz. Ein Eintrag pro Tag, nachträglich änderbar, Verlauf mit Wochen- und Monatsdurchschnitt. Keine medizinischen Bewertungen.
+- **Wasser:** Tagesziel, Schnellbuttons 250/500/750 ml, eigene Mengen, Getränkeart, letzten Eintrag rückgängig, Einträge bearbeiten/löschen und nachtragen, animiertes Glas, Wochen-/Monatsübersicht mit Zieltagen
+- **Supplements:** Name, Marke, Dosierung als Freitext, eine oder mehrere Einnahmezeiten, Wochentage, Start, Notiz, Vorlagen (ohne Dosierungsempfehlung), Abhaken per Tap, Quote der letzten 30 Tage, Archiv
+- **Routinen:** Morgen-, Abend- oder eigene Routine mit Schritten (Reihenfolge per ↑/↓), optional verknüpft mit Gewohnheit, Supplement, Wasser oder Check-in. Ein verknüpfter Schritt trägt direkt dort ein – kein doppelter Eintrag. Geführter Modus mit Timer, Abschlussanimation, Routinen-Streak.
+- **Schritte:** Tageswert von Hand eintragen (ersetzt, addiert nicht), Schrittziel, Ring. Import per iPhone-Kurzbefehl folgt.
 - **Gewohnheiten (Habit-Tracker):** „Tun“ (z. B. Wasser trinken) und „Lassen“ (z. B. keine Süßigkeiten), Rhythmus täglich, an bestimmten Wochentagen oder X-mal pro Woche. Abhaken per Tap auf „Heute“ (zweiter Tap macht es rückgängig, gestern lässt sich nachtragen), Tageszähler mit Fortschrittsring, Streaks mit Flamme, Meilensteine bei 3/7/14/30/60/100 mit Konfetti, Detailansicht mit Erfolgsquote und Kalender-Raster, Archiv statt Löschen. Vorschläge zum Anlegen mit einem Tap.
 - **Training:** Trainingspläne, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe), eigene Übungen mit Kategorie. Abgeschlossene Workouts erscheinen automatisch als Aktivität „Krafttraining“.
 - **Fortschritt:** Wochenübersicht aller Gewohnheiten, Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
@@ -88,7 +93,8 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | Befehl | Zweck |
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
-| `npm run build` | Produktions-Build nach `dist/` |
+| `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
@@ -110,6 +116,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql`](supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql) | 002 – body_measurements, activities, activity_types, exercises, progress_photos (+ Storage-Bucket), nudges, steps, neue Profilfelder |
 | [`supabase/migrations/003_recipes.sql`](supabase/migrations/003_recipes.sql) | 003 – recipes (31 Rezepte), recipe_favorites |
 | [`supabase/migrations/004_habits.sql`](supabase/migrations/004_habits.sql) | 004 – habits, habit_logs, Funktion berlin_today() |
+| [`supabase/migrations/005_gesundheit_dashboard.sql`](supabase/migrations/005_gesundheit_dashboard.sql) | 005 – checkins, water_logs, supplements, supplement_logs, routines, routine_steps, routine_step_logs; Profilfelder water_goal_ml, steps_goal, dashboard_layout |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -146,6 +153,15 @@ Fehlt die Migration, zeigt die Seite „Rezepte“ einen Hinweis statt einer Feh
 
 Fehlt die Migration, zeigt „Heute“ an Stelle der Gewohnheiten einen Hinweis.
 
+### Migration 005 ausführen (Check-in, Wasser, Supplements, Routinen, Dashboard)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/005_gesundheit_dashboard.sql` einfügen → **Run**.
+3. Beim Hinweis „Potential issues detected“ → **Run and enable RLS** wählen.
+4. Am Ende zeigt das Ergebnis `checkins 4 · water_logs 4 · supplements 3 · supplement_logs 4 · routines 3 · routine_steps 3 · routine_step_logs 3`.
+
+Fehlt die Migration, zeigt „Heute“ an Stelle der neuen Widgets einen Hinweis. (Im Projekt ist sie bereits ausgeführt.)
+
 ### Gewohnheiten: wie gezählt wird
 
 - **Tagesgrenze** ist Mitternacht in Berlin (Europe/Berlin), nicht UTC – in der App und in der Datenbank (`berlin_today()`).
@@ -166,6 +182,8 @@ Fehlt die Migration, zeigt „Heute“ an Stelle der Gewohnheiten einen Hinweis.
 | Anstupsen-Nachrichten | Absender und Empfänger | |
 | Rezepte | nur lesen (Änderungen nur per SQL Editor) | nur lesen |
 | Rezept-Favoriten | lesen + schreiben | nichts |
+| Check-ins, Supplements, Routinen | lesen + schreiben (Supplements/Routinen archivieren statt löschen) | nichts |
+| Wasser | lesen + schreiben | nur lesen (für spätere gemeinsame Ziele/Duelle) |
 | Gewohnheiten und ihre Einträge | lesen + schreiben (archivieren statt löschen) | nur bei „Für Partner sichtbar“ (Standard: aus). Ohne Freigabe nicht einmal der Name. Bei Freigabe ist auch die Notiz lesbar. |
 
 ### Weitere Tabellen ergänzen
@@ -177,8 +195,8 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `005_…sql`).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `006_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
-### Schritte (Vorbereitung)
+### Schritte
 
-Die Tabelle `steps` (ein Eintrag pro Tag und Person: `day`, `steps`) ist angelegt. Befüllung per iPhone-Kurzbefehl und die Anzeige in der App folgen in der nächsten Runde.
+Die Tabelle `steps` (ein Eintrag pro Tag und Person: `day`, `steps`) wird auf „Heute“ angezeigt und lässt sich von Hand füllen. Der Import per iPhone-Kurzbefehl folgt in Phase 3.

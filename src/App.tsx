@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { isConfigured, supabase, errorText } from './lib/supabase';
 import type { Profile, Tab } from './lib/types';
@@ -6,11 +6,12 @@ import TabBar from './components/TabBar';
 import Onboarding from './components/Onboarding';
 import AuthPage from './pages/AuthPage';
 import TodayPage from './pages/TodayPage';
-import TrainingPage from './pages/TrainingPage';
-import ProgressPage from './pages/ProgressPage';
-import PartnerPage from './pages/PartnerPage';
-import ProfilePage from './pages/ProfilePage';
-import RecipesPage from './pages/RecipesPage';
+// Größere Seiten werden erst beim ersten Öffnen geladen (kleineres Start-Bundle)
+const TrainingPage = lazy(() => import('./pages/TrainingPage'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage'));
+const PartnerPage = lazy(() => import('./pages/PartnerPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const RecipesPage = lazy(() => import('./pages/RecipesPage'));
 
 export default function App() {
   return isConfigured ? <Main /> : <SetupHint />;
@@ -113,7 +114,8 @@ function Shell({ session }: { session: Session }) {
             {(profile.name?.trim()[0] ?? '•').toUpperCase()}
           </button>
         )}
-        {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} />}
+        {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} onProfile={setProfile} />}
+        <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
         {tab === 'training' && <TrainingPage userId={userId} />}
         {tab === 'rezepte' && <RecipesPage profile={profile} userId={userId} />}
         {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} />}
@@ -121,6 +123,7 @@ function Shell({ session }: { session: Session }) {
         {tab === 'profil' && (
           <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} />
         )}
+        </Suspense>
       </main>
       <TabBar active={tab} onChange={setTab} />
     </>

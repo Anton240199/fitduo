@@ -753,3 +753,167 @@ input.switch:checked::after { transform: translateX(20px); }
   .ring-fg { transition: none; }
   .bar span { transition: none; }
 }
+
+/* ---------- Ab Phase 1: Gesundheit und Dashboard ---------- */
+.widget { display: contents; }
+.center-link { align-self: center; color: var(--muted); }
+.sheet > * { flex-shrink: 0; } /* lange Sheets scrollen, statt Inhalte zu stauchen */
+.sheet-actions { display: flex; align-items: center; gap: 4px; }
+.row-between { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; }
+.row.align-end { align-items: flex-end; }
+.row.align-end > .btn { flex: 0 0 auto; }
+.icon-btn {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 18px;
+}
+.mini-input { flex: 0 0 76px !important; width: 76px; text-align: center; }
+.date-mini { width: auto; min-height: 44px; padding: 6px 10px; font-size: 16px; }
+
+/* Listen in Sheets */
+.entry-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.entry-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 52px;
+  padding: 10px 12px;
+  text-align: left;
+  color: inherit;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.entry-btn.row-between { flex-direction: row; align-items: center; }
+.entry-date { font-weight: 600; font-size: 15px; }
+
+/* Check-in */
+.checkin-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.checkin-chip { padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 13px; }
+.checkin-chip b { color: var(--accent-strong); }
+.scale-row { display: flex; flex-direction: column; gap: 6px; }
+.scale-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.scale button {
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.scale button.active { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-text); transform: scale(1.04); }
+
+/* Wasser */
+.water-main { display: flex; align-items: center; gap: 16px; }
+.water-text { min-width: 0; }
+.water-total { font-size: 28px; font-weight: 700; color: var(--accent-strong); line-height: 1.1; }
+.glass-wrap { flex: 0 0 60px; }
+.glass { width: 60px; height: 80px; display: block; }
+.glass-outline { fill: none; stroke: var(--accent-strong); stroke-width: 2.5; stroke-linejoin: round; }
+.glass-water, .glass-wave { fill: var(--accent); opacity: 0.55; }
+.glass-level { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.glass-wave { animation: wave 2.4s linear infinite; }
+.glass.full .glass-water, .glass.full .glass-wave { opacity: 0.75; }
+.water.celebrate .glass-wrap { animation: check-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-row .chip { flex: 1 0 28%; font-weight: 600; }
+.quick-row .chip-input { flex: 1 1 auto; width: auto; }
+.quick-row .chip.add-chip { flex: 0 0 56px; }
+.water-foot { justify-content: space-between; margin: -6px 0 -8px; }
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 140px; }
+.bar-col { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; padding: 0; color: var(--muted); min-height: 44px; }
+.bar-track { position: relative; flex: 1; width: 100%; max-width: 30px; background: var(--card-2); border-radius: 8px; overflow: hidden; }
+.bar-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent-soft); border-top: 2px solid var(--accent); transition: height 0.4s; }
+.bar-fill.goal { background: var(--accent); }
+.bar-goal { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--accent-strong); }
+.bar-label { font-size: 12px; }
+.bar-col.active .bar-label { color: var(--accent-strong); font-weight: 700; }
+
+/* Supplements und Routinen-Schritte */
+.intake-list, .step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.intake {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  text-align: left;
+  color: inherit;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.intake .habit-check { flex: 0 0 30px; width: 30px; height: 30px; font-size: 16px; }
+.intake.done { background: var(--accent-soft); border-color: var(--accent); }
+.intake.done .habit-check { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-text); }
+.intake.pop .habit-check { animation: check-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.intake-text { display: flex; flex-direction: column; min-width: 0; }
+.intake-name { font-weight: 600; }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.dots .wk-dot { width: 11px; height: 11px; }
+.wk-dot.part { background: var(--accent-soft); border-color: var(--accent); }
+.wk-dot.open { background: var(--card); }
+
+/* Routinen */
+.routine { border: 1px solid var(--border); border-radius: 14px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; transition: background-color 0.3s; }
+.routine.complete { background: var(--accent-soft); border-color: var(--accent); }
+.routine-head { display: flex; align-items: center; gap: 10px; }
+.routine-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; background: none; border: none; color: inherit; text-align: left; padding: 4px 0; min-height: 44px; }
+.ring.mini { width: 44px; height: 44px; flex: 0 0 44px; }
+.ring.mini circle { stroke-width: 5; }
+.ring.mini .ring-text { font-size: 12px; }
+.ring.done .ring-fg { stroke: var(--accent-strong); }
+.step-edit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.step-edit { border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--card-2); }
+.step-edit input, .step-edit select { background: var(--card); }
+.step-link-row { flex-wrap: wrap; }
+.step-link-row select { flex: 1 1 140px; min-width: 0; }
+.step-edit .row.actions { gap: 4px; margin: -6px 0 -8px; }
+.progress-dots span.cur { background: var(--accent-strong); opacity: 0.5; }
+
+/* Geführter Modus (Vollbild) */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 20px);
+  overflow-y: auto;
+  animation: fade-in 0.2s ease-out;
+}
+.guide-top { display: flex; justify-content: space-between; align-items: center; }
+.guide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; text-align: center; max-width: 480px; width: 100%; margin: 0 auto; }
+.guide-title { font-size: 28px; margin: 0; }
+.guide-timer { display: flex; justify-content: center; }
+.timer-value { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-strong); }
+.timer-value.over { font-size: 28px; }
+
+/* Dashboard-Editor */
+.dash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dash-list li { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.dash-switch { flex: 1; min-height: 48px; }
+.dash-list li.hidden-widget .switch-title { color: var(--muted); }
+
+@keyframes wave { from { transform: translateX(0); } to { transform: translateX(-30px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-wave { animation: none; }
+  .glass-level, .bar-fill, .scale button { transition: none; }
+  .water.celebrate .glass-wrap, .intake.pop .habit-check { animation: fade-in 0.25s ease-out; }
+  .guide { animation: none; }
+}

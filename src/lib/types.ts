@@ -27,6 +27,19 @@ export interface Profile {
   training_days_per_week?: number | null;
   target_date?: string | null;
   onboarding_done?: boolean;
+  // ab Migration 005
+  water_goal_ml?: number | null;
+  steps_goal?: number | null;
+  dashboard_layout?: unknown;
+}
+
+// ab Migration 002 (Tabelle), genutzt ab Phase 1
+export interface StepsDay {
+  id: string;
+  user_id: string;
+  day: string;
+  steps: number;
+  updated_at: string;
 }
 
 export interface PlanExercise {

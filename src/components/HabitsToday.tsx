@@ -21,6 +21,7 @@ import {
 import { burst, celebrate } from '../lib/confetti';
 import HabitEditor from './HabitEditor';
 import HabitDetail from './HabitDetail';
+import { HABITS_CHANGED, notifyHabits } from '../lib/useHealth';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -73,6 +74,15 @@ export default function HabitsToday({ userId }: { userId: string }) {
     load();
   }, [load]);
 
+  // Routinen-Schritte können Gewohnheiten abhaken → hier nachladen
+  useEffect(() => {
+    const on = (e: Event) => {
+      if ((e as CustomEvent).detail !== 'today') load();
+    };
+    window.addEventListener(HABITS_CHANGED, on);
+    return () => window.removeEventListener(HABITS_CHANGED, on);
+  }, [load]);
+
   // Tageswechsel (Mitternacht in Berlin) mitbekommen, wenn die App offen bleibt
   useEffect(() => {
     const check = () => setToday(berlinToday());
@@ -122,7 +132,7 @@ export default function HabitsToday({ userId }: { userId: string }) {
       if (error) {
         setLog(habitId, d, previous);
         setError(`Konnte nicht speichern: ${errorText(error)}`);
-      }
+      } else notifyHabits('today');
     });
     queue.current.set(key, next);
   }
@@ -331,6 +341,7 @@ export default function HabitsToday({ userId }: { userId: string }) {
           onClose={(saved) => {
             setEditor(null);
             if (!saved) return;
+            notifyHabits('today');
             setHabits((hs) => (hs.some((x) => x.id === saved.id) ? hs.map((x) => (x.id === saved.id ? saved : x)) : [...hs, saved]));
           }}
         />
