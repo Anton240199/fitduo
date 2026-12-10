@@ -1,0 +1,935 @@
+[
+  {
+    "id": "skyr-overnight-oats",
+    "title": "Skyr-Overnight-Oats mit Beeren",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch", "meal-prep"],
+    "emoji": "🥣",
+    "color": "#F1E2C6",
+    "description": "Am Vorabend in zwei Gläser gerührt, morgens fertig: cremig, satt machend und eiweißreich.",
+    "time_min": 10,
+    "kcal": 380,
+    "protein_g": 30,
+    "ingredients": [
+      { "amount": "80 g", "name": "zarte Haferflocken" },
+      { "amount": "300 g", "name": "Skyr natur" },
+      { "amount": "150 ml", "name": "Milch" },
+      { "amount": "1 EL", "name": "Chiasamen" },
+      { "amount": "150 g", "name": "Beeren, frisch oder TK" },
+      { "amount": "1 EL", "name": "Nüsse, grob gehackt" },
+      { "amount": "1 TL", "name": "Honig (nach Wunsch)" }
+    ],
+    "steps": [
+      "Haferflocken, Skyr, Milch und Chiasamen in einer Schüssel glatt rühren.",
+      "Auf zwei Gläser verteilen, abdecken und mindestens 4 Stunden, am besten über Nacht, kalt stellen.",
+      "Morgens Beeren und Nüsse darübergeben und nach Geschmack mit Honig süßen."
+    ],
+    "source_name": "fürSie",
+    "source_url": "https://www.fuersie.de/kochen-backen/skyr-overnight-oats-16890.html"
+  },
+  {
+    "id": "ruehrei-spinat-feta",
+    "title": "Rührei mit Spinat und Feta",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "low-carb", "vegetarisch", "schnell"],
+    "emoji": "🍳",
+    "color": "#EFE6C4",
+    "description": "Zehn-Minuten-Frühstück mit viel Eiweiß, frischem Grün und salzigem Feta.",
+    "time_min": 10,
+    "kcal": 330,
+    "protein_g": 24,
+    "ingredients": [
+      { "amount": "5", "name": "Eier" },
+      { "amount": "100 g", "name": "Babyspinat" },
+      { "amount": "80 g", "name": "Feta" },
+      { "amount": "6", "name": "Kirschtomaten" },
+      { "amount": "1 TL", "name": "Butter oder Öl" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Eier verquirlen und mit Salz und Pfeffer würzen. Tomaten halbieren.",
+      "Butter in einer Pfanne erhitzen, Tomaten und Spinat 1–2 Minuten darin schwenken, bis der Spinat zusammenfällt.",
+      "Eier dazugießen und bei mittlerer Hitze langsam stocken lassen, dabei mit dem Pfannenwender zusammenschieben.",
+      "Feta darüberbröseln, kurz unterheben und sofort servieren, solange das Ei noch saftig ist."
+    ],
+    "source_name": "wikifit",
+    "source_url": "https://www.wikifit.de/fitnessrezepte/ruehrei-mit-feta-und-spinat"
+  },
+  {
+    "id": "shakshuka",
+    "title": "Shakshuka",
+    "category": "fruehstueck",
+    "tags": ["low-carb", "vegetarisch"],
+    "emoji": "🍅",
+    "color": "#F2D5C4",
+    "description": "Eier, sanft gegart in würziger Tomaten-Paprika-Soße – aus einer einzigen Pfanne.",
+    "time_min": 25,
+    "kcal": 290,
+    "protein_g": 17,
+    "ingredients": [
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1 Dose (400 g)", "name": "stückige Tomaten" },
+      { "amount": "4", "name": "Eier" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "je 1 TL", "name": "Kreuzkümmel und Paprikapulver" },
+      { "amount": "", "name": "Salz, etwas Petersilie" }
+    ],
+    "steps": [
+      "Zwiebel, Paprika und Knoblauch klein schneiden und im Öl etwa 5 Minuten weich dünsten.",
+      "Gewürze kurz mitrösten, Tomaten dazugeben, salzen und 8–10 Minuten sämig einkochen.",
+      "Mit einem Löffel vier Mulden in die Soße drücken und jeweils ein Ei hineinschlagen.",
+      "Deckel auflegen und 5–7 Minuten garen, bis das Eiweiß fest und das Eigelb noch weich ist.",
+      "Mit gehackter Petersilie bestreuen. Dazu passt eine Scheibe Vollkornbrot."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/shakshuka/"
+  },
+  {
+    "id": "protein-pancakes",
+    "title": "Protein-Pancakes mit Quark",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch"],
+    "emoji": "🥞",
+    "color": "#F0DDBE",
+    "description": "Fluffige Pfannkuchen aus Haferflocken und Magerquark – ganz ohne Proteinpulver.",
+    "time_min": 20,
+    "kcal": 360,
+    "protein_g": 27,
+    "ingredients": [
+      { "amount": "60 g", "name": "Haferflocken" },
+      { "amount": "250 g", "name": "Magerquark" },
+      { "amount": "2", "name": "Eier" },
+      { "amount": "50 ml", "name": "Milch" },
+      { "amount": "1 TL", "name": "Backpulver" },
+      { "amount": "1 Prise", "name": "Salz" },
+      { "amount": "1 TL", "name": "Öl zum Braten" },
+      { "amount": "150 g", "name": "Beeren zum Servieren" }
+    ],
+    "steps": [
+      "Haferflocken im Mixer fein mahlen.",
+      "Mit Quark, Eiern, Milch, Backpulver und Salz zu einem glatten Teig rühren und 5 Minuten quellen lassen.",
+      "Eine Pfanne mit wenig Öl erhitzen und pro Pancake etwa 2 EL Teig hineingeben.",
+      "Bei mittlerer Hitze je Seite rund 2 Minuten goldbraun backen.",
+      "Mit Beeren servieren."
+    ],
+    "source_name": "Rossmann",
+    "source_url": "https://www.rossmann.de/de/guides-inspiration/ernaehrung/rezeptwelt/protein-pancakes"
+  },
+  {
+    "id": "chia-pudding",
+    "title": "Chia-Pudding mit Beeren",
+    "category": "fruehstueck",
+    "tags": ["vegetarisch", "meal-prep"],
+    "emoji": "🫐",
+    "color": "#E3DDEB",
+    "description": "Zwei Grundzutaten, über Nacht gequollen – ein Frühstück, das im Kühlschrank auf dich wartet.",
+    "time_min": 10,
+    "kcal": 300,
+    "protein_g": 11,
+    "ingredients": [
+      { "amount": "60 g (ca. 6 EL)", "name": "Chiasamen" },
+      { "amount": "400 ml", "name": "Milch oder Pflanzendrink" },
+      { "amount": "1 TL", "name": "Ahornsirup" },
+      { "amount": "½ TL", "name": "Vanille" },
+      { "amount": "150 g", "name": "Beeren" },
+      { "amount": "2 EL", "name": "Mandelblättchen" }
+    ],
+    "steps": [
+      "Chiasamen mit Milch, Ahornsirup und Vanille verrühren.",
+      "Nach 5 Minuten noch einmal kräftig umrühren, damit sich keine Klümpchen bilden.",
+      "Mindestens 30 Minuten, besser über Nacht, abgedeckt kühlen.",
+      "Mit Beeren und Mandelblättchen anrichten."
+    ],
+    "source_name": "LECKER",
+    "source_url": "https://www.lecker.de/chia-pudding-grundrezept-130918.html"
+  },
+  {
+    "id": "huettenkaese-pancakes",
+    "title": "Hüttenkäse-Pancakes mit Blaubeeren",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch"],
+    "emoji": "🍓",
+    "color": "#EFD9DA",
+    "description": "Saftige Mini-Pancakes, in die beim Backen Blaubeeren gedrückt werden.",
+    "time_min": 20,
+    "kcal": 340,
+    "protein_g": 24,
+    "ingredients": [
+      { "amount": "200 g", "name": "Hüttenkäse" },
+      { "amount": "2", "name": "Eier" },
+      { "amount": "60 g", "name": "Dinkelvollkornmehl" },
+      { "amount": "1 TL", "name": "Backpulver" },
+      { "amount": "100 g", "name": "Blaubeeren" },
+      { "amount": "1 EL", "name": "Mandelblättchen" },
+      { "amount": "1 TL", "name": "Öl" }
+    ],
+    "steps": [
+      "Hüttenkäse, Eier, Mehl und Backpulver mit dem Pürierstab zu einem glatten Teig mixen.",
+      "Öl in einer Pfanne erhitzen, kleine Teigkreise hineingeben und ein paar Blaubeeren daraufdrücken.",
+      "2–3 Minuten backen, wenden und weitere 2 Minuten braten.",
+      "Mit den restlichen Beeren und Mandelblättchen servieren."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/huettenkaese-pancakes-blaubeeren-mandeln/"
+  },
+  {
+    "id": "ruehrei-muffins",
+    "title": "Gemüse-Ei-Muffins",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "low-carb", "vegetarisch", "meal-prep"],
+    "emoji": "🧁",
+    "color": "#E6E3C3",
+    "description": "Herzhafte Muffins aus Ei und Gemüse – einmal backen, drei Tage frühstücken.",
+    "time_min": 30,
+    "kcal": 280,
+    "protein_g": 21,
+    "ingredients": [
+      { "amount": "6", "name": "Eier" },
+      { "amount": "1 kleine", "name": "Zucchini" },
+      { "amount": "½", "name": "rote Paprika" },
+      { "amount": "2", "name": "Frühlingszwiebeln" },
+      { "amount": "40 g", "name": "geriebener Käse" },
+      { "amount": "", "name": "Salz, Pfeffer, etwas Öl für die Form" }
+    ],
+    "steps": [
+      "Ofen auf 180 °C Ober-/Unterhitze vorheizen und 6 Mulden einer Muffinform einfetten.",
+      "Zucchini und Paprika fein würfeln, Frühlingszwiebeln in Ringe schneiden und auf die Mulden verteilen.",
+      "Eier mit Käse, Salz und Pfeffer verquirlen und über das Gemüse gießen.",
+      "Etwa 20 Minuten backen, bis die Muffins gestockt sind.",
+      "Abgekühlt in einer Dose bis zu 3 Tage im Kühlschrank aufbewahren."
+    ],
+    "source_name": "LECKER",
+    "source_url": "https://www.lecker.de/ruehrei-muffins-mit-gruenzeug-83765.html"
+  },
+  {
+    "id": "protein-porridge",
+    "title": "Protein-Porridge mit Banane",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch", "schnell"],
+    "emoji": "🍌",
+    "color": "#F3E6B8",
+    "description": "Warmer Haferbrei, mit Quark aufgewertet – ideal an kalten Morgen und vor dem Training.",
+    "time_min": 10,
+    "kcal": 400,
+    "protein_g": 26,
+    "ingredients": [
+      { "amount": "80 g", "name": "Haferflocken" },
+      { "amount": "300 ml", "name": "Milch" },
+      { "amount": "200 g", "name": "Magerquark" },
+      { "amount": "1", "name": "Banane" },
+      { "amount": "1 EL", "name": "Erdnussmus" },
+      { "amount": "1 Prise", "name": "Zimt" }
+    ],
+    "steps": [
+      "Haferflocken mit der Milch aufkochen und unter Rühren 3–4 Minuten köcheln lassen.",
+      "Topf vom Herd nehmen, Quark und Zimt unterrühren.",
+      "Banane in Scheiben schneiden.",
+      "Porridge auf zwei Schalen verteilen und mit Banane und Erdnussmus toppen."
+    ],
+    "source_name": "Deutsche Sporthochschule Köln",
+    "source_url": "https://www.dshs-koeln.de/fileadmin/redaktion/Institute/momentum/pdf/Rezept_Protein_Porridge.pdf"
+  },
+  {
+    "id": "haehnchen-ofengemuese-bowl",
+    "title": "Hähnchen-Ofengemüse-Bowl",
+    "category": "mittag",
+    "tags": ["high-protein", "meal-prep"],
+    "emoji": "🍗",
+    "color": "#E9D7BE",
+    "description": "Ein Blech Gemüse, eine Pfanne Hähnchen, etwas Reis – fertig sind zwei Lunchboxen.",
+    "time_min": 35,
+    "kcal": 480,
+    "protein_g": 42,
+    "ingredients": [
+      { "amount": "300 g", "name": "Hähnchenbrust" },
+      { "amount": "80 g", "name": "Vollkornreis (roh)" },
+      { "amount": "1", "name": "Zucchini" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "1", "name": "rote Zwiebel" },
+      { "amount": "200 g", "name": "Brokkoli" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Paprikapulver" },
+      { "amount": "½ TL", "name": "Thymian" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C vorheizen. Reis nach Packungsangabe garen.",
+      "Gemüse in mundgerechte Stücke schneiden, mit 1 EL Öl, Thymian, Salz und Pfeffer mischen und 20–25 Minuten auf dem Blech rösten.",
+      "Hähnchen mit Salz, Pfeffer und Paprikapulver würzen und im restlichen Öl 6–8 Minuten rundum braten, bis es durchgegart ist.",
+      "Fleisch in Scheiben schneiden und mit Reis und Gemüse in Schalen oder Boxen verteilen.",
+      "Gekühlt hält sich die Bowl etwa 3 Tage."
+    ],
+    "source_name": "Küchengötter",
+    "source_url": "https://www.kuechengoetter.de/rezepte/download/Ofengemuese-Bowl-99726.pdf"
+  },
+  {
+    "id": "quinoa-kichererbsen-salat",
+    "title": "Quinoa-Salat mit Kichererbsen und Feta",
+    "category": "mittag",
+    "tags": ["vegetarisch", "meal-prep"],
+    "emoji": "🥗",
+    "color": "#DCE4C9",
+    "description": "Frischer Sattmacher mit Kräutern und Zitrone, der auch am nächsten Tag noch schmeckt.",
+    "time_min": 25,
+    "kcal": 480,
+    "protein_g": 20,
+    "ingredients": [
+      { "amount": "100 g", "name": "Quinoa" },
+      { "amount": "1 Dose (240 g abgetropft)", "name": "Kichererbsen" },
+      { "amount": "½", "name": "Salatgurke" },
+      { "amount": "150 g", "name": "Kirschtomaten" },
+      { "amount": "80 g", "name": "Feta" },
+      { "amount": "½ Bund", "name": "Petersilie, einige Minzblätter" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "½", "name": "Zitrone (Saft)" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Quinoa heiß abspülen und in der doppelten Menge Wasser 12–15 Minuten garen, dann abkühlen lassen.",
+      "Kichererbsen abspülen, Gurke würfeln, Tomaten halbieren und die Kräuter hacken.",
+      "Öl, Zitronensaft, Salz und Pfeffer zu einem Dressing verrühren.",
+      "Alles vermengen und den Feta grob darüberbröseln."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/quinoa-sommer-salat/"
+  },
+  {
+    "id": "thunfisch-bohnen-salat",
+    "title": "Thunfisch-Bohnen-Salat",
+    "category": "mittag",
+    "tags": ["high-protein", "schnell", "meal-prep"],
+    "emoji": "🐟",
+    "color": "#D6E1E2",
+    "description": "Aus dem Vorratsschrank in zehn Minuten: weiße Bohnen, Thunfisch und ein spritziges Senf-Dressing.",
+    "time_min": 10,
+    "kcal": 360,
+    "protein_g": 32,
+    "ingredients": [
+      { "amount": "1 Dose (ca. 140 g abgetropft)", "name": "Thunfisch im eigenen Saft" },
+      { "amount": "1 Dose (250 g abgetropft)", "name": "weiße Bohnen" },
+      { "amount": "1", "name": "rote Zwiebel" },
+      { "amount": "2 Stangen", "name": "Staudensellerie" },
+      { "amount": "1 EL", "name": "Kapern" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "1 EL", "name": "Zitronensaft" },
+      { "amount": "1 TL", "name": "Dijon-Senf" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Bohnen in einem Sieb abspülen und gut abtropfen lassen.",
+      "Zwiebel in feine Streifen, Sellerie in dünne Scheiben schneiden.",
+      "Öl, Zitronensaft, Senf, Salz und Pfeffer verrühren.",
+      "Bohnen, Gemüse, Kapern und zerzupften Thunfisch mit dem Dressing mischen und 10 Minuten durchziehen lassen."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/weisse-bohnen-thunfisch-salat/"
+  },
+  {
+    "id": "puten-wrap-avocado",
+    "title": "Puten-Wrap mit Avocadocreme",
+    "category": "mittag",
+    "tags": ["high-protein", "schnell"],
+    "emoji": "🌯",
+    "color": "#DDE6CF",
+    "description": "Schneller Wrap zum Mitnehmen mit cremiger Avocado und magerer Pute.",
+    "time_min": 15,
+    "kcal": 420,
+    "protein_g": 30,
+    "ingredients": [
+      { "amount": "2", "name": "Vollkorn-Tortillas" },
+      { "amount": "120 g", "name": "Putenbrust-Aufschnitt" },
+      { "amount": "1 kleine", "name": "Avocado" },
+      { "amount": "100 g", "name": "Naturjoghurt" },
+      { "amount": "1 Handvoll", "name": "Blattsalat" },
+      { "amount": "1", "name": "Tomate" },
+      { "amount": "", "name": "Salz, Pfeffer, ein Spritzer Zitrone" }
+    ],
+    "steps": [
+      "Avocado mit einer Gabel zerdrücken und mit Joghurt, Zitrone, Salz und Pfeffer verrühren.",
+      "Tomate in Scheiben schneiden.",
+      "Tortillas kurz in einer trockenen Pfanne erwärmen und mit der Creme bestreichen.",
+      "Salat, Tomate und Pute darauflegen, Seiten einschlagen und straff aufrollen."
+    ],
+    "source_name": "Küchengötter",
+    "source_url": "https://www.kuechengoetter.de/rezepte/download/Puten-Wrap-mit-Avocado-51764.pdf"
+  },
+  {
+    "id": "chili-sin-carne",
+    "title": "Chili sin Carne",
+    "category": "mittag",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🌶️",
+    "color": "#F0D2C2",
+    "description": "Würziger Bohnen-Eintopf aus Dosenzutaten, der beim Aufwärmen sogar noch besser wird.",
+    "time_min": 30,
+    "kcal": 420,
+    "protein_g": 19,
+    "ingredients": [
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "1 Dose (250 g abgetropft)", "name": "Kidneybohnen" },
+      { "amount": "1 kleine Dose (140 g)", "name": "Mais" },
+      { "amount": "1 Dose (400 g)", "name": "stückige Tomaten" },
+      { "amount": "1 EL", "name": "Tomatenmark" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "je 1 TL", "name": "Kreuzkümmel und Chili- oder Paprikapulver" },
+      { "amount": "", "name": "Salz" }
+    ],
+    "steps": [
+      "Zwiebel, Knoblauch und Paprika würfeln und im Öl 5 Minuten andünsten.",
+      "Tomatenmark und Gewürze unterrühren und eine Minute mitrösten.",
+      "Tomaten, abgespülte Bohnen und Mais dazugeben und salzen.",
+      "Zugedeckt etwa 15 Minuten köcheln lassen und abschmecken.",
+      "Dazu passt Reis oder ein Klecks Joghurt. Hält 2–3 Tage im Kühlschrank."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/vegetarisches-chili-chili-sin-carne/"
+  },
+  {
+    "id": "haehnchen-burrito-bowl",
+    "title": "Hähnchen-Burrito-Bowl",
+    "category": "mittag",
+    "tags": ["high-protein", "meal-prep"],
+    "emoji": "🌮",
+    "color": "#F2DEC0",
+    "description": "Alles, was in einen Burrito gehört, nur als Bowl – ideal zum Vorkochen.",
+    "time_min": 30,
+    "kcal": 560,
+    "protein_g": 45,
+    "ingredients": [
+      { "amount": "300 g", "name": "Hähnchenbrust" },
+      { "amount": "100 g", "name": "Reis (roh)" },
+      { "amount": "½ Dose", "name": "schwarze Bohnen" },
+      { "amount": "100 g", "name": "Mais" },
+      { "amount": "1", "name": "Paprika" },
+      { "amount": "1", "name": "Limette (Saft)" },
+      { "amount": "2 EL", "name": "Salsa" },
+      { "amount": "je 1 TL", "name": "Kreuzkümmel und Paprikapulver" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "½", "name": "Avocado (frisch dazu, optional)" }
+    ],
+    "steps": [
+      "Reis nach Packungsangabe kochen und mit dem Limettensaft mischen.",
+      "Hähnchen mit den Gewürzen und etwas Salz einreiben und im Öl 6–8 Minuten durchbraten, dann in Streifen schneiden.",
+      "Paprika würfeln, Bohnen und Mais abspülen.",
+      "Alles in Bowls oder Boxen schichten und mit Salsa und frischer Avocado servieren."
+    ],
+    "source_name": "Myprotein",
+    "source_url": "https://www.myprotein.com/thezone/rezepte/haehnchen-burrito-bowl-meal-prep-rezept/"
+  },
+  {
+    "id": "ofenkartoffel-huettenkaese",
+    "title": "Ofenkartoffel mit Hüttenkäse-Kräutercreme",
+    "category": "mittag",
+    "tags": ["high-protein", "vegetarisch"],
+    "emoji": "🥔",
+    "color": "#EDE0C8",
+    "description": "Knusprige Kartoffeln aus dem Ofen, gefüllt mit einer leichten, eiweißreichen Kräutercreme.",
+    "time_min": 40,
+    "kcal": 380,
+    "protein_g": 22,
+    "ingredients": [
+      { "amount": "4 mittelgroße (ca. 700 g)", "name": "Kartoffeln" },
+      { "amount": "250 g", "name": "Hüttenkäse" },
+      { "amount": "2", "name": "Frühlingszwiebeln" },
+      { "amount": "2 EL", "name": "gehackte Kräuter (z. B. Schnittlauch, Petersilie)" },
+      { "amount": "1 EL", "name": "Zitronensaft" },
+      { "amount": "1 TL", "name": "Öl" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C vorheizen. Kartoffeln waschen, mehrmals mit einer Gabel einstechen und mit Öl einreiben.",
+      "Etwa 35 Minuten backen, bis sie weich sind.",
+      "Hüttenkäse mit Kräutern, Frühlingszwiebelringen, Zitronensaft, Salz und Pfeffer verrühren.",
+      "Kartoffeln längs einschneiden, leicht auseinanderdrücken und die Creme hineingeben."
+    ],
+    "source_name": "Küchengötter",
+    "source_url": "https://www.kuechengoetter.de/rezepte/download/Ofenkartoffel-mit-Kraeutercreme-15958.pdf"
+  },
+  {
+    "id": "rote-linsensuppe",
+    "title": "Rote Linsensuppe",
+    "category": "mittag",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🍲",
+    "color": "#F1D7BF",
+    "description": "Samtige Suppe aus roten Linsen mit Kreuzkümmel und Zitrone – günstig und wärmend.",
+    "time_min": 30,
+    "kcal": 360,
+    "protein_g": 18,
+    "ingredients": [
+      { "amount": "150 g", "name": "rote Linsen" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "1", "name": "Möhre" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1 EL", "name": "Tomatenmark" },
+      { "amount": "800 ml", "name": "Gemüsebrühe" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Kreuzkümmel" },
+      { "amount": "½", "name": "Zitrone (Saft)" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Zwiebel, Möhre und Knoblauch klein schneiden und im Öl 3–4 Minuten andünsten.",
+      "Tomatenmark und Kreuzkümmel kurz mitrösten.",
+      "Linsen abspülen, mit der Brühe dazugeben und 15–20 Minuten köcheln, bis sie zerfallen.",
+      "Fein pürieren und mit Zitronensaft, Salz und Pfeffer abschmecken."
+    ],
+    "source_name": "LECKER",
+    "source_url": "https://www.lecker.de/rote-linsensuppe-32276.html"
+  },
+  {
+    "id": "bulgursalat-kichererbsen",
+    "title": "Bulgursalat mit Kichererbsen",
+    "category": "mittag",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🌿",
+    "color": "#E1E6CC",
+    "description": "Orientalisch angehauchter Salat, bei dem der Bulgur einfach nur quellen muss.",
+    "time_min": 25,
+    "kcal": 430,
+    "protein_g": 15,
+    "ingredients": [
+      { "amount": "100 g", "name": "Bulgur" },
+      { "amount": "200 ml", "name": "Gemüsebrühe" },
+      { "amount": "1 Dose (240 g abgetropft)", "name": "Kichererbsen" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "½", "name": "Salatgurke" },
+      { "amount": "½ Bund", "name": "Petersilie" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "1", "name": "Zitrone (Saft)" },
+      { "amount": "1 TL", "name": "Paprikapulver edelsüß" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Bulgur mit der kochenden Brühe übergießen und zugedeckt 10 Minuten quellen lassen.",
+      "Paprika und Gurke würfeln, Petersilie hacken, Kichererbsen abspülen.",
+      "Öl, Zitronensaft und Gewürze verrühren.",
+      "Alles vermengen und kurz ziehen lassen. Hält sich gekühlt 2 Tage."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/bulgursalat-kichererbsen/"
+  },
+  {
+    "id": "lachs-ofengemuese",
+    "title": "Lachs mit Ofengemüse",
+    "category": "abend",
+    "tags": ["high-protein", "low-carb"],
+    "emoji": "🍣",
+    "color": "#F2D9CB",
+    "description": "Ein-Blech-Abendessen: Lachs mit Senf-Zitronen-Kruste auf buntem Gemüse.",
+    "time_min": 30,
+    "kcal": 420,
+    "protein_g": 38,
+    "ingredients": [
+      { "amount": "2 (je ca. 150 g)", "name": "Lachsfilets" },
+      { "amount": "1", "name": "Zucchini" },
+      { "amount": "200 g", "name": "Brokkoli" },
+      { "amount": "150 g", "name": "Kirschtomaten" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Dijon-Senf" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "½", "name": "Zitrone (Saft)" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C Ober-/Unterhitze vorheizen.",
+      "Gemüse klein schneiden, mit 1 EL Öl, Salz und Pfeffer mischen und 10 Minuten auf dem Blech vorrösten.",
+      "Restliches Öl mit Senf, gepresstem Knoblauch und Zitronensaft verrühren.",
+      "Lachs auf das Gemüse legen, mit der Mischung bestreichen und weitere 12–15 Minuten garen."
+    ],
+    "source_name": "droptime",
+    "source_url": "https://droptime.de/article/low-carb-lachs-mit-ofengemuse"
+  },
+  {
+    "id": "linsen-kokos-curry",
+    "title": "Linsen-Kokos-Curry mit Blumenkohl",
+    "category": "abend",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🍛",
+    "color": "#F3E1B9",
+    "description": "Cremiges One-Pot-Curry mit roten Linsen, Gemüse und einer Handvoll Spinat.",
+    "time_min": 30,
+    "kcal": 470,
+    "protein_g": 19,
+    "ingredients": [
+      { "amount": "120 g", "name": "rote Linsen" },
+      { "amount": "300 g", "name": "Blumenkohl" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "2 cm", "name": "Ingwer" },
+      { "amount": "1 EL", "name": "Currypulver" },
+      { "amount": "200 ml", "name": "Kokosmilch (light)" },
+      { "amount": "300 ml", "name": "Gemüsebrühe" },
+      { "amount": "1 Handvoll", "name": "Blattspinat" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "", "name": "Salz" }
+    ],
+    "steps": [
+      "Zwiebel und Ingwer fein hacken, Blumenkohl in kleine Röschen teilen, Paprika würfeln.",
+      "Zwiebel und Ingwer im Öl andünsten, Currypulver kurz mitrösten.",
+      "Linsen, Gemüse, Kokosmilch und Brühe dazugeben und etwa 15 Minuten köcheln lassen.",
+      "Spinat unterrühren, zusammenfallen lassen und mit Salz abschmecken."
+    ],
+    "source_name": "LECKER",
+    "source_url": "https://www.lecker.de/schnelles-linsen-kokos-curry-67700.html"
+  },
+  {
+    "id": "zucchininudeln-garnelen",
+    "title": "Zucchininudeln mit Garnelen",
+    "category": "abend",
+    "tags": ["high-protein", "low-carb", "schnell"],
+    "emoji": "🍤",
+    "color": "#F1D6C8",
+    "description": "Leichte Pasta-Alternative mit Knoblauch, Zitrone und knackigen Garnelen.",
+    "time_min": 20,
+    "kcal": 280,
+    "protein_g": 30,
+    "ingredients": [
+      { "amount": "2 große", "name": "Zucchini" },
+      { "amount": "250 g", "name": "Garnelen, geschält" },
+      { "amount": "2", "name": "Knoblauchzehen" },
+      { "amount": "1 kleine", "name": "Chilischote (optional)" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "½", "name": "Bio-Zitrone (Abrieb und Saft)" },
+      { "amount": "½ Bund", "name": "Petersilie" },
+      { "amount": "20 g", "name": "Parmesan" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Zucchini mit einem Spiralschneider zu Nudeln drehen.",
+      "Garnelen trocken tupfen und mit Knoblauch und Chili im Öl 2–3 Minuten braten, dann herausnehmen.",
+      "Zucchininudeln in derselben Pfanne nur 1–2 Minuten schwenken, damit sie bissfest bleiben.",
+      "Garnelen, Zitrone und Petersilie unterheben, abschmecken und mit Parmesan bestreuen."
+    ],
+    "source_name": "LECKER",
+    "source_url": "https://www.lecker.de/zucchininudeln-mit-garnelen-61767.html"
+  },
+  {
+    "id": "tofu-gemuese-pfanne",
+    "title": "Tofu-Gemüse-Pfanne",
+    "category": "abend",
+    "tags": ["high-protein", "vegan", "vegetarisch"],
+    "emoji": "🥦",
+    "color": "#D9E4CC",
+    "description": "Knuspriger Räuchertofu mit Brokkoli und Möhren in einer schnellen Soja-Ingwer-Soße.",
+    "time_min": 20,
+    "kcal": 380,
+    "protein_g": 24,
+    "ingredients": [
+      { "amount": "200 g", "name": "Räuchertofu" },
+      { "amount": "250 g", "name": "Brokkoli" },
+      { "amount": "2", "name": "Möhren" },
+      { "amount": "1", "name": "Paprika" },
+      { "amount": "2 cm", "name": "Ingwer" },
+      { "amount": "2 EL", "name": "Sojasauce" },
+      { "amount": "1 EL", "name": "Sesam- oder Rapsöl" },
+      { "amount": "1 TL", "name": "Ahornsirup (optional)" },
+      { "amount": "1 TL", "name": "Sesam" }
+    ],
+    "steps": [
+      "Tofu würfeln und im Öl rundum knusprig braten, dann herausnehmen.",
+      "Brokkoli in Röschen, Möhren in Scheiben und Paprika in Streifen schneiden, Ingwer reiben.",
+      "Gemüse 5–6 Minuten unter Rühren braten und mit 2–3 EL Wasser ablöschen.",
+      "Tofu, Sojasauce und Ahornsirup zugeben, kurz durchschwenken und mit Sesam bestreuen."
+    ],
+    "source_name": "LECKER",
+    "source_url": "https://www.lecker.de/tofu-mit-gemuese-76410.html"
+  },
+  {
+    "id": "gefuellte-paprika-feta",
+    "title": "Gefüllte Paprika mit Hack und Feta",
+    "category": "abend",
+    "tags": ["high-protein", "low-carb"],
+    "emoji": "🫑",
+    "color": "#E4E2C2",
+    "description": "Ofen-Klassiker ohne Reis: Paprikahälften mit würzigem Hack auf Tomatensoße.",
+    "time_min": 40,
+    "kcal": 470,
+    "protein_g": 34,
+    "ingredients": [
+      { "amount": "2 große", "name": "Paprika" },
+      { "amount": "250 g", "name": "mageres Rinderhack" },
+      { "amount": "1 kleine", "name": "Zwiebel" },
+      { "amount": "60 g", "name": "Feta" },
+      { "amount": "200 g", "name": "passierte Tomaten" },
+      { "amount": "je 1 TL", "name": "Oregano und Paprikapulver" },
+      { "amount": "1 TL", "name": "Öl" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C vorheizen. Paprika längs halbieren und entkernen.",
+      "Zwiebel würfeln und mit dem Hack im Öl krümelig braten, mit Oregano, Paprikapulver, Salz und Pfeffer würzen.",
+      "Feta zerbröseln und unter das Hack mischen.",
+      "Passierte Tomaten in eine Auflaufform geben, Paprikahälften hineinsetzen und füllen.",
+      "20–25 Minuten backen, bis die Paprika weich ist."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/gefuellte-paprika-hackfleisch-feta/"
+  },
+  {
+    "id": "haehnchen-curry",
+    "title": "Schnelles Hähnchen-Curry",
+    "category": "abend",
+    "tags": ["high-protein"],
+    "emoji": "🥘",
+    "color": "#F2DFBF",
+    "description": "Mildes Curry mit Kokosmilch, Paprika und Spinat – in 20 Minuten auf dem Tisch.",
+    "time_min": 20,
+    "kcal": 430,
+    "protein_g": 38,
+    "ingredients": [
+      { "amount": "300 g", "name": "Hähnchenbrust" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "1 EL", "name": "Currypulver" },
+      { "amount": "200 ml", "name": "Kokosmilch (light)" },
+      { "amount": "100 g", "name": "Blattspinat" },
+      { "amount": "½", "name": "Limette (Saft)" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "", "name": "Salz" }
+    ],
+    "steps": [
+      "Hähnchen würfeln, Zwiebel, Knoblauch und Paprika klein schneiden.",
+      "Hähnchen im Öl anbraten, das Gemüse 2 Minuten mitbraten.",
+      "Mit Currypulver bestäuben, Kokosmilch und 100 ml Wasser angießen und 10 Minuten köcheln lassen.",
+      "Spinat unterheben und mit Limettensaft und Salz abschmecken. Wer mag, isst etwas Reis dazu."
+    ],
+    "source_name": "LECKER",
+    "source_url": "https://www.lecker.de/schnelles-haehnchen-curry-80292.html"
+  },
+  {
+    "id": "kabeljau-kirschtomaten",
+    "title": "Kabeljau mit Kirschtomaten",
+    "category": "abend",
+    "tags": ["high-protein", "low-carb", "schnell"],
+    "emoji": "🐠",
+    "color": "#D9E3E6",
+    "description": "Zarter Fisch aus der Pfanne mit geschmorten Tomaten, Knoblauch und frischen Kräutern.",
+    "time_min": 20,
+    "kcal": 260,
+    "protein_g": 34,
+    "ingredients": [
+      { "amount": "2 (je ca. 160 g)", "name": "Kabeljaufilets" },
+      { "amount": "250 g", "name": "Kirschtomaten" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Butter" },
+      { "amount": "einige Zweige", "name": "Thymian oder Basilikum" },
+      { "amount": "½", "name": "Zitrone (Saft)" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Tomaten halbieren, Knoblauch in dünne Scheiben schneiden.",
+      "Fisch trocken tupfen und mit Salz und Pfeffer würzen.",
+      "Öl erhitzen, Tomaten und Knoblauch 2 Minuten anbraten und an den Pfannenrand schieben.",
+      "Butter zugeben und den Fisch je Seite 3–4 Minuten braten.",
+      "Mit Zitronensaft und Kräutern servieren, dazu passt ein grüner Salat."
+    ],
+    "source_name": "Küchengötter",
+    "source_url": "https://www.kuechengoetter.de/rezepte/download/Kabeljau-mit-Kirschtomaten-97730.pdf"
+  },
+  {
+    "id": "paprika-hack-pfanne",
+    "title": "Paprika-Hack-Pfanne",
+    "category": "abend",
+    "tags": ["high-protein", "low-carb", "schnell"],
+    "emoji": "🥩",
+    "color": "#EFD3C6",
+    "description": "Bunte Paprika und Hackfleisch aus einer Pfanne, abgerundet mit einem Klecks Joghurt.",
+    "time_min": 20,
+    "kcal": 420,
+    "protein_g": 32,
+    "ingredients": [
+      { "amount": "250 g", "name": "mageres Rinder- oder Putenhack" },
+      { "amount": "2", "name": "Paprika (rot und gelb)" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1 EL", "name": "Tomatenmark" },
+      { "amount": "100 ml", "name": "Brühe" },
+      { "amount": "1 TL", "name": "Paprikapulver" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "2 EL", "name": "Joghurt" },
+      { "amount": "", "name": "Salz, Pfeffer, Petersilie" }
+    ],
+    "steps": [
+      "Zwiebel und Knoblauch würfeln, Paprika in Streifen schneiden.",
+      "Hack im Öl krümelig braten, Zwiebel und Knoblauch dazugeben.",
+      "Tomatenmark und Paprikapulver unterrühren und die Paprika 4–5 Minuten mitbraten.",
+      "Mit Brühe ablöschen, 3 Minuten köcheln lassen und abschmecken.",
+      "Mit Joghurt und Petersilie servieren."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/paprikapfanne-hackfleisch/"
+  },
+  {
+    "id": "energiebaellchen",
+    "title": "Dattel-Hafer-Energiebällchen",
+    "category": "snack",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🍪",
+    "color": "#E9D9C3",
+    "description": "Süßer Snack ohne Backen, der sich eine Woche im Kühlschrank hält.",
+    "time_min": 15,
+    "kcal": 230,
+    "protein_g": 5,
+    "ingredients": [
+      { "amount": "50 g", "name": "entsteinte Datteln" },
+      { "amount": "40 g", "name": "Haferflocken" },
+      { "amount": "30 g", "name": "Haselnüsse oder Mandeln" },
+      { "amount": "1 TL", "name": "Kakaopulver zum Wälzen (optional)" }
+    ],
+    "steps": [
+      "Sehr trockene Datteln 5 Minuten in warmem Wasser einweichen und abtropfen lassen.",
+      "Datteln, Haferflocken und Nüsse im Mixer zu einer klebrigen Masse zerkleinern.",
+      "Mit feuchten Händen 6 Kugeln formen und nach Wunsch in Kakao wälzen.",
+      "30 Minuten kühlen. Luftdicht verpackt halten sie etwa eine Woche."
+    ],
+    "source_name": "ÖKO-TEST",
+    "source_url": "https://www.oekotest.de/essen-trinken/Energy-Balls-selber-machen-Ein-einfaches-Rezept_15864_1.html"
+  },
+  {
+    "id": "hummus-gemuesesticks",
+    "title": "Hummus mit Gemüsesticks",
+    "category": "snack",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🥕",
+    "color": "#F2DCC0",
+    "description": "Cremiger Kichererbsen-Dip, dazu knackiges Gemüse zum Eintunken.",
+    "time_min": 15,
+    "kcal": 260,
+    "protein_g": 9,
+    "ingredients": [
+      { "amount": "120 g (½ Dose)", "name": "Kichererbsen, abgetropft" },
+      { "amount": "1 EL", "name": "Tahini (Sesammus)" },
+      { "amount": "1 EL", "name": "Zitronensaft" },
+      { "amount": "½", "name": "Knoblauchzehe" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "2–3 EL", "name": "kaltes Wasser" },
+      { "amount": "", "name": "Kreuzkümmel, Salz" },
+      { "amount": "2 / ½ / 1", "name": "Möhren / Salatgurke / Paprika" }
+    ],
+    "steps": [
+      "Kichererbsen abspülen und abtropfen lassen.",
+      "Mit Tahini, Zitronensaft, Knoblauch, Öl, Kreuzkümmel und Salz pürieren und dabei so viel Wasser zugeben, bis der Dip cremig ist.",
+      "Gemüse in Sticks schneiden und zum Dip servieren.",
+      "Der Hummus hält sich abgedeckt 3–4 Tage im Kühlschrank."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/hummus-grundrezept/"
+  },
+  {
+    "id": "edamame-geroestet",
+    "title": "Geröstete Edamame",
+    "category": "snack",
+    "tags": ["vegan", "vegetarisch", "low-carb"],
+    "emoji": "🫛",
+    "color": "#DCE6C8",
+    "description": "Würzige Sojabohnen aus dem Ofen – warm aus der Schote geknabbert.",
+    "time_min": 25,
+    "kcal": 200,
+    "protein_g": 12,
+    "ingredients": [
+      { "amount": "400 g", "name": "TK-Edamame in der Schote, aufgetaut" },
+      { "amount": "1 EL", "name": "Sesamöl" },
+      { "amount": "1 EL", "name": "Sojasauce" },
+      { "amount": "1 Prise", "name": "Chiliflocken" },
+      { "amount": "", "name": "grobes Salz" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C Umluft vorheizen.",
+      "Edamame trocken tupfen und mit Öl, Sojasauce und Chili mischen.",
+      "Auf einem Blech verteilen und etwa 20 Minuten rösten, nach der Hälfte einmal wenden.",
+      "Leicht salzen und warm servieren – die Bohnen aus der Schote drücken."
+    ],
+    "source_name": "ÖKO-TEST",
+    "source_url": "https://www.oekotest.de/essen-trinken/Low-Carb-Snack-Edamame-selbst-roesten_15811_1.html"
+  },
+  {
+    "id": "geroestete-kichererbsen",
+    "title": "Knusprige Ofen-Kichererbsen",
+    "category": "snack",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🫘",
+    "color": "#EFD9BC",
+    "description": "Die herzhafte Chips-Alternative mit Paprika und Knoblauch.",
+    "time_min": 35,
+    "kcal": 190,
+    "protein_g": 8,
+    "ingredients": [
+      { "amount": "1 Dose (240 g abgetropft)", "name": "Kichererbsen" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "geräuchertes Paprikapulver" },
+      { "amount": "½ TL", "name": "Knoblauchpulver" },
+      { "amount": "", "name": "Salz" }
+    ],
+    "steps": [
+      "Ofen auf 180 °C Umluft vorheizen.",
+      "Kichererbsen abspülen und sehr gründlich trocken tupfen.",
+      "Mit Öl und Gewürzen mischen, auf einem Blech verteilen und etwa 30 Minuten rösten, dabei zweimal rütteln.",
+      "Erst danach salzen und vollständig auskühlen lassen – so werden sie richtig knusprig."
+    ],
+    "source_name": "Lidl Kochen",
+    "source_url": "https://lidl-kochen.de/print/geroestete-kichererbsen-snack-327768"
+  },
+  {
+    "id": "skyr-bowl-apfel-walnuss",
+    "title": "Skyr-Bowl mit Apfel und Walnüssen",
+    "category": "snack",
+    "tags": ["high-protein", "vegetarisch", "schnell"],
+    "emoji": "🍎",
+    "color": "#F0D8CF",
+    "description": "Fünf Minuten, ein Löffel, viel Eiweiß – perfekt nach dem Training.",
+    "time_min": 5,
+    "kcal": 250,
+    "protein_g": 20,
+    "ingredients": [
+      { "amount": "300 g", "name": "Skyr natur" },
+      { "amount": "1", "name": "Apfel (oder 150 g Beeren)" },
+      { "amount": "2 EL", "name": "Haferflocken" },
+      { "amount": "2 EL", "name": "Walnüsse" },
+      { "amount": "1 TL", "name": "Honig" },
+      { "amount": "1 Prise", "name": "Zimt" }
+    ],
+    "steps": [
+      "Apfel klein würfeln, Walnüsse grob hacken.",
+      "Skyr auf zwei Schalen verteilen.",
+      "Apfel, Haferflocken und Walnüsse darübergeben und mit Honig und Zimt verfeinern."
+    ],
+    "source_name": "REWE",
+    "source_url": "https://www.rewe.de/rezepte/skyr-bowl-obst-haferflocken-walnuesse/"
+  },
+  {
+    "id": "wrap-paprikasalat",
+    "title": "Wrap mit Paprikasalat",
+    "category": "snack",
+    "tags": ["vegetarisch", "schnell"],
+    "emoji": "🫓",
+    "color": "#F3DDC4",
+    "description": "Bunter Snack-Wrap mit knackigem Paprikasalat und körnigem Frischkäse.",
+    "time_min": 15,
+    "kcal": 290,
+    "protein_g": 14,
+    "ingredients": [
+      { "amount": "2 kleine", "name": "Vollkorn-Wraps" },
+      { "amount": "je 1", "name": "rote und gelbe Paprika" },
+      { "amount": "½", "name": "rote Zwiebel" },
+      { "amount": "150 g", "name": "körniger Frischkäse" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Essig" },
+      { "amount": "", "name": "Petersilie, Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Paprika in feine Streifen und Zwiebel in dünne Ringe schneiden.",
+      "Mit Öl, Essig, gehackter Petersilie, Salz und Pfeffer zu einem Salat mischen.",
+      "Wraps mit dem körnigen Frischkäse bestreichen, Paprikasalat darauf verteilen und fest aufrollen.",
+      "Halbiert lässt sich der Wrap gut mitnehmen."
+    ],
+    "source_name": "Techniker Krankenkasse",
+    "source_url": "https://www.tk.de/techniker/gesundheit-foerdern/gesunde-ernaehrung/rezepte/snacks/wrap-mit-paprikasalat-2031024"
+  }
+]

@@ -164,4 +164,26 @@ export interface Nudge {
   read_at: string | null;
 }
 
-export type Tab = 'heute' | 'training' | 'fortschritt' | 'wir' | 'profil';
+// ab Migration 003
+export type MealCategory = 'fruehstueck' | 'mittag' | 'abend' | 'snack';
+export type RecipeTag = 'high-protein' | 'low-carb' | 'vegetarisch' | 'vegan' | 'meal-prep' | 'schnell';
+
+export interface Recipe {
+  id: string;
+  title: string;
+  category: MealCategory;
+  tags: RecipeTag[];
+  emoji: string;
+  color: string;
+  description: string;
+  ingredients: { amount: string; name: string }[]; // für 2 Portionen
+  steps: string[];
+  time_min: number;
+  kcal: number; // ca. pro Portion
+  protein_g: number; // ca. pro Portion
+  source_name: string;
+  source_url: string;
+  sort: number;
+}
+
+export type Tab = 'heute' | 'training' | 'rezepte' | 'fortschritt' | 'wir' | 'profil';

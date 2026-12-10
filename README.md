@@ -9,9 +9,11 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
 - **Heute:** großer Button „Aktivität hinzufügen“ (Typ antippen → Speichern), eigene Aktivitätstypen, Nachrichten vom Partner
 - **Training:** Trainingspläne, Workouts mit Satz-Logging (Werte vom letzten Mal als Vorgabe), eigene Übungen mit Kategorie. Abgeschlossene Workouts erscheinen automatisch als Aktivität „Krafttraining“.
 - **Fortschritt:** Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
+- **Rezepte („Empfehlungen“):** 31 gesunde Alltagsgerichte (Frühstück, Mittag, Abend, Snacks; max. 40 Min). Filter nach Kategorie und Tags, Suche, Sortierung nach Eiweiß, Kalorien oder Zeit, Detailansicht mit Zutaten für 2 Portionen, Zubereitung, ca.-Nährwerten und Quelle. Favoriten per Herz. Wer im Profil ein Kalorien- oder Eiweißziel einträgt, sieht Hinweise wie „Passt zu deinem Eiweißziel“.
 - **Wir:** Vergleich der letzten 7/30 Tage, Streaks, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge mit Punktestand, Aktivitäts-Feed, freigegebene Fotos, „Anstupsen“
+- **Profil:** über den runden Knopf mit deinem Anfangsbuchstaben oben rechts
 
-Installierbar auf dem iPhone über „Zum Home-Bildschirm“.
+Helles, warmes Beige-Design mit Oliv als Akzent. Installierbar auf dem iPhone über „Zum Home-Bildschirm“.
 
 **Live:** https://anton240199.github.io/fitduo/
 
@@ -87,6 +89,17 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` |
 | `npm run preview` | Build lokal ansehen |
+| `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
+
+## Design und Farben
+
+Alle Farben stehen zentral als CSS-Variablen im `:root`-Block oben in [`src/index.css`](src/index.css): Hintergrund `--bg`, Karten `--card`, Rahmen `--border`, Text `--text`/`--muted` und der Oliv-Akzent (`--accent` für Linien und Diagramme, `--accent-strong` für Buttons und farbigen Text, weil er besser lesbar ist). Wer die Farbe ändern will, ändert sie nur dort. Die Farbe der Statusleiste und des Startbildschirms steht zusätzlich in `index.html` (`theme-color`) und `vite.config.ts` (`background_color`, `theme_color`).
+
+## Rezepte
+
+Die Rezepte stehen in [`data/recipes.json`](data/recipes.json). Beschreibungen, Zutaten und Schritte sind in eigenen Worten geschrieben, die Quelle ist pro Rezept verlinkt. Statt Fotos gibt es ein Emoji und eine Hintergrundfarbe. Nährwerte sind Schätzungen pro Portion und werden immer mit „ca.“ angezeigt. Die App lädt die Rezepte nur aus der eigenen Datenbank, nichts live aus dem Internet.
+
+Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run recipes:sql` → die neu erzeugte `003_recipes.sql` im SQL Editor ausführen. Bestehende Rezepte werden aktualisiert, Favoriten bleiben erhalten.
 
 ## Datenbank-Migrationen
 
@@ -94,6 +107,7 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | [`supabase/schema.sql`](supabase/schema.sql) | 001 – Grundgerüst: profiles, plans, plan_exercises, workouts, sets |
 | [`supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql`](supabase/migrations/002_aktivitaeten_koerper_fotos_partner.sql) | 002 – body_measurements, activities, activity_types, exercises, progress_photos (+ Storage-Bucket), nudges, steps, neue Profilfelder |
+| [`supabase/migrations/003_recipes.sql`](supabase/migrations/003_recipes.sql) | 003 – recipes (31 Rezepte), recipe_favorites |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -112,6 +126,15 @@ Falls der Bucket nicht erscheint (z. B. weil das Projekt das Anlegen per SQL nic
 4. Unter „Additional configuration“: **Restrict file size** 1 MB, **Allowed MIME types** `image/jpeg`
 5. **Save**
 
+### Migration 003 ausführen (Rezepte)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/003_recipes.sql` einfügen → **Run**.
+3. Beim Hinweis „Potential issue detected“ → **Run and enable RLS** bzw. **Run query** wählen.
+4. Am Ende zeigt das Ergebnis `rezepte = 31`.
+
+Fehlt die Migration, zeigt die Seite „Rezepte“ einen Hinweis statt einer Fehlermeldung.
+
 ### Wer sieht was?
 
 | Daten | Ich | Partner |
@@ -120,6 +143,8 @@ Falls der Bucket nicht erscheint (z. B. weil das Projekt das Anlegen per SQL nic
 | Gewicht & Körpermaße | lesen + schreiben | nur die Veränderung in % (über `weight_change_percent`) |
 | Fortschrittsfotos | lesen + schreiben | nur Fotos mit Sichtbarkeit „Für Partner“ |
 | Anstupsen-Nachrichten | Absender und Empfänger | |
+| Rezepte | nur lesen (Änderungen nur per SQL Editor) | nur lesen |
+| Rezept-Favoriten | lesen + schreiben | nichts |
 
 ### Weitere Tabellen ergänzen
 
@@ -130,7 +155,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `003_…sql`).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `004_…sql`).
 
 ### Schritte (Vorbereitung)
 

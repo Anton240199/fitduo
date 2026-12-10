@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "recipes:sql": "node scripts/build-recipes-sql.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

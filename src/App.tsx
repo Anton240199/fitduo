@@ -10,6 +10,7 @@ import TrainingPage from './pages/TrainingPage';
 import ProgressPage from './pages/ProgressPage';
 import PartnerPage from './pages/PartnerPage';
 import ProfilePage from './pages/ProfilePage';
+import RecipesPage from './pages/RecipesPage';
 
 export default function App() {
   return isConfigured ? <Main /> : <SetupHint />;
@@ -100,8 +101,21 @@ function Shell({ session }: { session: Session }) {
   return (
     <>
       <main className="page">
+        {tab !== 'profil' && (
+          <button
+            className="profile-btn"
+            onClick={() => {
+              setTab('profil');
+              window.scrollTo(0, 0);
+            }}
+            aria-label="Profil öffnen"
+          >
+            {(profile.name?.trim()[0] ?? '•').toUpperCase()}
+          </button>
+        )}
         {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} />}
         {tab === 'training' && <TrainingPage userId={userId} />}
+        {tab === 'rezepte' && <RecipesPage profile={profile} userId={userId} />}
         {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} />}
         {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} />}
         {tab === 'profil' && (
