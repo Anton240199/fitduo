@@ -211,6 +211,18 @@ Funktion und Sprache, ohne neue Migration. Details: [`QA_REPORT.md`](QA_REPORT.m
 | Tests | ✅ | Vitest 233 (neu: `abschluss.test.ts` mit Tageswechsel, Sommerzeit, KW 53/1, Monats-/Jahreswechsel; `texte.test.ts` mit Sprachregeln und Pluralhelfern); Playwright neu: `edge.spec.ts` (Zeitzone, ungültige Eingaben, Sonderzeichen, Doppeltipp, langsames Netz, offline), `texts.spec.ts` (Texte von 25 Bildschirmen, beide Nutzer, 320 px), `pwa.spec.ts` erweitert (Deep Links + Neuladen in allen Tabs unter `/fitduo/`); Lighthouse mobil 97/100/100/100 |
 | Sprache | ✅ | 239 Korrekturen (Typografie, Einheiten, Plural mit `src/lib/text.ts`, neutrale Sprache, Glossar), `hyphens: auto` für Fließtext |
 
+### UX-Aufräum-Durchgang ✅ (2026-12-11)
+
+Ordnung und Bedienbarkeit, keine neuen Funktionen, keine Migration. Details, Tap-Messung und Abwägungen: [`UX_REPORT.md`](UX_REPORT.md).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Navigation | ✅ | Fortschritt 6 → 4 Bereiche, Wir 5 → 4 (Unteransichten statt eigener Bereiche), Segment-Leisten (`SectionTabs`), Weiterleitungen alter Deep Links und gespeicherter Bereichsnamen (`src/lib/deeplink.ts`), Scroll-Position je Tab, Profil in 6 Gruppen |
+| Heute + Schnelleingabe | ✅ | `arrangeToday` (max. 5 Karten, Offenes zuerst, Erledigtes kompakt, „Mehr anzeigen“), globales „+“ mit Nutzungsreihenfolge (`src/lib/quickadd.ts`), Toast mit Rückgängig (`Toast.tsx`), Woche/Zuletzt/Ziele nur für neue Layouts aus |
+| Formulare und Hilfe | ✅ | Gewicht vorbelegt mit Stepper, „Weitere Angaben“ eingeklappt, Plan-Karte mit einem Hauptknopf, Rezeptfilter je Sitzung, „i“-Erklärungen (`src/lib/help.ts`), 5 einmalige Hinweise |
+| Ruhe | ✅ | Karten ohne Schatten, Tabellenziffern, reduzierte Bewegung, Platz unter „+“ und Tab-Leiste |
+| Tests | ✅ | Vitest 245 (neu `ux.test.ts`), Playwright neu `taps.spec.ts` (15 Aktionen + alternative Wege), `inventory.spec.ts`, Demo-Daten `seed.ts`; bestehende Specs an die neue Navigation angepasst; Vorher/Nachher-Screenshots in `docs/screenshots/` |
+
 ## Testen
 
 - `npm run build` (TypeScript strict + Vite), `npm run lint`, `npm run typecheck`
@@ -220,7 +232,7 @@ Funktion und Sprache, ohne neue Migration. Details: [`QA_REPORT.md`](QA_REPORT.m
 
 ## Nächster Schritt
 
-Alle 8 Phasen, der QA-Durchgang und der Abschluss-Durchgang sind umgesetzt. Sinnvoll als Nächstes:
+Alle 8 Phasen, der QA-, der Abschluss- und der UX-Aufräum-Durchgang sind umgesetzt. Sinnvoll als Nächstes:
 1. [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md) auf beiden iPhones durchgehen (ca. 15 Minuten), Abweichungen notieren
 2. Rückmeldungen aus der Nutzung sammeln (Uhrzeiten, Texte, Tageslimit) und nachschärfen
 3. Migration `013_einrichtung.sql` im echten Projekt ausführen, dann die Einrichtung einmal pro Person durchgehen

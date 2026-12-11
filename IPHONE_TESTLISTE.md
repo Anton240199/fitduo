@@ -93,3 +93,15 @@ Dauer: etwa 15 Minuten. Am besten beide gleichzeitig, jeder auf dem eigenen iPho
 | J1 | Auf dem kleinsten iPhone (z. B. SE/mini) durch Heute, Rezepte und Wir scrollen | Lange Wörter werden mit Trennstrich getrennt, nichts ragt aus Karten heraus | ☐ |
 | J2 | Werte wie „62 %“, „2,5 km“, „18:30 Uhr“ ansehen | Zahl und Einheit stehen nie getrennt auf zwei Zeilen | ☐ |
 | J3 | Einstellungen → Allgemein → Datum & Uhrzeit → Zeitzone kurz auf z. B. New York stellen, FitDuo öffnen | „Heute“ zeigt weiterhin das Datum in Deutschland (FitDuo rechnet immer in Berliner Zeit). Danach Zeitzone zurück auf „Automatisch“ | ☐ |
+
+## K. Bedienung nach dem UX-Durchgang (4 Min.)
+
+| # | Schritte | Erwartet | ✓ |
+| --- | --- | --- | --- |
+| K1 | Installierte App öffnen, auf „Heute“ ganz nach unten scrollen | Das runde „+“ unten rechts sitzt über der Tab-Leiste und über dem Home-Balken, verdeckt keinen Knopf; die letzte Karte lässt sich ganz über „+“ hinaus scrollen | ☐ |
+| K2 | „+“ → „Gewicht“ | Fortschritt öffnet sich, das Gewichtsfeld ist fokussiert, die Zahlentastatur (mit Komma) erscheint und verdeckt das Feld nicht | ☐ |
+| K3 | „+“ → „Schritte“ und „+“ → „Lauf“ | Sheet öffnet sich, die Tastatur schiebt „Speichern“ nicht aus dem Bild | ☐ |
+| K4 | „+“ → „Foto“ → „Foto aufnehmen oder auswählen“ | iOS bietet Kamera und Mediathek an | ☐ |
+| K5 | Auf „Rezepte“ weit nach unten scrollen, zu „Heute“ wechseln, zurück zu „Rezepte“ | Liste steht wieder an derselben Stelle, Filter und Suche sind noch gesetzt; erneutes Tippen auf „Rezepte“ springt nach oben | ☐ |
+| K6 | „+“ → „Wasser“ | Kurzer Hinweis unten mit „Rückgängig“, liegt über der Tab-Leiste und ist mit dem Daumen gut erreichbar | ☐ |
+| K7 | Einstellungen → Bedienungshilfen → Bewegung → „Bewegung reduzieren“ an, App öffnen | Sheets und Hinweise erscheinen ohne Gleit-Animation | ☐ |
