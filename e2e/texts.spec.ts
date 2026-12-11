@@ -12,7 +12,7 @@ const SCREENS: [string, string][] = [
   ['profil', '?tab=profil'],
   ...['plaene', 'laufen', 'kalender', 'analyse'].map((b) => [`training/${b}`, `?tab=training&bereich=${b}`] as [string, string]),
   ...['rezepte', 'woche', 'einkauf', 'matching'].map((b) => [`rezepte/${b}`, `?tab=rezepte&bereich=${b}`] as [string, string]),
-  ...['auswertung', 'glowup', 'koerper', 'fotos', 'aktivitaeten', 'kraft'].map((b) => [`fortschritt/${b}`, `?tab=fortschritt&bereich=${b}`] as [string, string]),
+  ...['koerper', 'fotos', 'auswertung', 'glowup', 'verlauf', 'kraft'].map((b) => [`fortschritt/${b}`, `?tab=fortschritt&bereich=${b}`] as [string, string]),
   ...['uebersicht', 'ziele', 'challenges', 'kalender', 'bingo'].map((b) => [`wir/${b}`, `?tab=wir&bereich=${b}`] as [string, string]),
 ];
 

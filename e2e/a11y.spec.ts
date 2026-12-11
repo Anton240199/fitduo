@@ -21,12 +21,20 @@ test('WCAG AA auf allen Bildschirmen', async ({ page }) => {
     all.push(...(await axe(page, tab)));
   }
   await openTab(page, 'Heute');
-  await page.getByRole('button', { name: '+ Aktivität hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Schnell eintragen' }).click();
+  all.push(...(await axe(page, 'Sheet Schnelleingabe')));
+  await page.getByRole('dialog').getByRole('button', { name: /Aktivität/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Aktivität hinzufügen' })).toBeVisible();
   all.push(...(await axe(page, 'Sheet Aktivität')));
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /Profil/ }).first().click();
   await page.waitForLoadState('networkidle');
   all.push(...(await axe(page, 'Profil')));
+  for (const g of ['Konto', 'Ziele', 'Erinnerungen', 'Verbindungen', 'Hilfe', 'Einrichtung']) {
+    await page.getByRole('button', { name: new RegExp(`^${g}\\b`) }).click();
+    await page.waitForLoadState('networkidle');
+    all.push(...(await axe(page, `Profil/${g}`)));
+  }
   // Einrichtungsassistent: jeder Schritt einmal (Überspringen ändert keine Werte)
   // Ohne Übergangsanimation messen (sonst wird mitten im Einblenden geprüft)
   await page.emulateMedia({ reducedMotion: 'reduce' });

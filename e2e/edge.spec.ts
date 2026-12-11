@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, openTab, users, watchErrors, expectCleanText } from './helpers';
+import { login, openTab, users, watchErrors, expectCleanText, showWidget } from './helpers';
 import { session, rest } from './global-setup';
 
 // Randfälle: Zeitzone, ungültige Eingaben, Sonderzeichen, doppeltes Tippen, langsames Netz, offline.
@@ -109,6 +109,7 @@ test('Offline: Eingabe zeigt einen verständlichen Hinweis, die App bleibt bedie
   await page.waitForLoadState('networkidle');
   await context.setOffline(true);
   await expect(page.getByRole('status').filter({ hasText: 'Offline' })).toBeVisible();
+  await showWidget(page, page.locator('section[aria-label="Wasser"]'), 'Wasser');
   await page.locator('section[aria-label="Wasser"]').getByRole('button', { name: '+250' }).click();
   await page.waitForTimeout(1500);
   const text = await page.locator('body').innerText();

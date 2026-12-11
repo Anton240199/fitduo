@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { login, openTab, users, watchErrors, expectCleanText } from './helpers';
+import { login, openTab, users, watchErrors, expectCleanText, showWidget } from './helpers';
+import { rest, session } from './global-setup';
 
 // Kernabläufe in mobiler Emulation, gegen das Testprojekt (zwei Testnutzer).
 test.describe.configure({ mode: 'serial' });
@@ -20,6 +21,7 @@ test.afterAll(async () => {
 test('Gewohnheit anlegen und abhaken', async () => {
   const habits = page.locator('section[aria-label="Gewohnheiten"]');
   await page.waitForLoadState('networkidle');
+  await showWidget(page, habits, 'Gewohnheiten'); // ohne Gewohnheiten steht die Karte ggf. unter „Mehr anzeigen“
   await habits.getByRole('button', { name: /^\+ (Neu|Gewohnheit anlegen)$/ }).first().click();
   const sheet = page.getByRole('dialog');
   const chip = sheet.locator('.chips .chip').first();
@@ -30,13 +32,19 @@ test('Gewohnheit anlegen und abhaken', async () => {
   await expect(row()).toHaveAttribute('aria-pressed', 'false');
   await row().click();
   await expect(row()).toHaveAttribute('aria-pressed', 'true');
-  // Nach dem Neuladen ist der Haken gespeichert
+  // Die Karte bleibt nach dem Abhaken stehen (kein Wegspringen)
+  await page.waitForTimeout(500);
+  await expect(row()).toBeVisible();
+  // Nach dem Neuladen ist der Haken gespeichert; erledigt → kompakte Zeile, antippen klappt auf
   await page.reload();
+  const done = page.getByRole('button', { name: /^Gewohnheiten: erledigt/ });
+  if (await done.isVisible({ timeout: 3000 }).catch(() => false)) await done.click();
   await expect(row()).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Wasser hinzufügen', async () => {
   const water = page.locator('section[aria-label="Wasser"]');
+  await showWidget(page, water, 'Wasser');
   // Menge oben in der Karte: „750 ml“ oder ab 1 l „1,25 l“
   const ml = async () => {
     const m = (await water.innerText()).match(/(\d+(?:[.,]\d+)?)\s*(ml|l)\b/);
@@ -55,15 +63,17 @@ test('Wasser hinzufügen', async () => {
   await expect.poll(async () => Math.abs((await ml()) - (start + 750))).toBeLessThanOrEqual(start + 750 >= 1000 ? 50 : 0);
 });
 
-test('Workout eintragen', async () => {
-  const tile = page.getByText('Aktivitäten diese Woche').locator('..');
-  const count = async () => Number((await tile.innerText()).match(/\d+/)?.[0] ?? NaN);
+test('Aktivität über die Schnelleingabe eintragen', async () => {
+  const a = await session(users().a);
+  const count = async () => ((await rest(a.token, `activities?user_id=eq.${a.id}&select=id`)) as unknown[]).length;
   const start = await count();
-  await page.getByRole('button', { name: '+ Aktivität hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Schnell eintragen' }).click();
+  await page.getByRole('dialog', { name: 'Schnell eintragen' }).getByRole('button', { name: /Aktivität/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Aktivität hinzufügen' });
   await sheet.locator('.type-btn:not(.add)').first().click();
   await sheet.getByRole('button', { name: 'Speichern' }).click();
   await expect(sheet).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'Aktivität gespeichert.' })).toBeVisible();
   await expect.poll(count).toBe(start + 1);
   await expectCleanText(page);
 });
@@ -106,6 +116,8 @@ test('Gewicht eintragen, Löschen mit Rückfrage im App-Dialog', async () => {
   await openTab(page, 'Fortschritt');
   await page.getByPlaceholder('z. B. 72,4').fill('72,4');
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: /72,4\skg gespeichert/ })).toBeVisible();
+  await page.getByText(/^Alle Einträge/).click(); // Liste ist eingeklappt
   const del = page.getByRole('button', { name: 'Eintrag löschen' });
   await expect(del.first()).toBeVisible();
   const count = await del.count();

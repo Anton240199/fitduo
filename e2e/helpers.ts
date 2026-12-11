@@ -1,4 +1,4 @@
-import { expect, type Page, type ConsoleMessage } from '@playwright/test';
+import { expect, type Locator, type Page, type ConsoleMessage } from '@playwright/test';
 import { users, type TestUser } from './global-setup';
 
 export { users };
@@ -39,4 +39,21 @@ export async function expectNoHorizontalScroll(page: Page) {
 export async function expectCleanText(page: Page) {
   const text = await page.locator('body').innerText();
   expect(text).not.toMatch(/\bundefined\b|\bNaN\b|\bnull\b|\[object Object\]/);
+}
+
+/**
+ * Widget auf „Heute“ sichtbar machen: steht es unter „Mehr anzeigen“ oder ist
+ * es als erledigte Zeile eingeklappt, wird es aufgeklappt.
+ */
+export async function showWidget(page: Page, widget: Locator, title: string) {
+  await page.waitForLoadState('networkidle');
+  if (await widget.isVisible()) return;
+  const name = title;
+  const done = page.getByRole('button', { name: new RegExp(`^${name}: erledigt`) });
+  if (name && (await done.isVisible())) await done.click();
+  else {
+    const more = page.getByRole('button', { name: /^Mehr anzeigen \(/ });
+    if (await more.isVisible()) await more.click();
+  }
+  await widget.waitFor({ state: 'visible' });
 }

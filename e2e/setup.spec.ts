@@ -154,6 +154,7 @@ test('Einrichten-Chip springt in den Schritt, Neustart aus dem Profil', async ({
 
   // Profil → Einrichtung → einzelner Schritt
   await page.getByRole('button', { name: 'Profil öffnen' }).click();
+  await page.getByRole('button', { name: /^Einrichtung\b/ }).click(); // Gruppe aufklappen
   const overview = page.getByRole('region', { name: /Einrichtung/ });
   await expect(overview.getByRole('button', { name: /^Supplements.*erledigt/ })).toBeVisible();
   await overview.getByRole('button', { name: /^Trinkziel/ }).click();
