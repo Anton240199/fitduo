@@ -15,6 +15,7 @@ import { RoutinesWidget } from '../components/health/Routines';
 import { DEFAULT_STEPS_GOAL, StepsWidget } from '../components/health/Steps';
 // Glow-up wird erst geladen, wenn das Widget sichtbar ist (kleineres Start-Bundle)
 const GlowupWidget = lazy(() => import('../components/glowup/GlowupWidget'));
+const InsightsWidget = lazy(() => import('../components/insights/InsightsWidget'));
 
 interface Props {
   profile: Profile;
@@ -213,6 +214,23 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
               onOpen={() => {
                 try {
                   localStorage.setItem('fortschritt-bereich', 'glowup');
+                } catch {
+                  /* egal */
+                }
+                onNavigate('fortschritt');
+                window.scrollTo(0, 0);
+              }}
+            />
+          </Suspense>
+        );
+      case 'insights':
+        return (
+          <Suspense fallback={null}>
+            <InsightsWidget
+              profile={profile}
+              onOpen={() => {
+                try {
+                  localStorage.setItem('fortschritt-bereich', 'auswertung');
                 } catch {
                   /* egal */
                 }

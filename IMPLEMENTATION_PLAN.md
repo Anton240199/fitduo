@@ -135,9 +135,19 @@ Migration `010_glowup.sql` (in Supabase ausgeführt; additiv, Ergebnis `policies
 
 Bewusst offen / Grenzen: Ein Tag gilt ab 80 % der geplanten Aufgaben als geschafft; verknüpfte Aufgaben werden live aus den Quelldaten ausgewertet (eine später archivierte Gewohnheit/Routine zählt anhand ihrer vorhandenen Einträge weiter); Abhaken eigener Aufgaben nur heute/gestern; Reflexions-Hinweis erscheint nach jeder vollen Programmwoche (Woche kann auch später nachgeholt werden), nur in der App, kein Push; Glow-up ist rein privat (keine Partneransicht); Vorher-/Nachher-Fotos werden nur aus vorhandenen Fortschrittsfotos gewählt; Wochentags-Chips im Aufgaben-Sheet bei 320 px 36 px breit (46 px hoch).
 
-### Phase 7 – Auswertungen ⬜
+### Phase 7 – Auswertungen ✅ (2026-12-11)
 
-Smart Insights (getestete Regeln), Wochenreport, Monatsrückblick als Story mit Bild-Export.
+Keine Migration nötig: alles wird beim Öffnen aus vorhandenen Tabellen und `daily_metrics` berechnet, nichts gespeichert (nächste Migration bleibt `011_…sql`).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Logik + Tests | ✅ | `src/lib/insights.ts`: Datensatz-Typen, Schritte/Wasser/Gewohnheitsquote/Routinen, Rekorde im Zeitraum, stärkste Übung, ISO-Kalenderwoche, 13 typisierte Insight-Regeln (je mit Mindestdatenmenge, Schlüssel pro Zeitraum gegen Wiederholungen, Relevanz), Wochenreport mit Positives, Potenzial, Vorwochenvergleich und Highlight; `src/lib/story.ts`: Monatsrückblick persönlich/gemeinsam, nur Seiten mit Daten; 20 Tests in `src/lib/phase7.test.ts` (gesamt 146) |
+| Datenschicht | ✅ | `src/lib/useInsights.ts`: alle Abfragen parallel, fehlende Tabellen zählen als leer, 2-Minuten-Cache (Widget und Bereich laden nicht doppelt), neu laden beim Zurückkehren in die App, kein Polling; ausgeblendete Insights in localStorage |
+| Oberfläche | ✅ | Fortschritt → „📊 Auswertung“: Insights (ausblenden mit Rückgängig, wieder zeigen), Wochenreport mit Wochenwechsel und Verlauf, Monatsrückblick; Widget „Smart Insights“ auf Heute (max. 3, lazy geladen, ohne Treffer unsichtbar) |
+| Story + Bild | ✅ | Vollbild, Fortschrittsbalken, Wischen/Buttons/Pfeiltasten, Animationen < 1,5 s (bei „Bewegung reduzieren“ aus), Export als 1080×1350-PNG per Canvas (Teilen, sonst Download), keine zusätzliche Bibliothek |
+| Getestet im Browser | ✅ | Zwei Testkonten mit 6 Wochen Daten (danach gelöscht): Widget zeigt die 3 relevantesten Insights (Rekorde, Schritte-Trend, Trainingskonstanz), Ausblenden + Rückgängig, Bereich mit 6 Insights inkl. vorsichtig formulierter Schlaf-Energie-Beobachtung, laufende und abgeschlossene Woche mit Vorwochenvergleich, Verlauf, Story November persönlich (9 Seiten) und gemeinsam (7 Seiten, ohne private Werte), Wischen, Bild gerendert und geprüft (ohne Download); 320/375/390/430 px ohne Überlauf oder zu kleine Ziele. **Nicht** auf einem echten iPhone getestet; Teilen-Dialog nicht ausgelöst. |
+
+Bewusst offen / Grenzen: Gewohnheiten zählen über `daily_metrics` nur nicht archivierte; Läufe zählen nur Typ „Joggen“/„Laufen“; Insights ausgeblendet pro Gerät (nicht synchronisiert); Wochenreport-Verlauf 8 Wochen, Rückblick bis 12 Monate zurück; gemeinsame Ziele mit Quelle „Gerichte“ fehlen in Insights und Wochenreport (Speiseplan wird dafür nicht geladen); Rekorde berücksichtigen Workouts bis ein Jahr vor dem Zeitraum; Bild-Export nutzt die Systemschrift.
 
 ### Phase 8 – Benachrichtigungen ⬜
 
@@ -152,10 +162,14 @@ Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übe
 
 ## Nächster Schritt
 
-**Phase 7 – Auswertungen**, beginnend mit:
-1. Vorhandene Datenquellen sichten (Check-ins, Gewohnheiten, Training, Schritte, Wasser, Glow-up) – Auswertungen werden berechnet, nicht gespeichert
-2. Regeln für Smart Insights als reine Funktionen mit Tests (nur wenn genug Daten vorliegen, vorsichtige Formulierungen)
-3. Migration `011_…sql` nur falls nötig (z. B. eine aggregierende Funktion)
+**Phase 8 – Benachrichtigungen**, beginnend mit:
+1. Machbarkeit im Free-Tier prüfen: Web Push mit VAPID, Supabase Edge Functions, pg_cron; iOS nur bei installierter PWA
+2. Migration `011_…sql`: Push-Abos pro Gerät, Einstellungen (Kategorien, Zeiten, Ruhezeiten Berlin, Tageslimit), In-App-Benachrichtigungen
+3. In-App-Benachrichtigungsübersicht als Fallback; private VAPID-Keys nur serverseitig (manueller Schritt für dich)
+
+### Archiv: Phase 7 Start
+
+Phase 7 brauchte keine Migration: erst Datenquellen gesichtet, dann Logik + Tests, dann Datenschicht, UI und Browser-Test mit zwei Testkonten.
 
 ### Archiv: Phase 6 Start
 

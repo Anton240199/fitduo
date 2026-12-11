@@ -6,13 +6,15 @@ import ActivityHistory from '../components/ActivityHistory';
 import WorkoutHistory from '../components/WorkoutHistory';
 import HabitWeekCard from '../components/HabitWeekCard';
 import GlowupSection from '../components/glowup/GlowupSection';
+import AuswertungSection from '../components/insights/AuswertungSection';
 
-type Section = 'glowup' | 'koerper' | 'fotos' | 'aktivitaeten' | 'kraft';
+type Section = 'auswertung' | 'glowup' | 'koerper' | 'fotos' | 'aktivitaeten' | 'kraft';
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'koerper', label: 'Körper' },
   { id: 'fotos', label: 'Fotos' },
   { id: 'glowup', label: '✨ Glow-up' },
+  { id: 'auswertung', label: '📊 Auswertung' },
   { id: 'aktivitaeten', label: 'Verlauf' },
   { id: 'kraft', label: 'Kraft' },
 ];
@@ -43,7 +45,7 @@ export default function ProgressPage({ profile, userId }: { profile: Profile; us
   return (
     <>
       <h1>Fortschritt</h1>
-      {extended && active !== 'glowup' && <HabitWeekCard userId={userId} />}
+      {extended && active !== 'glowup' && active !== 'auswertung' && <HabitWeekCard userId={userId} />}
       {extended && (
         <div className="chips scroll-x section-nav" role="tablist" aria-label="Bereiche">
           {SECTIONS.map((s) => (
@@ -56,6 +58,7 @@ export default function ProgressPage({ profile, userId }: { profile: Profile; us
       {active === 'koerper' && <BodySection profile={profile} />}
       {active === 'fotos' && <PhotoSection userId={userId} />}
       {active === 'glowup' && <GlowupSection userId={userId} onPhotos={() => choose('fotos')} />}
+      {active === 'auswertung' && <AuswertungSection profile={profile} />}
       {active === 'aktivitaeten' && <ActivityHistory userId={userId} />}
       {active === 'kraft' && <WorkoutHistory userId={userId} />}
     </>
