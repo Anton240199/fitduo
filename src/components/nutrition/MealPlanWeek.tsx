@@ -29,12 +29,12 @@ interface Props {
 const fmt = (n: number) => n.toLocaleString('de-DE');
 
 /** Wochen-Speiseplan Mo–So mit Nährwerten pro Tag und Einkaufsliste per Knopfdruck. */
-export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping }: Props) {
+export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping, addToday }: Props & { /** Schnelleingabe: Auswahl für heute sofort öffnen */ addToday?: boolean }) {
   const today = berlinToday();
   const [week, setWeek] = useState(() => mondayOf(today));
   const [entries, setEntries] = useState<PlanEntry[] | null>(null);
   const [showPartner, setShowPartner] = useState(false);
-  const [adding, setAdding] = useState<string | null>(null);
+  const [adding, setAdding] = useState<string | null>(() => (addToday ? today : null));
   const [error, setError] = useState<string | null>(null);
   const [undo, setUndo] = useState<PlanEntry | null>(null);
   const [shopMsg, setShopMsg] = useState<string | null>(null);

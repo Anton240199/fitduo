@@ -20,6 +20,7 @@ import {
 } from '../../lib/together';
 import { MISSING_009, firstTime, loadSourceData } from '../../lib/useTogether';
 import type { Profile } from '../../lib/types';
+import InfoButton from '../InfoButton';
 
 type Mode = 'persoenlich' | 'gemeinsam' | 'wettbewerb' | 'duell';
 type Status = 'eingeladen' | 'aktiv' | 'abgelehnt' | 'abgebrochen' | 'beendet';
@@ -237,7 +238,7 @@ export default function Challenges({ userId, profile, partner, onChanged }: Prop
               <>
                 <DuelBars c={c} scores={s.scores} names={names} me={userId} />
                 <p className="small">{leaderText(s.outcome, names[partner.id])}</p>
-                <p className="muted small">{DUEL_METRICS[c.metric as DuelMetric].rule}</p>
+                <p className="muted small">{DUEL_METRICS[c.metric as DuelMetric].rule} <InfoButton topic="duell" /></p>
               </>
             )}
             {s?.kind === 'summe' && (

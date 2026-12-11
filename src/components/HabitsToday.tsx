@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import InfoButton from './InfoButton';
 import { once } from '../lib/inflight';
 import { supabase, errorText } from '../lib/supabase';
 import {
@@ -252,7 +253,8 @@ export default function HabitsToday({ userId }: { userId: string }) {
                     : `${doneCount} von ${planned.length} geschafft`}
               </div>
               <div className="muted small">
-                {complete && allDone ? 'Stark – der Tag ist erledigt. 🎉' : day === 'heute' ? 'Tippe eine Zeile zum Abhaken.' : `Nachtragen für ${formatDateB(date, { weekday: 'long', day: 'numeric', month: 'long' })}`}
+                {complete && allDone ? 'Stark – der Tag ist erledigt. 🎉' : day === 'heute' ? 'Tippe eine Zeile zum Abhaken.' : `Nachtragen für ${formatDateB(date, { weekday: 'long', day: 'numeric', month: 'long' })}`}{' '}
+                <InfoButton topic="streak" />
               </div>
             </div>
           </div>

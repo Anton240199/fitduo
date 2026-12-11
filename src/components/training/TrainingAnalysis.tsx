@@ -15,6 +15,7 @@ import {
   type WorkoutLike,
 } from '../../lib/strength';
 import MuscleMap from './MuscleMap';
+import InfoButton from '../InfoButton';
 
 type Range = 'woche' | 'vier';
 type Metric = 'sets' | 'tonnage' | 'workouts';
@@ -242,7 +243,7 @@ export default function TrainingAnalysis({ userId }: { userId: string }) {
             <dd>{best.count}</dd>
           </dl>
         )}
-        <p className="muted small">Das 1RM ist eine Schätzung (Epley-Formel, bis 12 Wiederholungen), kein getesteter Maximalversuch.</p>
+        <p className="muted small">Das 1RM ist eine Schätzung (Epley-Formel, bis 12 Wiederholungen), kein getesteter Maximalversuch. <InfoButton topic="einrm" /></p>
       </div>
     </>
   );

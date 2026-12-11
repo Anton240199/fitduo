@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import SectionTabs, { useSection } from '../components/SectionTabs';
+import type { QuickActionId } from '../lib/quickadd';
 import type { MealCategory, Profile, RecipeTag } from '../lib/types';
 import { MEAL_LABELS, MEAL_SHARE, SORT_LABELS, TAG_LABELS, goalFit, hasGoals, type GoalFit, type RecipeSort } from '../lib/recipes';
 import { useRecipes } from '../lib/useRecipes';
@@ -14,44 +16,71 @@ interface Props {
   profile: Profile;
   partner?: Profile | null;
   userId: string;
+  /** Schnelleingabe: „Mahlzeit planen“ öffnet den Wochenplan */
+  intent?: QuickActionId | null;
+  onIntentDone?: () => void;
 }
 
 type Section = 'rezepte' | 'woche' | 'einkauf' | 'matching';
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'rezepte', label: 'Rezepte' },
-  { id: 'woche', label: 'Woche' },
+  { id: 'woche', label: 'Wochenplan' },
   { id: 'einkauf', label: 'Einkauf' },
   { id: 'matching', label: 'Matching' },
 ];
+
+/** Zustand für diese Sitzung merken (Filter bleiben beim Tab-Wechsel erhalten) */
+function useSessionState<T>(key: string, init: T): [T, (v: T) => void] {
+  const [v, set] = useState<T>(() => {
+    try {
+      const raw = sessionStorage.getItem(key);
+      return raw === null ? init : (JSON.parse(raw) as T);
+    } catch {
+      return init;
+    }
+  });
+  return [
+    v,
+    (next: T) => {
+      set(next);
+      try {
+        sessionStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        /* egal */
+      }
+    },
+  ];
+}
 
 const CATEGORIES = Object.keys(MEAL_LABELS) as MealCategory[];
 const TAGS = Object.keys(TAG_LABELS) as RecipeTag[];
 const pct = (c: MealCategory) => `${Math.round(MEAL_SHARE[c] * 100)}\u00a0%`; // geschütztes Leerzeichen: kein Umbruch vor "%"
 
-export default function RecipesPage({ profile, partner, userId }: Props) {
+export default function RecipesPage({ profile, partner, userId, intent, onIntentDone }: Props) {
   const data = useRecipes(userId);
-  const [section, setSection] = useState<Section>(() => {
-    try {
-      return (localStorage.getItem('rezepte-bereich') as Section) || 'rezepte';
-    } catch {
-      return 'rezepte';
-    }
-  });
+  const [section, setSection] = useSection<Section>('rezepte', 'rezepte');
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<AnyRecipe | 'new' | null>(null);
 
   function choose(s: Section) {
     setSection(s);
     setSelected(null);
-    try {
-      localStorage.setItem('rezepte-bereich', s);
-    } catch {
-      /* egal */
-    }
+    setMealIntent(0); // Auswahl aus der Schnelleingabe nur einmal öffnen
   }
+
+  const [mealIntent, setMealIntent] = useState(0);
+  useEffect(() => {
+    if (intent !== 'mahlzeit') return;
+    setEditing(null);
+    choose('woche');
+    setMealIntent((n) => n + 1);
+    onIntentDone?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intent]);
 
   function open(ref: string) {
     setSelected(ref);
+    setMealIntent(0);
     window.scrollTo(0, 0);
   }
 
@@ -99,14 +128,8 @@ export default function RecipesPage({ profile, partner, userId }: Props) {
 
   return (
     <>
-      <h1>Ernährung</h1>
-      <div className="segmented">
-        {SECTIONS.map((s) => (
-          <button key={s.id} aria-pressed={section === s.id} className={section === s.id ? 'active' : ''} onClick={() => choose(s.id)}>
-            {s.label}
-          </button>
-        ))}
-      </div>
+      <h1>Rezepte</h1>
+      <SectionTabs label="Bereiche bei Rezepte" items={SECTIONS} active={section} onChange={choose} />
 
       {data.status === 'loading' && (
         <div className="stack" aria-busy="true" aria-label="Rezepte werden geladen">
@@ -147,7 +170,7 @@ export default function RecipesPage({ profile, partner, userId }: Props) {
         <RecipeBrowser profile={profile} userId={userId} data={data} onOpen={open} onNew={data.ownReady ? () => setEditing('new') : undefined} />
       )}
       {data.status === 'ready' && data.ownReady && section === 'woche' && (
-        <MealPlanWeek userId={userId} partner={partner ?? null} data={data} onOpen={open} onShopping={() => choose('einkauf')} />
+        <MealPlanWeek key={mealIntent} addToday={mealIntent > 0} userId={userId} partner={partner ?? null} data={data} onOpen={open} onShopping={() => choose('einkauf')} />
       )}
       {data.status === 'ready' && data.ownReady && section === 'einkauf' && <ShoppingList userId={userId} partner={partner ?? null} />}
       {data.status === 'ready' && data.ownReady && section === 'matching' && (
@@ -171,12 +194,15 @@ function RecipeBrowser({
   onNew?: () => void;
 }) {
   const goals = hasGoals(profile);
-  const [category, setCategory] = useState<MealCategory | 'alle'>('alle');
-  const [tags, setTags] = useState<Set<RecipeTag>>(new Set());
-  const [onlyFavs, setOnlyFavs] = useState(false);
-  const [onlyOwn, setOnlyOwn] = useState(false);
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<RecipeSort>(goals ? 'passend' : 'eiweiss');
+  const [category, setCategory] = useSessionState<MealCategory | 'alle'>('rezepte-kategorie', 'alle');
+  const [tagList, setTagList] = useSessionState<RecipeTag[]>('rezepte-tags', []);
+  const tags = useMemo(() => new Set(tagList), [tagList]);
+  const setTags = (s: Set<RecipeTag>) => setTagList([...s]);
+  const [onlyFavs, setOnlyFavs] = useSessionState('rezepte-favoriten', false);
+  const [onlyOwn, setOnlyOwn] = useSessionState('rezepte-eigene', false);
+  const [query, setQuery] = useSessionState('rezepte-suche', '');
+  const [sort, setSort] = useSessionState<RecipeSort>('rezepte-sortierung', goals ? 'passend' : 'eiweiss');
+  const [showFilters, setShowFilters] = useState(false);
   const { all, favs } = data;
 
   const fits = useMemo(() => {
@@ -212,6 +238,7 @@ function RecipeBrowser({
   }, [all, category, onlyFavs, onlyOwn, favs, tags, query, sort, fits]);
 
   const filterActive = category !== 'alle' || tags.size > 0 || onlyFavs || onlyOwn || query.trim() !== '';
+  const extraFilters = tags.size + (onlyFavs ? 1 : 0) + (onlyOwn ? 1 : 0);
   function resetFilters() {
     setCategory('alle');
     setTags(new Set());
@@ -229,9 +256,7 @@ function RecipeBrowser({
   return (
     <>
       {data.error && <p className="error small">{data.error}</p>}
-      {onNew && <button className="btn secondary" onClick={onNew}>+ Eigenes Rezept</button>}
-
-      <input type="search" placeholder="Gericht oder Zutat suchen" aria-label="Rezepte durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input type="search" enterKeyHint="search" placeholder="Gericht oder Zutat suchen" aria-label="Rezepte durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} />
 
       <div className="chips scroll-x" role="group" aria-label="Kategorie">
         <button aria-pressed={category === 'alle'} className={category === 'alle' ? 'chip active' : 'chip'} onClick={() => setCategory('alle')}>Alle</button>
@@ -240,15 +265,24 @@ function RecipeBrowser({
         ))}
       </div>
 
-      <div className="chips" role="group" aria-label="Eigenschaften">
-        <button className={onlyFavs ? 'chip active' : 'chip'} onClick={() => setOnlyFavs(!onlyFavs)} aria-pressed={onlyFavs}>♥ Nur Favoriten</button>
-        {data.own.length > 0 && (
-          <button className={onlyOwn ? 'chip active' : 'chip'} onClick={() => setOnlyOwn(!onlyOwn)} aria-pressed={onlyOwn}>Eigene</button>
-        )}
-        {TAGS.map((t) => (
-          <button key={t} className={tags.has(t) ? 'chip active' : 'chip'} onClick={() => toggleTag(t)} aria-pressed={tags.has(t)}>{TAG_LABELS[t]}</button>
-        ))}
+      <div className="action-row">
+        <button className={extraFilters > 0 ? 'btn secondary small active' : 'btn secondary small'} aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+          Filter{extraFilters > 0 ? ` (${extraFilters})` : ''}
+        </button>
+        {onNew && <button className="btn secondary small" onClick={onNew}>+ Eigenes Rezept</button>}
       </div>
+
+      {showFilters && (
+        <div className="chips" role="group" aria-label="Eigenschaften">
+          <button className={onlyFavs ? 'chip active' : 'chip'} onClick={() => setOnlyFavs(!onlyFavs)} aria-pressed={onlyFavs}>♥ Nur Favoriten</button>
+          {data.own.length > 0 && (
+            <button className={onlyOwn ? 'chip active' : 'chip'} onClick={() => setOnlyOwn(!onlyOwn)} aria-pressed={onlyOwn}>Eigene</button>
+          )}
+          {TAGS.map((t) => (
+            <button key={t} className={tags.has(t) ? 'chip active' : 'chip'} onClick={() => toggleTag(t)} aria-pressed={tags.has(t)}>{TAG_LABELS[t]}</button>
+          ))}
+        </div>
+      )}
 
       <div className="list-head">
         <span className="muted small">
@@ -270,15 +304,16 @@ function RecipeBrowser({
       </div>
 
       {goals ? (
-        <p className="muted small">
+        <details className="more-fields">
+          <summary>Was heißt „passt zu deinem Ziel“?</summary>
+          <p className="muted small">
           Markiert sind Gerichte, die anteilig zu deinem Tagesziel
           {profile.protein_goal ? ` von ${profile.protein_goal}\u00a0g Eiweiß` : ''}
           {profile.protein_goal && profile.calorie_goal ? ' und' : ''}
           {profile.calorie_goal ? ` ${profile.calorie_goal}\u00a0kcal` : ''} passen (Frühstück {pct('fruehstueck')}, Mittag {pct('mittag')}, Abend {pct('abend')}, Snack {pct('snack')} des Tages).
-        </p>
-      ) : (
-        <p className="muted small">Tipp: Trag im Profil ein Kalorien- oder Eiweißziel ein, dann markieren wir passende Gerichte.</p>
-      )}
+          </p>
+        </details>
+      ) : null}
 
       {list.length === 0 ? (
         <div className="card stack empty">

@@ -7,6 +7,7 @@ import { addDaysB, berlinToday, formatDateB, isMissingTable } from '../../lib/ha
 import { STREAK_MILESTONES, streakRestartText, togetherStreak } from '../../lib/together';
 import { firstTime } from '../../lib/useTogether';
 import type { Profile } from '../../lib/types';
+import InfoButton from '../InfoButton';
 
 type Kind = 'schritte' | 'wasser' | 'training' | 'checkin' | 'routine' | 'gewohnheit';
 
@@ -133,8 +134,8 @@ export default function TogetherStreak({ userId, profile, partner }: Props) {
 
       {reqs && (mine.length === 0 || theirs.length === 0) && (
         <p className="muted small">
-          Jeder legt bis zu drei eigene Tagesanforderungen fest (z. B. Schrittziel, Morgenroutine, Trinkziel). Der Streak wächst an Tagen, an denen ihr beide alles erfüllt.
-          {mine.length === 0 ? ' Tippe auf „Anpassen“, um deine festzulegen.' : ` ${names[partner.id]} hat noch keine festgelegt.`}
+          {mine.length === 0 ? 'Lege fest, was für dich jeden Tag zählt – tippe auf „Anpassen“.' : `${names[partner.id]} hat noch nichts festgelegt.`}{' '}
+          <InfoButton topic="gemeinsamer-streak" />
         </p>
       )}
 

@@ -20,6 +20,7 @@ import { celebrate } from '../lib/confetti';
 import Sheet from './Sheet';
 import { confirmDialog } from './ConfirmDialog';
 import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
+import InfoButton from './InfoButton';
 
 interface SetState {
   setNumber: number;
@@ -540,7 +541,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
                     ? 'Startgewicht wählen'
                     : `Vorschlag: ${sg.weight === null ? '' : `${formatNumber(sg.weight)}\u00a0kg × `}${sg.reps}\u00a0Wdh.`}
                 </strong>
-                <span className="small">{sg.reason}</span>
+                <span className="small">{sg.reason} <InfoButton topic="overload" /></span>
               </div>
               {sg.kind !== 'start' && ex.sets.some((s) => !s.savedId && !s.warmup) && (
                 <button className="btn small secondary" onClick={() => applySuggestion(ei)}>Übernehmen</button>
@@ -646,7 +647,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
 
       {rpeFor && (
         <Sheet title="Wie schwer war der Satz?" onClose={() => setRpeFor(null)}>
-          <p className="muted small">RPE 10 = keine Wiederholung mehr möglich, RPE 8 = noch etwa 2 drin. Hilft bei den Vorschlägen.</p>
+          <p className="muted small">RPE 10 = keine Wiederholung mehr möglich, RPE 8 = noch etwa 2 drin. Hilft bei den Vorschlägen. <InfoButton topic="rpe" /></p>
           <div className="chips">
             {RPE_CHOICES.map((r) => (
               <button key={r} className={`chip${exercises![rpeFor.ei].sets[rpeFor.si].rpe === r ? ' active' : ''}`} onClick={() => saveRpe(r)}>

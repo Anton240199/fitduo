@@ -10,6 +10,9 @@ import TrainingAnalysis from '../components/training/TrainingAnalysis';
 import RunSection from '../components/running/RunSection';
 import { formatClock } from '../lib/strength';
 import { trainingDefaults } from '../lib/setup';
+import SectionTabs, { useSection } from '../components/SectionTabs';
+import Hint from '../components/Hint';
+import type { QuickActionId } from '../lib/quickadd';
 
 type View =
   | { kind: 'list' }
@@ -19,34 +22,30 @@ type View =
   | { kind: 'generator' };
 
 type Section = 'plaene' | 'laufen' | 'kalender' | 'analyse';
-const SECTIONS: { id: Section; label: string }[] = [
-  { id: 'plaene', label: 'Pläne' },
-  { id: 'laufen', label: 'Laufen' },
-  { id: 'kalender', label: 'Kalender' },
-  { id: 'analyse', label: 'Analyse' },
-];
 
-export default function TrainingPage({ userId, profile }: { userId: string; profile?: Profile | null }) {
+interface Props {
+  userId: string;
+  profile?: Profile | null;
+  /** Schnelleingabe: „Lauf“ öffnet das Formular */
+  intent?: QuickActionId | null;
+  onIntentDone?: () => void;
+}
+
+export default function TrainingPage({ userId, profile, intent, onIntentDone }: Props) {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [view, setView] = useState<View>({ kind: 'list' });
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
-  const [section, setSection] = useState<Section>(() => {
-    try {
-      return (localStorage.getItem('training-bereich') as Section) || 'plaene';
-    } catch {
-      return 'plaene';
-    }
-  });
+  const [section, choose] = useSection<Section>('training', 'plaene');
+  const [runIntent, setRunIntent] = useState(false);
 
-  function choose(s: Section) {
-    setSection(s);
-    try {
-      localStorage.setItem('training-bereich', s);
-    } catch {
-      /* egal */
-    }
-  }
+  useEffect(() => {
+    if (intent !== 'lauf') return;
+    choose('laufen');
+    setRunIntent(true);
+    onIntentDone?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intent]);
 
   const load = useCallback(async () => {
     const [p, a] = await Promise.all([
@@ -68,7 +67,7 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
   }, [load]);
 
   async function start(plan: Plan) {
-    if (plan.plan_exercises.length === 0) return alert('Dieser Plan hat noch keine Übungen.');
+    if (plan.plan_exercises.length === 0) return setError('Dieser Plan hat noch keine Übungen. Tippe auf „Bearbeiten“, um welche hinzuzufügen.');
     setStarting(true);
     const { data, error } = await supabase.from('workouts').insert({ user_id: userId, plan_id: plan.id, plan_name: plan.name }).select().single();
     setStarting(false);
@@ -130,18 +129,22 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
   return (
     <>
       <h1>Training</h1>
-      <div className="segmented">
-        {SECTIONS.map((s) => (
-          <button key={s.id} aria-pressed={section === s.id} className={section === s.id ? 'active' : ''} onClick={() => choose(s.id)}>
-            {s.label}
-          </button>
-        ))}
-      </div>
-      {error && <p className="error">{error}</p>}
+      <SectionTabs
+        label="Bereiche im Training"
+        active={section}
+        onChange={choose}
+        items={[
+          { id: 'plaene', label: 'Pläne' },
+          { id: 'laufen', label: 'Laufen' },
+          { id: 'kalender', label: 'Kalender' },
+          { id: 'analyse', label: 'Analyse' },
+        ]}
+      />
+      {error && <p className="error" role="alert">{error}</p>}
 
       {section === 'kalender' && plans && <TrainingCalendar userId={userId} plans={plans} onStart={start} />}
       {section === 'analyse' && <TrainingAnalysis userId={userId} />}
-      {section === 'laufen' && <RunSection userId={userId} />}
+      {section === 'laufen' && <RunSection userId={userId} startNew={runIntent} key={runIntent ? 'neu' : 'liste'} />}
 
       {section === 'plaene' && (
         <>
@@ -152,40 +155,52 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
           )}
           {plans && plans.length === 0 && (
             <div className="card stack empty-state">
-              <div className="empty-emoji">🏋️</div>
-              <div className="card-title">Noch kein Trainingsplan</div>
-              <p className="muted">Lass dir einen Plan vorschlagen oder lege selbst einen an.</p>
+              <div className="empty-emoji" aria-hidden="true">🏋️</div>
+              <p>Noch kein Trainingsplan – lass dir einen vorschlagen.</p>
               <button className="btn" onClick={() => setView({ kind: 'generator' })}>Plan erstellen lassen</button>
+              <button className="btn-link" onClick={() => setView({ kind: 'edit', plan: null })}>Selbst anlegen</button>
             </div>
           )}
+          {plans && plans.length > 0 && <Hint id="workout" />}
           {plans?.map((plan) => (
-            <div className="card stack" key={plan.id}>
+            <section className="card stack" key={plan.id} aria-label={plan.name}>
               <div className="card-head">
                 <div className="card-title">{plan.name}</div>
-                <button className="btn-link" onClick={() => setView({ kind: 'edit', plan })}>Bearbeiten</button>
+                <button className="btn-link" onClick={() => setView({ kind: 'edit', plan })} aria-label={`${plan.name} bearbeiten`}>Bearbeiten</button>
               </div>
-              <ul className="plain">
-                {plan.plan_exercises.map((ex) => (
-                  <li key={ex.id}>
-                    <span>{ex.name}</span>
-                    <span className="muted nowrap">
-                      {ex.sets} × {ex.rep_min && ex.rep_max && ex.rep_min !== ex.rep_max ? `${ex.rep_min}–${ex.rep_max}` : ex.reps}
-                      {ex.rest_seconds ? <span className="small"> · {formatClock(ex.rest_seconds)}</span> : null}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <button className="btn" disabled={starting} onClick={() => start(plan)}>Workout starten</button>
-            </div>
+              {plan.plan_exercises.length === 0 ? (
+                <p className="muted small">Noch keine Übungen – tippe auf „Bearbeiten“.</p>
+              ) : (
+                <details className="plan-summary">
+                  <summary>
+                    {plan.plan_exercises.length} {plan.plan_exercises.length === 1 ? 'Übung' : 'Übungen'}: {plan.plan_exercises.map((e) => e.name).join(', ')}
+                  </summary>
+                  <ul className="plain">
+                    {plan.plan_exercises.map((ex) => (
+                      <li key={ex.id}>
+                        <span>{ex.name}</span>
+                        <span className="muted nowrap num">
+                          {ex.sets} × {ex.rep_min && ex.rep_max && ex.rep_min !== ex.rep_max ? `${ex.rep_min}–${ex.rep_max}` : ex.reps}
+                          {ex.rest_seconds ? <span className="small"> · {formatClock(ex.rest_seconds)}</span> : null}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              <button className="btn" disabled={starting || plan.plan_exercises.length === 0} onClick={() => start(plan)}>
+                Workout starten
+              </button>
+            </section>
           ))}
-          <button className="btn secondary" onClick={() => setView({ kind: 'edit', plan: null })}>+ Neuer Plan</button>
-          {plans && plans.length > 0 && (
-            <button className="btn secondary" onClick={() => setView({ kind: 'generator' })}>Plan erstellen lassen</button>
+          {plans && (
+            <div className="action-row" aria-label="Weitere Aktionen">
+              {plans.length > 0 && <button className="btn secondary small" onClick={() => setView({ kind: 'edit', plan: null })}>+ Neuer Plan</button>}
+              {plans.length > 0 && <button className="btn secondary small" onClick={() => setView({ kind: 'generator' })}>Vorschlagen lassen</button>}
+              <button className="btn secondary small" onClick={() => setView({ kind: 'exercises' })}>Meine Übungen</button>
+            </div>
           )}
-          <button className="btn secondary" onClick={() => setView({ kind: 'exercises' })}>Meine Übungen</button>
-          <p className="muted small">
-            Abgeschlossene Workouts landen automatisch als „Krafttraining“ in deinen Aktivitäten. Läufe mit Pace und Rekorden findest du unter „Laufen“, Pilates &amp; Co. trägst du auf „Heute“ ein.
-          </p>
+          <p className="muted small">Fertige Workouts erscheinen automatisch unter Fortschritt → Verlauf.</p>
         </>
       )}
     </>

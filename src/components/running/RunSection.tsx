@@ -26,10 +26,10 @@ type Editing = { kind: 'new' } | { kind: 'edit'; run: Activity } | null;
 const PAGE = 15;
 
 /** Laufen: Wochenkilometer, Rekorde (nur echte Distanzen), Liste, Eintragen/Bearbeiten. */
-export default function RunSection({ userId }: { userId: string }) {
+export default function RunSection({ userId, startNew }: { userId: string; /** Schnelleingabe: Formular sofort öffnen */ startNew?: boolean }) {
   const [runs, setRuns] = useState<Activity[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<Editing>(null);
+  const [editing, setEditing] = useState<Editing>(() => (startNew ? { kind: 'new' } : null));
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [toast, setToast] = useState<string[] | null>(null);
