@@ -123,7 +123,7 @@ export default function Onboarding({ profile, onDone }: Props) {
             <div className="label">Fitnesslevel</div>
             <div className="segmented">
               {(Object.keys(LEVEL_LABELS) as FitnessLevel[]).map((l) => (
-                <button type="button" key={l} className={level === l ? 'active' : ''} onClick={() => setLevel(l)}>
+                <button type="button" key={l} aria-pressed={level === l} className={level === l ? 'active' : ''} onClick={() => setLevel(l)}>
                   {LEVEL_LABELS[l]}
                 </button>
               ))}
@@ -133,7 +133,7 @@ export default function Onboarding({ profile, onDone }: Props) {
             <div className="label">Trainingstage pro Woche</div>
             <div className="chips">
               {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                <button type="button" key={d} className={days === d ? 'chip active' : 'chip'} onClick={() => setDays(d)}>
+                <button type="button" key={d} aria-pressed={days === d} className={days === d ? 'chip active' : 'chip'} onClick={() => setDays(d)}>
                   {d}
                 </button>
               ))}
@@ -148,7 +148,7 @@ export default function Onboarding({ profile, onDone }: Props) {
             <div className="label">Ziel</div>
             <div className="segmented">
               {(Object.keys(GOAL_LABELS) as Goal[]).map((g) => (
-                <button type="button" key={g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
+                <button type="button" key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
                   {GOAL_LABELS[g]}
                 </button>
               ))}

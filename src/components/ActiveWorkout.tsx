@@ -18,6 +18,7 @@ import {
 import { alternatives, findCatalog, EQUIPMENT_LABELS } from '../lib/exerciseCatalog';
 import { celebrate } from '../lib/confetti';
 import Sheet from './Sheet';
+import { confirmDialog } from './ConfirmDialog';
 
 interface SetState {
   setNumber: number;
@@ -415,7 +416,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose }: Props)
 
   async function finish() {
     if (doneCount === 0) {
-      if (!confirm('Noch kein Satz abgehakt. Workout verwerfen?')) return;
+      if (!(await confirmDialog('Noch kein Satz abgehakt. Workout verwerfen?', { confirmLabel: 'Verwerfen', cancelLabel: 'Weiter trainieren' }))) return;
       return discard(true);
     }
     setFinishing(true);
@@ -433,7 +434,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose }: Props)
   }
 
   async function discard(skipConfirm = false) {
-    if (!skipConfirm && !confirm('Workout abbrechen? Alle Sätze dieses Workouts werden gelöscht.')) return;
+    if (!skipConfirm && !(await confirmDialog('Alle Sätze dieses Workouts werden gelöscht.', { title: 'Workout abbrechen?', confirmLabel: 'Workout verwerfen', cancelLabel: 'Weiter trainieren' }))) return;
     setFinishing(true);
     const { error } = await supabase.from('workouts').delete().eq('id', workout.id);
     setFinishing(false);

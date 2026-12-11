@@ -148,7 +148,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
           <div className="label">Mahlzeit</div>
           <div className="segmented">
             {CATEGORIES.map((c) => (
-              <button type="button" key={c} className={category === c ? 'active' : ''} onClick={() => setCategory(c)}>
+              <button type="button" key={c} aria-pressed={category === c} className={category === c ? 'active' : ''} onClick={() => setCategory(c)}>
                 {MEAL_SHORT[c]}
               </button>
             ))}

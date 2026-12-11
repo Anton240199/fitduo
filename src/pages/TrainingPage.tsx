@@ -129,7 +129,7 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
       <h1>Training</h1>
       <div className="segmented">
         {SECTIONS.map((s) => (
-          <button key={s.id} className={section === s.id ? 'active' : ''} onClick={() => choose(s.id)}>
+          <button key={s.id} aria-pressed={section === s.id} className={section === s.id ? 'active' : ''} onClick={() => choose(s.id)}>
             {s.label}
           </button>
         ))}

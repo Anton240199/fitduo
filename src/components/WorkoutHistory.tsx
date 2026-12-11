@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import type { Workout, WorkoutSet } from '../lib/types';
 import { durationMinutes, formatDate, formatNumber, setLabel, startOfWeek } from '../lib/format';
+import { confirmDialog } from './ConfirmDialog';
 
 /** Krafttraining-Verlauf mit Sätzen (bisherige Fortschritt-Ansicht). */
 export default function WorkoutHistory({ userId }: { userId: string }) {
@@ -27,7 +28,7 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
   }, [userId]);
 
   async function remove(w: Workout) {
-    if (!confirm(`Workout vom ${formatDate(w.started_at)} löschen?`)) return;
+    if (!(await confirmDialog(`Workout vom ${formatDate(w.started_at)} löschen?`))) return;
     const { error } = await supabase.from('workouts').delete().eq('id', w.id);
     if (error) return setError(errorText(error));
     setWorkouts((ws) => ws!.filter((x) => x.id !== w.id));

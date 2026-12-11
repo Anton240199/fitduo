@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSheet } from './Sheet';
 import { supabase, errorText } from '../lib/supabase';
 import { DEFAULT_ACTIVITY_TYPES, DISTANCE_TYPES, DURATION_PRESETS } from '../lib/activities';
 import { INTENSITY_LABELS, type ActivityType, type Intensity } from '../lib/types';
@@ -40,12 +41,7 @@ export default function QuickActivity({ userId, onClose }: Props) {
   }, [userId]);
 
   // Hintergrund nicht mitscrollen
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, []);
+  const sheetRef = useSheet(() => onClose(false), busy);
 
   async function addType() {
     const name = newType?.trim();
@@ -91,7 +87,7 @@ export default function QuickActivity({ userId, onClose }: Props) {
 
   return (
     <div className="sheet-backdrop" onClick={() => !busy && onClose(false)}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Aktivität hinzufügen">
+      <div ref={sheetRef} tabIndex={-1} className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Aktivität hinzufügen">
         <div className="card-head">
           <div className="card-title">{type ?? 'Was hast du gemacht?'}</div>
           <button className="btn-link" onClick={() => (runRecords ? onClose(true) : type ? setType(null) : onClose(false))} disabled={busy}>
@@ -179,7 +175,7 @@ export default function QuickActivity({ userId, onClose }: Props) {
                   <div className="label">Intensität</div>
                   <div className="segmented">
                     {(Object.keys(INTENSITY_LABELS) as Intensity[]).map((i) => (
-                      <button key={i} type="button" className={intensity === i ? 'active' : ''} onClick={() => setIntensity(intensity === i ? null : i)}>
+                      <button key={i} type="button" aria-pressed={intensity === i} className={intensity === i ? 'active' : ''} onClick={() => setIntensity(intensity === i ? null : i)}>
                         {INTENSITY_LABELS[i]}
                       </button>
                     ))}

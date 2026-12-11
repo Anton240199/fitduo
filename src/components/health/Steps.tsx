@@ -84,8 +84,8 @@ function StepsDetail({ health, goal, userId, onClose }: { health: Health; goal: 
       </div>
 
       <div className="segmented">
-        <button className={range === 7 ? 'active' : ''} onClick={() => setRange(7)}>7 Tage</button>
-        <button className={range === 30 ? 'active' : ''} onClick={() => setRange(30)}>30 Tage</button>
+        <button aria-pressed={range === 7} className={range === 7 ? 'active' : ''} onClick={() => setRange(7)}>7 Tage</button>
+        <button aria-pressed={range === 30} className={range === 30 ? 'active' : ''} onClick={() => setRange(30)}>30 Tage</button>
       </div>
 
       <div className={`bars steps-bars${range === 30 ? ' bars-30' : ''}`} role="img" aria-label={`Schritte der letzten ${range} Tage, Ziel ${fmt(goal)}`}>

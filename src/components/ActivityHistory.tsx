@@ -4,6 +4,7 @@ import { INTENSITY_LABELS, type Activity } from '../lib/types';
 import { formatDay, formatMinutes, formatNumber } from '../lib/format';
 import { inLastDays, thisWeek, totalMinutes } from '../lib/activities';
 import { formatPace, isApprox, isRun, paceSec, runKm, runSeconds } from '../lib/running';
+import { confirmDialog } from './ConfirmDialog';
 
 /** Alle Aktivitäten (inkl. automatisch erzeugter Krafttrainings) mit Statistik. */
 export default function ActivityHistory({ userId }: { userId: string }) {
@@ -24,7 +25,7 @@ export default function ActivityHistory({ userId }: { userId: string }) {
 
   async function remove(a: Activity) {
     const what = a.workout_id ? 'Dieses Workout inkl. aller Sätze' : 'Diese Aktivität';
-    if (!confirm(`${what} wirklich löschen?`)) return;
+    if (!(await confirmDialog(`${what} wirklich löschen?`))) return;
     const { error } = a.workout_id
       ? await supabase.from('workouts').delete().eq('id', a.workout_id) // löscht die Aktivität mit
       : await supabase.from('activities').delete().eq('id', a.id);

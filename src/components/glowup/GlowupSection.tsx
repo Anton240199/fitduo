@@ -242,8 +242,8 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
                 <div className="card-title">Aufgaben</div>
                 {canYesterday && (
                   <div className="segmented small-seg">
-                    <button className={day === 'heute' ? 'active' : ''} onClick={() => setDay('heute')}>Heute</button>
-                    <button className={day === 'gestern' ? 'active' : ''} onClick={() => setDay('gestern')}>Gestern</button>
+                    <button aria-pressed={day === 'heute'} className={day === 'heute' ? 'active' : ''} onClick={() => setDay('heute')}>Heute</button>
+                    <button aria-pressed={day === 'gestern'} className={day === 'gestern' ? 'active' : ''} onClick={() => setDay('gestern')}>Gestern</button>
                   </div>
                 )}
               </div>

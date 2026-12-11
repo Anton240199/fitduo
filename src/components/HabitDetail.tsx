@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useSheet } from './Sheet';
 import { supabase, errorText } from '../lib/supabase';
 import {
   TYPE_LABELS,
@@ -33,12 +34,7 @@ export default function HabitDetail({ habit, map, today, onEdit, onUpdated, onRe
   const info = streakInfo(habit, map, today);
   const weekly = habit.schedule.kind === 'weekly';
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, []);
+  const sheetRef = useSheet(() => onClose(), busy);
 
   async function patch(fields: Partial<Habit>) {
     setBusy(true);
@@ -67,7 +63,7 @@ export default function HabitDetail({ habit, map, today, onEdit, onUpdated, onRe
 
   return (
     <div className="sheet-backdrop" onClick={() => !busy && onClose()}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={habit.name}>
+      <div ref={sheetRef} tabIndex={-1} className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={habit.name}>
         <div className="card-head">
           <button className="btn-link" onClick={onClose}>‹ Zurück</button>
           <button className="btn-link" onClick={onEdit} disabled={busy}>Bearbeiten</button>
@@ -100,7 +96,7 @@ export default function HabitDetail({ habit, map, today, onEdit, onUpdated, onRe
             <div className="stat-label">Längster Streak</div>
           </div>
           <div className="stat">
-            <div className="stat-value">{info.rate30 === null ? '–' : `${info.rate30} %`}</div>
+            <div className="stat-value">{info.rate30 === null ? '–' : `${info.rate30}\u00A0%`}</div>
             <div className="stat-label">Quote 30 Tage</div>
           </div>
         </div>

@@ -263,7 +263,7 @@ function DaySheet({
       <div className="card-title">Eintragen</div>
       <div className="segmented">
         {ADD_KINDS.map((k) => (
-          <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
+          <button key={k} aria-pressed={kind === k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
             {KIND_LABELS[k]}
           </button>
         ))}

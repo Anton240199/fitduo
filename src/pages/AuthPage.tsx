@@ -47,10 +47,10 @@ export default function AuthPage() {
       <h1 className="brand">FitDuo</h1>
       <form className="card stack" onSubmit={submit}>
         <div className="segmented">
-          <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
+          <button type="button" aria-pressed={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
             Anmelden
           </button>
-          <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>
+          <button type="button" aria-pressed={mode === 'register'} className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>
             Registrieren
           </button>
         </div>

@@ -15,6 +15,7 @@ import {
   type Pattern,
 } from '../lib/exerciseCatalog';
 import Sheet from './Sheet';
+import { confirmDialog } from './ConfirmDialog';
 
 interface Props {
   userId: string;
@@ -52,7 +53,7 @@ export default function ExerciseLibrary({ userId, onClose }: Props) {
   }, [userId]);
 
   async function remove(x: Exercise) {
-    if (!confirm(`Übung „${x.name}“ entfernen? Pläne und Verlauf bleiben unverändert.`)) return;
+    if (!(await confirmDialog(`Übung „${x.name}“ entfernen? Pläne und Verlauf bleiben unverändert.`, { confirmLabel: 'Entfernen' }))) return;
     const { error } = await supabase.from('exercises').delete().eq('id', x.id);
     if (error) return setError(errorText(error));
     setItems((xs) => xs!.filter((y) => y.id !== x.id));
@@ -74,8 +75,8 @@ export default function ExerciseLibrary({ userId, onClose }: Props) {
       </div>
       <h1>Übungen</h1>
       <div className="segmented">
-        <button className={tab === 'eigene' ? 'active' : ''} onClick={() => setTab('eigene')}>Meine Übungen</button>
-        <button className={tab === 'liste' ? 'active' : ''} onClick={() => setTab('liste')}>Übungsliste</button>
+        <button aria-pressed={tab === 'eigene'} className={tab === 'eigene' ? 'active' : ''} onClick={() => setTab('eigene')}>Meine Übungen</button>
+        <button aria-pressed={tab === 'liste'} className={tab === 'liste' ? 'active' : ''} onClick={() => setTab('liste')}>Übungsliste</button>
       </div>
       {error && <p className="error">{error}</p>}
 
@@ -231,7 +232,7 @@ function ExerciseEditor({
       {known && <p className="muted small">„{known.name}“ steht schon in der Übungsliste, mit Muskelgruppen. Eine eigene Übung brauchst du dafür nicht.</p>}
       <div className="segmented">
         {(Object.keys(CATEGORY_LABELS) as ExerciseCategory[]).map((c) => (
-          <button type="button" key={c} className={d.category === c ? 'active' : ''} onClick={() => set({ category: c })}>
+          <button type="button" key={c} aria-pressed={d.category === c} className={d.category === c ? 'active' : ''} onClick={() => set({ category: c })}>
             {CATEGORY_LABELS[c]}
           </button>
         ))}
@@ -277,7 +278,7 @@ function ExerciseEditor({
           </div>
           <div className="segmented">
             {(Object.keys(LOCATION_LABELS) as Location[]).map((l) => (
-              <button type="button" key={l} className={d.location === l ? 'active' : ''} onClick={() => set({ location: l })}>
+              <button type="button" key={l} aria-pressed={d.location === l} className={d.location === l ? 'active' : ''} onClick={() => set({ location: l })}>
                 {LOCATION_LABELS[l]}
               </button>
             ))}

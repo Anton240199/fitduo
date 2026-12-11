@@ -271,9 +271,9 @@ function GoalSheet({ userId, onClose }: { userId: string; onClose: (saved: boole
         <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Gemeinsam 100 km" />
       </label>
       <div className="segmented">
-        <button className={period === 'woche' ? 'active' : ''} onClick={() => setPeriod('woche')}>Diese Woche</button>
-        <button className={period === 'monat' ? 'active' : ''} onClick={() => setPeriod('monat')}>Dieser Monat</button>
-        <button className={period === 'eigen' ? 'active' : ''} onClick={() => setPeriod('eigen')}>Bis …</button>
+        <button aria-pressed={period === 'woche'} className={period === 'woche' ? 'active' : ''} onClick={() => setPeriod('woche')}>Diese Woche</button>
+        <button aria-pressed={period === 'monat'} className={period === 'monat' ? 'active' : ''} onClick={() => setPeriod('monat')}>Dieser Monat</button>
+        <button aria-pressed={period === 'eigen'} className={period === 'eigen' ? 'active' : ''} onClick={() => setPeriod('eigen')}>Bis …</button>
       </div>
       {period === 'eigen' && (
         <label>

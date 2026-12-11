@@ -131,7 +131,7 @@ export default function TrainingAnalysis({ userId }: { userId: string }) {
               ['workouts', 'Workouts'],
             ] as [Metric, string][]
           ).map(([k, l]) => (
-            <button key={k} className={metric === k ? 'active' : ''} onClick={() => setMetric(k)}>
+            <button key={k} aria-pressed={metric === k} className={metric === k ? 'active' : ''} onClick={() => setMetric(k)}>
               {l}
             </button>
           ))}
@@ -153,8 +153,8 @@ export default function TrainingAnalysis({ userId }: { userId: string }) {
       <div className="card stack">
         <div className="card-title">Trainierte Muskeln</div>
         <div className="segmented">
-          <button className={range === 'woche' ? 'active' : ''} onClick={() => setRange('woche')}>Diese Woche</button>
-          <button className={range === 'vier' ? 'active' : ''} onClick={() => setRange('vier')}>Ø 4 Wochen</button>
+          <button aria-pressed={range === 'woche'} className={range === 'woche' ? 'active' : ''} onClick={() => setRange('woche')}>Diese Woche</button>
+          <button aria-pressed={range === 'vier'} className={range === 'vier' ? 'active' : ''} onClick={() => setRange('vier')}>Ø 4 Wochen</button>
         </div>
         {muscle && <MuscleMap sets={muscle.sets} weeks={scale} />}
         {muscle && (

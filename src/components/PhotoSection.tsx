@@ -4,6 +4,7 @@ import { PERSPECTIVE_LABELS, type Perspective, type PhotoVisibility, type Progre
 import { formatDay, formatShortDate, todayISO } from '../lib/format';
 import { compressImage } from '../lib/images';
 import { PHOTO_BUCKET, signedUrls } from '../lib/photos';
+import { confirmDialog } from './ConfirmDialog';
 
 interface Pending {
   blob: Blob;
@@ -97,7 +98,7 @@ export default function PhotoSection({ userId }: { userId: string }) {
   }
 
   async function remove(p: ProgressPhoto) {
-    if (!confirm('Foto endgültig löschen?')) return;
+    if (!(await confirmDialog('Das Foto wird endgültig gelöscht.', { title: 'Foto löschen?' }))) return;
     const { error } = await supabase.from('progress_photos').delete().eq('id', p.id);
     if (error) return setError(errorText(error));
     await supabase.storage.from(PHOTO_BUCKET).remove([p.storage_path]);
@@ -127,10 +128,10 @@ export default function PhotoSection({ userId }: { userId: string }) {
           <img className="photo-full" src={urls[selected.storage_path]} alt={`Foto ${PERSPECTIVE_LABELS[selected.perspective]}`} />
           <div className="muted small">{formatShortDate(selected.taken_on)} · {PERSPECTIVE_LABELS[selected.perspective]}</div>
           <div className="segmented">
-            <button className={selected.visibility === 'privat' ? 'active' : ''} onClick={() => selected.visibility !== 'privat' && toggleVisibility(selected)}>
+            <button aria-pressed={selected.visibility === 'privat'} className={selected.visibility === 'privat' ? 'active' : ''} onClick={() => selected.visibility !== 'privat' && toggleVisibility(selected)}>
               Nur ich
             </button>
-            <button className={selected.visibility === 'partner' ? 'active' : ''} onClick={() => selected.visibility !== 'partner' && toggleVisibility(selected)}>
+            <button aria-pressed={selected.visibility === 'partner'} className={selected.visibility === 'partner' ? 'active' : ''} onClick={() => selected.visibility !== 'partner' && toggleVisibility(selected)}>
               Für Partner sichtbar
             </button>
           </div>
@@ -151,15 +152,15 @@ export default function PhotoSection({ userId }: { userId: string }) {
           <div className="label">Perspektive</div>
           <div className="segmented">
             {(Object.keys(PERSPECTIVE_LABELS) as Perspective[]).map((p) => (
-              <button key={p} className={perspective === p ? 'active' : ''} onClick={() => setPerspective(p)}>{PERSPECTIVE_LABELS[p]}</button>
+              <button key={p} aria-pressed={perspective === p} className={perspective === p ? 'active' : ''} onClick={() => setPerspective(p)}>{PERSPECTIVE_LABELS[p]}</button>
             ))}
           </div>
         </div>
         <div>
           <div className="label">Sichtbarkeit</div>
           <div className="segmented">
-            <button className={visibility === 'privat' ? 'active' : ''} onClick={() => setVisibility('privat')}>Nur ich</button>
-            <button className={visibility === 'partner' ? 'active' : ''} onClick={() => setVisibility('partner')}>Für Partner</button>
+            <button aria-pressed={visibility === 'privat'} className={visibility === 'privat' ? 'active' : ''} onClick={() => setVisibility('privat')}>Nur ich</button>
+            <button aria-pressed={visibility === 'partner'} className={visibility === 'partner' ? 'active' : ''} onClick={() => setVisibility('partner')}>Für Partner</button>
           </div>
         </div>
         <label>
@@ -236,8 +237,8 @@ function CompareView({ before, after, urls, onClose }: { before: ProgressPhoto; 
         <button className="btn-link" onClick={onClose}>‹ Andere Fotos wählen</button>
       </div>
       <div className="segmented">
-        <button className={mode === 'side' ? 'active' : ''} onClick={() => setMode('side')}>Nebeneinander</button>
-        <button className={mode === 'slider' ? 'active' : ''} onClick={() => setMode('slider')}>Schieberegler</button>
+        <button aria-pressed={mode === 'side'} className={mode === 'side' ? 'active' : ''} onClick={() => setMode('side')}>Nebeneinander</button>
+        <button aria-pressed={mode === 'slider'} className={mode === 'slider' ? 'active' : ''} onClick={() => setMode('slider')}>Schieberegler</button>
       </div>
 
       {mode === 'side' ? (

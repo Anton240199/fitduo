@@ -325,9 +325,9 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
               <span className="muted small">{leader}</span>
             </div>
             <div className="segmented">
-              <button className={metric === 'trainings' ? 'active' : ''} onClick={() => chooseMetric('trainings')}>Trainings</button>
-              <button className={metric === 'minuten' ? 'active' : ''} onClick={() => chooseMetric('minuten')}>Minuten</button>
-              <button className={metric === 'km' ? 'active' : ''} onClick={() => chooseMetric('km')}>Kilometer</button>
+              <button aria-pressed={metric === 'trainings'} className={metric === 'trainings' ? 'active' : ''} onClick={() => chooseMetric('trainings')}>Trainings</button>
+              <button aria-pressed={metric === 'minuten'} className={metric === 'minuten' ? 'active' : ''} onClick={() => chooseMetric('minuten')}>Minuten</button>
+              <button aria-pressed={metric === 'km'} className={metric === 'km' ? 'active' : ''} onClick={() => chooseMetric('km')}>Kilometer</button>
             </div>
             {[
               { name: meName, value: myWeek },

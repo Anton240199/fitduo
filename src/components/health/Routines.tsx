@@ -312,7 +312,7 @@ function RoutineEditor({ health, draft, onClose }: { health: Health; draft: Draf
       </div>
       <div className="segmented">
         {(['morgen', 'abend', 'sonstige'] as RoutineKind[]).map((k) => (
-          <button key={k} type="button" className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>{k === 'morgen' ? 'Morgen' : k === 'abend' ? 'Abend' : 'Sonstige'}</button>
+          <button key={k} type="button" aria-pressed={kind === k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>{k === 'morgen' ? 'Morgen' : k === 'abend' ? 'Abend' : 'Sonstige'}</button>
         ))}
       </div>
       <div className="day-pick">

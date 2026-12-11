@@ -135,8 +135,8 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
   return (
     <>
       <div className="segmented">
-        <button className={view === 'swipen' ? 'active' : ''} onClick={() => setView('swipen')}>Swipen</button>
-        <button className={view === 'matches' ? 'active' : ''} onClick={() => setView('matches')}>
+        <button aria-pressed={view === 'swipen'} className={view === 'swipen' ? 'active' : ''} onClick={() => setView('swipen')}>Swipen</button>
+        <button aria-pressed={view === 'matches'} className={view === 'matches' ? 'active' : ''} onClick={() => setView('matches')}>
           Matches{matches.length ? ` (${matches.length})` : ''}
         </button>
       </div>

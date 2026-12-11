@@ -3,6 +3,7 @@ import { supabase, errorText } from '../lib/supabase';
 import type { Plan } from '../lib/types';
 import { CATALOG, MUSCLE_LABELS, exerciseMeta } from '../lib/exerciseCatalog';
 import { formatClock } from '../lib/strength';
+import { confirmDialog } from './ConfirmDialog';
 
 interface Row {
   key: string;
@@ -132,7 +133,7 @@ export default function PlanEditor({ userId, plan, onClose }: Props) {
   }
 
   async function remove() {
-    if (!plan || !confirm(`Plan „${plan.name}“ wirklich löschen? Bisherige Workouts bleiben im Verlauf.`)) return;
+    if (!plan || !(await confirmDialog(`Plan „${plan.name}“ wirklich löschen? Bisherige Workouts bleiben im Verlauf.`))) return;
     setBusy(true);
     const { error } = await supabase.from('plans').delete().eq('id', plan.id);
     if (error) {

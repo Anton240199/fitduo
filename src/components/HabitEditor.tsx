@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useSheet } from './Sheet';
 import { supabase, errorText } from '../lib/supabase';
 import {
   DAILY,
@@ -36,12 +37,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, []);
+  const sheetRef = useSheet(() => onClose(null), busy);
 
   const taken = new Set(existing.filter((h) => !h.archived).map((h) => h.name.toLowerCase()));
   const suggestions = SUGGESTIONS.filter((x) => !taken.has(x.name.toLowerCase()));
@@ -83,7 +79,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
 
   return (
     <div className="sheet-backdrop" onClick={() => !busy && onClose(null)}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={habit ? 'Gewohnheit bearbeiten' : 'Neue Gewohnheit'}>
+      <div ref={sheetRef} tabIndex={-1} className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={habit ? 'Gewohnheit bearbeiten' : 'Neue Gewohnheit'}>
         <div className="card-head">
           <div className="card-title">{habit ? 'Gewohnheit bearbeiten' : 'Neue Gewohnheit'}</div>
           <button className="btn-link" onClick={() => onClose(null)} disabled={busy}>Schließen</button>
@@ -117,7 +113,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
           <div className="label">Emoji</div>
           <div className="emoji-pick">
             {EMOJI_CHOICES.map((e) => (
-              <button key={e} type="button" className={emoji === e ? 'active' : ''} onClick={() => setEmoji(e)} aria-label={`Emoji ${e}`}>
+              <button key={e} type="button" aria-pressed={emoji === e} className={emoji === e ? 'active' : ''} onClick={() => setEmoji(e)} aria-label={`Emoji ${e}`}>
                 {e}
               </button>
             ))}
@@ -135,7 +131,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
           <div className="label">Typ</div>
           <div className="segmented">
             {(['do', 'avoid'] as HabitType[]).map((t) => (
-              <button key={t} type="button" className={type === t ? 'active' : ''} onClick={() => setType(t)}>
+              <button key={t} type="button" aria-pressed={type === t} className={type === t ? 'active' : ''} onClick={() => setType(t)}>
                 {TYPE_LABELS[t]}
               </button>
             ))}
@@ -148,9 +144,9 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
         <div className="stack tight">
           <div className="label">Rhythmus</div>
           <div className="segmented">
-            <button type="button" className={rhythm === 'daily' ? 'active' : ''} onClick={() => setRhythm('daily')}>Täglich</button>
-            <button type="button" className={rhythm === 'days' ? 'active' : ''} onClick={() => setRhythm('days')}>Wochentage</button>
-            <button type="button" className={rhythm === 'weekly' ? 'active' : ''} onClick={() => setRhythm('weekly')}>X pro Woche</button>
+            <button type="button" aria-pressed={rhythm === 'daily'} className={rhythm === 'daily' ? 'active' : ''} onClick={() => setRhythm('daily')}>Täglich</button>
+            <button type="button" aria-pressed={rhythm === 'days'} className={rhythm === 'days' ? 'active' : ''} onClick={() => setRhythm('days')}>Wochentage</button>
+            <button type="button" aria-pressed={rhythm === 'weekly'} className={rhythm === 'weekly' ? 'active' : ''} onClick={() => setRhythm('weekly')}>X pro Woche</button>
           </div>
           {rhythm === 'days' && (
             <div className="day-pick">
@@ -165,7 +161,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
             <>
               <div className="day-pick">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <button key={n} type="button" className={times === n ? 'chip active' : 'chip'} onClick={() => setTimes(n)}>
+                  <button key={n} type="button" aria-pressed={times === n} className={times === n ? 'chip active' : 'chip'} onClick={() => setTimes(n)}>
                     {n}×
                   </button>
                 ))}

@@ -3,6 +3,7 @@ import { supabase, errorText } from '../lib/supabase';
 import { MEASURE_FIELDS, type BodyMeasurement, type MeasureKey, type Profile } from '../lib/types';
 import { formatDay, formatNumber, formatShortDate, parseDecimal, todayISO } from '../lib/format';
 import WeightChart from './WeightChart';
+import { confirmDialog } from './ConfirmDialog';
 
 type Field = 'weight' | MeasureKey;
 const ALL_FIELDS: { key: Field; label: string; unit: string }[] = [
@@ -61,7 +62,7 @@ export default function BodySection({ profile }: { profile: Profile }) {
   }
 
   async function remove(m: BodyMeasurement) {
-    if (!confirm(`Eintrag vom ${formatShortDate(m.measured_on)} löschen?`)) return;
+    if (!(await confirmDialog(`Eintrag vom ${formatShortDate(m.measured_on)} löschen?`))) return;
     const { error } = await supabase.from('body_measurements').delete().eq('id', m.id);
     if (error) return setError(errorText(error));
     setEntries((xs) => xs!.filter((x) => x.id !== m.id));

@@ -38,7 +38,7 @@ const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
 
 export default function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   return (
-    <nav className="tabbar">
+    <nav className="tabbar" aria-label="Hauptnavigation">
       {TABS.map((t) => (
         <button
           key={t.id}

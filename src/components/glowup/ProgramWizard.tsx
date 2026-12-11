@@ -112,11 +112,11 @@ export default function ProgramWizard({ userId, today, onClose, onCreated }: Pro
               Dauer
               <div className="segmented">
                 {LENGTHS.map((n) => (
-                  <button key={n} className={lengthChoice === n ? 'active' : ''} onClick={() => setLengthChoice(n)}>
+                  <button key={n} aria-pressed={lengthChoice === n} className={lengthChoice === n ? 'active' : ''} onClick={() => setLengthChoice(n)}>
                     {n} Tage
                   </button>
                 ))}
-                <button className={lengthChoice === 'eigen' ? 'active' : ''} onClick={() => setLengthChoice('eigen')}>
+                <button aria-pressed={lengthChoice === 'eigen'} className={lengthChoice === 'eigen' ? 'active' : ''} onClick={() => setLengthChoice('eigen')}>
                   Eigene
                 </button>
               </div>

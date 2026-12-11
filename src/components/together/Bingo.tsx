@@ -182,8 +182,8 @@ export default function Bingo({ userId, partner }: Props) {
   return (
     <>
       <div className="segmented">
-        <button className={mode === 'gemeinsam' ? 'active' : ''} onClick={() => setMode('gemeinsam')}>Gemeinsam</button>
-        <button className={mode === 'persoenlich' ? 'active' : ''} onClick={() => setMode('persoenlich')}>Persönlich</button>
+        <button aria-pressed={mode === 'gemeinsam'} className={mode === 'gemeinsam' ? 'active' : ''} onClick={() => setMode('gemeinsam')}>Gemeinsam</button>
+        <button aria-pressed={mode === 'persoenlich'} className={mode === 'persoenlich' ? 'active' : ''} onClick={() => setMode('persoenlich')}>Persönlich</button>
       </div>
       {error && <p className="error">{error}</p>}
       {!cards && !error && <div className="skel-block tall" />}
@@ -294,8 +294,8 @@ function CellSheet({ cell, onClose, onSave }: { cell: BingoCell; onClose: () => 
   return (
     <Sheet title="Feld anpassen" onClose={onClose}>
       <div className="segmented">
-        <button className={kind === 'auto' ? 'active' : ''} onClick={() => setKind('auto')}>Automatisch</button>
-        <button className={kind === 'manual' ? 'active' : ''} onClick={() => setKind('manual')}>Von Hand</button>
+        <button aria-pressed={kind === 'auto'} className={kind === 'auto' ? 'active' : ''} onClick={() => setKind('auto')}>Automatisch</button>
+        <button aria-pressed={kind === 'manual'} className={kind === 'manual' ? 'active' : ''} onClick={() => setKind('manual')}>Von Hand</button>
       </div>
       <label>
         Bezeichnung

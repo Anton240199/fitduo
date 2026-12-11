@@ -102,7 +102,7 @@ export default function RecipesPage({ profile, partner, userId }: Props) {
       <h1>Ernährung</h1>
       <div className="segmented">
         {SECTIONS.map((s) => (
-          <button key={s.id} className={section === s.id ? 'active' : ''} onClick={() => choose(s.id)}>
+          <button key={s.id} aria-pressed={section === s.id} className={section === s.id ? 'active' : ''} onClick={() => choose(s.id)}>
             {s.label}
           </button>
         ))}
@@ -234,9 +234,9 @@ function RecipeBrowser({
       <input type="search" placeholder="Gericht oder Zutat suchen" aria-label="Rezepte durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} />
 
       <div className="chips scroll-x" role="group" aria-label="Kategorie">
-        <button className={category === 'alle' ? 'chip active' : 'chip'} onClick={() => setCategory('alle')}>Alle</button>
+        <button aria-pressed={category === 'alle'} className={category === 'alle' ? 'chip active' : 'chip'} onClick={() => setCategory('alle')}>Alle</button>
         {CATEGORIES.map((c) => (
-          <button key={c} className={category === c ? 'chip active' : 'chip'} onClick={() => setCategory(c)}>{MEAL_LABELS[c]}</button>
+          <button key={c} aria-pressed={category === c} className={category === c ? 'chip active' : 'chip'} onClick={() => setCategory(c)}>{MEAL_LABELS[c]}</button>
         ))}
       </div>
 

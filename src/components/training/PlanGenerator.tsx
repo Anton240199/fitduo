@@ -77,24 +77,24 @@ export default function PlanGenerator({ userId, profile, onClose }: Props) {
         <div className="label">Trainingstage pro Woche</div>
         <div className="segmented">
           {([2, 3, 4, 5] as const).map((d) => (
-            <button key={d} className={days === d ? 'active' : ''} onClick={() => setDays(d)}>{d}</button>
+            <button key={d} aria-pressed={days === d} className={days === d ? 'active' : ''} onClick={() => setDays(d)}>{d}</button>
           ))}
         </div>
         <div className="label">Wo trainierst du?</div>
         <div className="segmented">
-          <button className={location === 'studio' ? 'active' : ''} onClick={() => setLocation('studio')}>Studio</button>
-          <button className={location === 'zuhause' ? 'active' : ''} onClick={() => setLocation('zuhause')}>Zuhause</button>
+          <button aria-pressed={location === 'studio'} className={location === 'studio' ? 'active' : ''} onClick={() => setLocation('studio')}>Studio</button>
+          <button aria-pressed={location === 'zuhause'} className={location === 'zuhause' ? 'active' : ''} onClick={() => setLocation('zuhause')}>Zuhause</button>
         </div>
         <div className="label">Erfahrung</div>
         <div className="segmented">
           {LEVELS.map((l) => (
-            <button key={l.v} className={level === l.v ? 'active' : ''} onClick={() => setLevel(l.v)}>{l.label}</button>
+            <button key={l.v} aria-pressed={level === l.v} className={level === l.v ? 'active' : ''} onClick={() => setLevel(l.v)}>{l.label}</button>
           ))}
         </div>
         <div className="label">Ziel</div>
         <div className="segmented">
           {(Object.keys(GEN_GOAL_LABELS) as GenGoal[]).map((g) => (
-            <button key={g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>{GEN_GOAL_LABELS[g]}</button>
+            <button key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>{GEN_GOAL_LABELS[g]}</button>
           ))}
         </div>
         {location === 'zuhause' && <p className="muted small">Zuhause geht FitDuo von Kurzhanteln, Widerstandsband und Körpergewicht aus.</p>}
