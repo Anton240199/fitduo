@@ -27,6 +27,17 @@ test('WCAG AA auf allen Bildschirmen', async ({ page }) => {
   await page.getByRole('button', { name: /Profil/ }).first().click();
   await page.waitForLoadState('networkidle');
   all.push(...(await axe(page, 'Profil')));
+  // Einrichtungsassistent: jeder Schritt einmal (Überspringen ändert keine Werte)
+  // Ohne Übergangsanimation messen (sonst wird mitten im Einblenden geprüft)
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Einrichtung starten' }).click();
+  for (let n = 1; n <= 12; n++) {
+    await expect(page.getByText(`Schritt ${n} von 12`, { exact: true })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    all.push(...(await axe(page, `Einrichtung ${n}`)));
+    if (n < 12) await page.getByRole('button', { name: 'Überspringen' }).click();
+  }
+  await page.getByRole('button', { name: 'Später fortsetzen' }).click();
   console.log(all.join('\n') || 'keine Verstöße');
   expect(all, all.join('\n')).toEqual([]);
 });

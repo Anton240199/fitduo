@@ -65,6 +65,18 @@ Dauer: etwa 15 Minuten. Am besten beide gleichzeitig, jeder auf dem eigenen iPho
 | H4 | Alle großen Ringe schließen (oder unter „Dashboard anpassen“ zwei leichte Ringe wählen) | Meldung „Alle Ringe geschlossen!“ mit Flamme; nach Schließen und erneutem Öffnen der App erscheint sie **nicht** noch einmal | ☐ |
 | H5 | App aus dem App-Umschalter schließen und neu öffnen | Ringe füllen sich in unter einer Sekunde vom letzten Stand aus, ohne Ruckeln | ☐ |
 
+## I. Einrichtung (4 Min., braucht Migration 013)
+
+| # | Schritte | Erwartet | ✓ |
+| --- | --- | --- | --- |
+| I1 | Profil → Einrichtung → „Einrichtung starten“ | Vollbild: „Schritt 1 von 12“ und „Später fortsetzen“ stehen unter der Uhrzeit/Dynamic Island, „Weiter“ unten über dem Home-Balken, nichts abgeschnitten | ☐ |
+| I2 | In „Größe“, dann ins Gewichtsfeld tippen | Zahlentastatur erscheint; das Feld bleibt sichtbar und wird nicht von Tastatur oder „Weiter“-Leiste verdeckt | ☐ |
+| I3 | Bei „Schrittziel“ → „Kurzbefehl jetzt einrichten“ → Schlüssel erzeugen und der Anleitung folgen | Schlüssel lässt sich kopieren, Kurzbefehl schickt Schritte; Menünamen können je nach iOS-Version abweichen | ☐ |
+| I4 | Bei „Erinnerungen“ in **Safari (nicht installiert)** | Hinweis „nur über Zum Home-Bildschirm“, **keine** Systemabfrage; Erinnerungen lassen sich trotzdem einstellen | ☐ |
+| I5 | Dasselbe in der **installierten App** → „Erinnerungen aktivieren“ | Erst jetzt fragt iOS nach Mitteilungen; bei „Nicht erlauben“ bleibt die App voll nutzbar, Hinweis auf 🔔 in der App | ☐ |
+| I6 | Mitten drin „Später fortsetzen“, App schließen, neu öffnen | Auf „Heute“ steht „Einrichtung abschließen (x von 11 erledigt)“; „Weiter einrichten“ macht beim offenen Schritt weiter, Eingaben sind gespeichert | ☐ |
+| I7 | Am Ende „Los geht's“ | Kurzes Häkchen mit Glanz, dann „Heute“ mit den neuen Zielen; mit „Bewegung reduzieren“ ohne Animation. (Keine Vibration – erwartet) | ☐ |
+
 ## G. Offline und Update (1 Min.)
 
 | # | Schritte | Erwartet | ✓ |

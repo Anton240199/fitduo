@@ -9,6 +9,7 @@ import TrainingCalendar from '../components/training/TrainingCalendar';
 import TrainingAnalysis from '../components/training/TrainingAnalysis';
 import RunSection from '../components/running/RunSection';
 import { formatClock } from '../lib/strength';
+import { trainingDefaults } from '../lib/setup';
 
 type View =
   | { kind: 'list' }
@@ -100,6 +101,7 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
       <PlanEditor
         userId={userId}
         plan={view.plan}
+        defaults={trainingDefaults(profile)}
         onClose={(changed) => {
           setView({ kind: 'list' });
           if (changed) load();
@@ -116,6 +118,7 @@ export default function TrainingPage({ userId, profile }: { userId: string; prof
         userId={userId}
         workout={view.workout}
         plan={plan}
+        defaults={trainingDefaults(profile)}
         onClose={() => {
           setView({ kind: 'list' });
           load();

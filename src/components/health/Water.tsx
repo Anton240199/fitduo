@@ -22,6 +22,8 @@ interface Props {
   health: Health;
   goal: number;
   onGoal: (ml: number) => Promise<string | null>;
+  /** Eigene Schnellmengen (Einrichtung) */
+  quick?: number[];
 }
 
 /** Animiertes Glas: Füllhöhe folgt dem Anteil am Tagesziel */
@@ -45,7 +47,7 @@ function Glass({ pct, full }: { pct: number; full: boolean }) {
   );
 }
 
-export function WaterWidget({ health, goal, onGoal }: Props) {
+export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS }: Props) {
   const [custom, setCustom] = useState('');
   const [drink, setDrink] = useState<Drink>('wasser');
   const [showDrinks, setShowDrinks] = useState(false);
@@ -103,7 +105,7 @@ export function WaterWidget({ health, goal, onGoal }: Props) {
         </div>
       </div>
       <div className="quick-row">
-        {QUICK_AMOUNTS.map((ml) => (
+        {quick.map((ml) => (
           <button key={ml} className="chip" onClick={() => health.addWater(ml, drink)}>+{ml}</button>
         ))}
         <input
@@ -136,12 +138,12 @@ export function WaterWidget({ health, goal, onGoal }: Props) {
           ))}
         </div>
       )}
-      {sheet && <WaterSheet health={health} goal={goal} onGoal={onGoal} onClose={() => setSheet(false)} />}
+      {sheet && <WaterSheet health={health} goal={goal} onGoal={onGoal} quick={quick} onClose={() => setSheet(false)} />}
     </section>
   );
 }
 
-function WaterSheet({ health, goal, onGoal, onClose }: Props & { onClose: () => void }) {
+function WaterSheet({ health, goal, onGoal, onClose, quick = QUICK_AMOUNTS }: Props & { onClose: () => void }) {
   const [date, setDate] = useState(health.today);
   const [goalInput, setGoalInput] = useState(String(goal));
   const [goalMsg, setGoalMsg] = useState<string | null>(null);
@@ -214,7 +216,7 @@ function WaterSheet({ health, goal, onGoal, onClose }: Props & { onClose: () => 
       )}
       {date !== health.today && (
         <div className="quick-row">
-          {QUICK_AMOUNTS.map((ml) => (
+          {quick.map((ml) => (
             <button key={ml} className="chip" onClick={() => health.addWater(ml, 'wasser', date)}>+{ml} nachtragen</button>
           ))}
         </div>

@@ -14,7 +14,8 @@ interface Device {
 }
 
 /** Benachrichtigungen im Profil: Push auf diesem Gerät, Kategorien, Zeiten, Ruhezeit, Tageslimit, Test. */
-export default function NotificationSettings({ userId }: { userId: string }) {
+/** pushLabel: Beschriftung des Einschalt-Knopfs (im Einrichtungsassistenten „Erinnerungen aktivieren“) */
+export default function NotificationSettings({ userId, pushLabel = 'Push auf diesem Gerät einschalten' }: { userId: string; pushLabel?: string }) {
   const [settings, setSettings] = useState<NotifySettings | null>(null);
   const [missing, setMissing] = useState(false);
   const [env, setEnv] = useState<PushEnv>(() => currentPushEnv());
@@ -138,7 +139,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
           pushOnHere ? (
             <button className="btn secondary" onClick={turnOff} disabled={busy}>{busy ? 'Einen Moment …' : 'Push auf diesem Gerät ausschalten'}</button>
           ) : (
-            <button className="btn" onClick={turnOn} disabled={busy}>{busy ? 'Einen Moment …' : 'Push auf diesem Gerät einschalten'}</button>
+            <button className="btn" onClick={turnOn} disabled={busy}>{busy ? 'Einen Moment …' : pushLabel}</button>
           )
         )}
         <p className="muted small">Ohne Push siehst du alle Mitteilungen unter 🔔 oben rechts, sobald du die App öffnest.</p>

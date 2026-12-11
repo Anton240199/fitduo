@@ -434,7 +434,9 @@ export function scheduleDates(weekdays: number[], weeks: number, from = berlinTo
 }
 
 /** Gewichtssprung für eine Übung (Katalog/eigene Übung) */
-export function stepFor(name: string, custom: CustomExerciseMeta[] = []): number {
+export function stepFor(name: string, custom: CustomExerciseMeta[] = [], own?: number | null): number {
   const meta = exerciseMeta(name, custom);
+  // Eigener Schritt aus der Einrichtung: für Langhantel-Übungen und unbekannte Übungen
+  if (own && (!meta || meta.equipment === 'langhantel')) return own;
   return weightStep(meta?.equipment ?? null, meta?.pattern === 'isolation');
 }

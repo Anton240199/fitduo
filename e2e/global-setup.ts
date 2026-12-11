@@ -46,6 +46,31 @@ export async function rest(token: string, path: string, init: RequestInit = {}) 
   return text ? JSON.parse(text) : null;
 }
 
+/** Felder der Einrichtung (Migration 013) auf "nicht gesetzt" */
+export const SETUP_RESET = {
+  setup_state: {},
+  goal: null,
+  calorie_goal: null,
+  carb_goal: null,
+  fat_goal: null,
+  birth_year: null,
+  sex: null,
+  height_cm: null,
+  fitness_level: null,
+  training_days_per_week: null,
+  training_weekdays: null,
+  training_place: null,
+  equipment: null,
+  rest_seconds_default: null,
+  weight_step: null,
+  rep_min_default: null,
+  rep_max_default: null,
+  water_quick: null,
+  water_glass_ml: null,
+  target_weight: null,
+  target_date: null,
+};
+
 export default async function globalSetup() {
   if (!url.includes('supabase.co') || !key) throw new Error('VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY des Testprojekts fehlen in .env.e2e.local');
   if (url.includes('hgkcconpbhdjrihagkaz')) throw new Error('E2E darf nicht gegen das echte Projekt laufen');
@@ -58,10 +83,14 @@ export default async function globalSetup() {
     for (const t of ['body_measurements', 'water_logs', 'activities', 'workouts', 'meal_plan', 'shopping_items', 'notifications']) {
       await rest(s.token, `${t}?user_id=eq.${s.id}`, { method: 'DELETE' }).catch((e) => console.warn('Aufräumen', t, String(e).slice(0, 160)));
     }
+    // Supplements und Routinen lassen sich nur archivieren
+    for (const t of ['supplements', 'routines']) {
+      await rest(s.token, `${t}?user_id=eq.${s.id}&archived=eq.false`, { method: 'PATCH', body: JSON.stringify({ archived: true }) }).catch((e) => console.warn('Aufräumen', t, String(e).slice(0, 160)));
+    }
     await rest(s.token, `challenges?user_id=eq.${s.id}&status=in.(offen,aktiv)`, { method: 'PATCH', body: JSON.stringify({ status: 'abgebrochen' }) }).catch(() => undefined);
     await rest(s.token, `profiles?id=eq.${s.id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ name: u.name, onboarding_done: true, water_goal_ml: 2000, steps_goal: 8000, protein_goal: null, dashboard_layout: null }),
+      body: JSON.stringify({ name: u.name, onboarding_done: true, water_goal_ml: 2000, steps_goal: 8000, protein_goal: null, dashboard_layout: null, ...SETUP_RESET }),
     });
   }
 }

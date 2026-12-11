@@ -11,7 +11,9 @@ import RingsHero from '../components/rings/RingsHero';
 import RingQuickSheet, { type GoalField } from '../components/rings/RingQuickSheet';
 import { NextUp, NextWorkout, PartnerRings, StreakWeek } from '../components/rings/TodayParts';
 import { useHealth } from '../lib/useHealth';
-import { DEFAULT_WATER_GOAL } from '../lib/water';
+import { DEFAULT_WATER_GOAL, quickAmounts } from '../lib/water';
+import SetupCard from '../components/setup/SetupCard';
+import type { SetupStepId } from '../lib/setup';
 import QuickActivity from '../components/QuickActivity';
 import HabitsToday from '../components/HabitsToday';
 import DashboardEditor from '../components/DashboardEditor';
@@ -30,6 +32,8 @@ interface Props {
   userId: string;
   onNavigate: (t: Tab) => void;
   onProfile: (p: Profile) => void;
+  /** Einrichtung öffnen (nur mit Migration 013) */
+  onSetup?: (step?: SetupStepId) => void;
 }
 
 const HEALTH_WIDGETS: WidgetId[] = ['checkin', 'wasser', 'supplements', 'routinen', 'schritte'];
@@ -45,9 +49,20 @@ const RING_WIDGET: Partial<Record<RingId, WidgetId>> = {
   supplements: 'supplements',
 };
 
+/** Welcher Einrichtungsschritt gehört zu einem noch nicht eingerichteten Ring? */
+const RING_SETUP: Partial<Record<RingId, SetupStepId>> = {
+  gewohnheiten: 'gewohnheiten',
+  routine_morgen: 'routinen',
+  routine_abend: 'routinen',
+  supplements: 'supplements',
+  wasser: 'wasser',
+  bewegung: 'schritte',
+  ernaehrung: 'ernaehrung',
+};
+
 const berlinHour = () => Number(new Intl.DateTimeFormat('de-DE', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Berlin' }).format(new Date()));
 
-export default function TodayPage({ profile, partner, userId, onNavigate, onProfile }: Props) {
+export default function TodayPage({ profile, partner, userId, onNavigate, onProfile, onSetup }: Props) {
   const [active, setActive] = useState<Workout | null>(null);
   const [recent, setRecent] = useState<Activity[] | null>(null);
   const [partnerRecent, setPartnerRecent] = useState<Activity[] | null>(null);
@@ -124,7 +139,9 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
     return dayRings(day0, partnerSource(partner, rings.raw.partner, rings.raw.protein), resolveHero(partner.dashboard_layout)).big;
   }, [partner, rings.raw, day0]);
   const allRings = dayR ? [...dayR.big, ...dayR.chips] : [];
-  const next = dayR ? nextStep(allRings, berlinHour()) : null;
+  const glass = profile.water_glass_ml ?? 250;
+  const waterQuick = quickAmounts(profile.water_quick);
+  const next = dayR ? nextStep(allRings, berlinHour(), glass) : null;
   const allClosed = !!dayR && plannedCount(dayR.big) > 0 && closedCount(dayR.big) === plannedCount(dayR.big);
   const heroStatus: 'loading' | 'ready' | 'error' =
     health.status === 'error' || health.status === 'missing' || rings.status === 'error' ? 'error' : dayR ? 'ready' : 'loading';
@@ -156,6 +173,9 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   /** Antippen eines Rings: zur Detailansicht (Widget auf "Heute" oder eigener Tab) */
   async function openDetail(r: Ring) {
     setQuick(null);
+    // Noch nicht eingerichtet: direkt in den passenden Schritt der Einrichtung
+    const setupStep = RING_SETUP[r.id];
+    if (r.status === 'einrichten' && onSetup && setupStep) return onSetup(setupStep);
     if (r.id === 'ernaehrung') return go('rezepte', ['rezepte-bereich', 'woche']);
     if (r.id === 'training' && !r.restDay) return go('training', ['training-bereich', r.plannedWorkout ? 'plaene' : 'kalender']);
     const w = r.id === 'training' ? 'gewohnheiten' : RING_WIDGET[r.id];
@@ -173,7 +193,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   function runNext(n: NextStep) {
     switch (n.action) {
       case 'wasser250':
-        return health.addWater(250);
+        return health.addWater(glass);
       case 'aktivitaet':
         return setAdding(true);
       case 'workout':
@@ -232,6 +252,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
             health={health}
             goal={profile.water_goal_ml ?? DEFAULT_WATER_GOAL}
             onGoal={(ml) => updateProfile({ water_goal_ml: ml })}
+            quick={waterQuick}
           />
         );
       case 'supplements':
@@ -340,7 +361,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
           <div className="card">
             <div className="card-title">Deine Ziele</div>
             {goalsMissing ? (
-              <button className="btn secondary" onClick={() => onNavigate('profil')}>Ziele im Profil festlegen</button>
+              <button className="btn secondary" onClick={() => (onSetup ? onSetup('profil') : onNavigate('profil'))}>Ziele festlegen</button>
             ) : (
               <dl className="kv">
                 <dt>Ziel</dt>
@@ -380,6 +401,8 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
         onOpen={openDetail}
         onQuick={(r) => setQuick(r.id)}
       />
+
+      {onSetup && <SetupCard profile={profile} onOpen={onSetup} />}
 
       {nudges.map((n) => (
         <div className="card nudge" key={n.id}>
@@ -427,6 +450,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
           onDetail={() => openDetail(quickRing)}
           onMeal={() => go('rezepte', ['rezepte-bereich', 'woche'])}
           onWorkout={() => go('training', ['training-bereich', 'plaene'])}
+          quick={waterQuick}
         />
       )}
 

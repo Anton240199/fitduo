@@ -26,7 +26,7 @@ const daysFromProfile = (p: Profile | null): GenInput['days'] => {
 
 export default function PlanGenerator({ userId, profile, onClose }: Props) {
   const [days, setDays] = useState<GenInput['days']>(daysFromProfile(profile));
-  const [location, setLocation] = useState<GenInput['location']>('studio');
+  const [location, setLocation] = useState<GenInput['location']>(profile?.training_place === 'zuhause' ? 'zuhause' : 'studio');
   const [level, setLevel] = useState<Level>(levelFromProfile(profile));
   const [goal, setGoal] = useState<GenGoal>(goalFromProfile(profile));
   const [toCalendar, setToCalendar] = useState(true);
@@ -34,7 +34,9 @@ export default function PlanGenerator({ userId, profile, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const plans = useMemo(() => generatePlans({ days, location, level, goal }), [days, location, level, goal]);
-  const weekdays = GEN_WEEKDAYS[days];
+  // Feste Trainingstage aus der Einrichtung nutzen, wenn die Anzahl passt
+  const own = profile?.training_weekdays;
+  const weekdays = own?.length === days ? [...own].sort((a, b) => a - b) : GEN_WEEKDAYS[days];
 
   async function create() {
     setBusy(true);

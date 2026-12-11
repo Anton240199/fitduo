@@ -23,6 +23,8 @@ interface Props {
   onDetail: () => void;
   onMeal: () => void;
   onWorkout: () => void;
+  /** Eigene Schnellmengen fürs Wasser (Einrichtung) */
+  quick?: number[];
 }
 
 const GOAL_FIELD: Partial<Record<Ring['id'], { field: GoalField; label: string; unit: string; min: number; max: number }>> = {
@@ -88,12 +90,12 @@ function StepsQuick({ health }: { health: Health }) {
   );
 }
 
-function WaterQuick({ health }: { health: Health }) {
+function WaterQuick({ health, quick }: { health: Health; quick?: number[] }) {
   const last = lastEntry(health.data.water, health.today);
   return (
     <div className="stack">
       <div className="quick-amounts">
-        {QUICK_AMOUNTS.map((ml) => (
+        {(quick ?? QUICK_AMOUNTS).map((ml) => (
           <button key={ml} className="btn secondary" onClick={() => health.addWater(ml)}>+{ml} ml</button>
         ))}
       </div>
@@ -179,7 +181,7 @@ function SupplementsQuick({ health }: { health: Health }) {
   );
 }
 
-export default function RingQuickSheet({ ring, health, onClose, onGoal, onActivity, onDetail, onMeal, onWorkout }: Props) {
+export default function RingQuickSheet({ ring, health, onClose, onGoal, onActivity, onDetail, onMeal, onWorkout, quick }: Props) {
   const title = `${RING_INFO[ring.id].emoji} ${ring.label}`;
   const status = ring.status === 'einrichten' ? null : (
     <p className="quick-status tnum">
@@ -193,7 +195,7 @@ export default function RingQuickSheet({ ring, health, onClose, onGoal, onActivi
       body = <StepsQuick health={health} />;
       break;
     case 'wasser':
-      body = <WaterQuick health={health} />;
+      body = <WaterQuick health={health} quick={quick} />;
       break;
     case 'gewohnheiten':
       body = <HabitsQuick health={health} />;

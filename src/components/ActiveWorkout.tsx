@@ -19,6 +19,7 @@ import { alternatives, findCatalog, EQUIPMENT_LABELS } from '../lib/exerciseCata
 import { celebrate } from '../lib/confetti';
 import Sheet from './Sheet';
 import { confirmDialog } from './ConfirmDialog';
+import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
 
 interface SetState {
   setNumber: number;
@@ -47,6 +48,8 @@ interface Props {
   workout: Workout;
   plan: Plan | null;
   onClose: () => void;
+  /** Standardwerte aus der Einrichtung */
+  defaults?: TrainingDefaults;
 }
 
 interface Rest {
@@ -66,7 +69,9 @@ const rpeHint = (r: number) => (r >= 10 ? 'nichts mehr drin' : `≈ ${formatNumb
 
 type HistSet = WorkoutSet & { workouts: { started_at: string; finished_at: string | null } | null };
 
-export default function ActiveWorkout({ userId, workout, plan, onClose }: Props) {
+export default function ActiveWorkout({ userId, workout, plan, onClose, defaults = trainingDefaults(null) }: Props) {
+  // Standardwerte nur einmal beim Start übernehmen (kein Neuladen bei Profiländerungen)
+  const dflt = useRef(defaults);
   const [exercises, setExercises] = useState<ExerciseState[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
@@ -113,7 +118,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose }: Props)
         }
       } else {
         const names = [...new Set([...saved].sort((a, b) => a.exercise_position - b.exercise_position).map((s) => s.exercise_name))];
-        base = names.map((name, i) => ({ name, planExerciseId: null, position: i, sets: 0, reps: 10, rest: 90, repMin: 8, repMax: 12 }));
+        base = names.map((name, i) => ({ name, planExerciseId: null, position: i, sets: 0, reps: dflt.current.repMin, rest: dflt.current.rest, repMin: dflt.current.repMin, repMax: dflt.current.repMax }));
       }
 
       const [hist, own] = await Promise.all([
@@ -161,7 +166,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose }: Props)
             : [];
         const last = pick(order[0]);
         const before = pick(order[1]);
-        const suggestion = suggestProgression({ repMin: b.repMin, repMax: b.repMax, step: stepFor(b.name, ownList), last, before });
+        const suggestion = suggestProgression({ repMin: b.repMin, repMax: b.repMax, step: stepFor(b.name, ownList, dflt.current.step), last, before });
 
         const savedHere = saved.filter((s) => s.exercise_name === b.name);
         const count = Math.max(b.sets, savedHere.length ? Math.max(...savedHere.map((s) => s.set_number)) : 0);
@@ -393,7 +398,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose }: Props)
               ...x,
               name,
               last: [],
-              suggestion: suggestProgression({ repMin: x.repMin, repMax: x.repMax, step: stepFor(name, custom), last: [] }),
+              suggestion: suggestProgression({ repMin: x.repMin, repMax: x.repMax, step: stepFor(name, custom, dflt.current.step), last: [] }),
               sets: x.sets.map((s) => ({ ...s, weight: '', reps: String(x.repMin) })),
             },
       ),

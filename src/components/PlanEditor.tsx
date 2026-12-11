@@ -4,6 +4,7 @@ import type { Plan } from '../lib/types';
 import { CATALOG, MUSCLE_LABELS, exerciseMeta } from '../lib/exerciseCatalog';
 import { formatClock } from '../lib/strength';
 import { confirmDialog } from './ConfirmDialog';
+import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
 
 interface Row {
   key: string;
@@ -19,14 +20,16 @@ interface Props {
   userId: string;
   plan: Plan | null;
   onClose: (changed: boolean) => void;
+  /** Standardwerte aus der Einrichtung */
+  defaults?: TrainingDefaults;
 }
 
 const REST_CHOICES = [30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 
 let counter = 0;
-const newRow = (): Row => ({ key: `new-${counter++}`, id: null, name: '', sets: '3', repMin: '8', repMax: '12', rest: 90 });
+const newRow = (d: TrainingDefaults = trainingDefaults(null)): Row => ({ key: `new-${counter++}`, id: null, name: '', sets: '3', repMin: String(d.repMin), repMax: String(d.repMax), rest: d.rest });
 
-export default function PlanEditor({ userId, plan, onClose }: Props) {
+export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
   const [name, setName] = useState(plan?.name ?? '');
   const [rows, setRows] = useState<Row[]>(
     plan && plan.plan_exercises.length > 0
@@ -39,7 +42,7 @@ export default function PlanEditor({ userId, plan, onClose }: Props) {
           repMax: String(e.rep_max ?? e.rep_min ?? e.reps),
           rest: e.rest_seconds ?? 90,
         }))
-      : [newRow()],
+      : [newRow(defaults)],
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -208,7 +211,7 @@ export default function PlanEditor({ userId, plan, onClose }: Props) {
         Wiederholungsbereich: Schaffst du in allen Sätzen „bis“, schlägt FitDuo beim nächsten Mal mehr Gewicht vor. Gleiche Zahl bei „von“ und „bis“ = feste
         Wiederholungen.
       </p>
-      <button className="btn secondary" onClick={() => setRows((rs) => [...rs, newRow()])}>+ Übung hinzufügen</button>
+      <button className="btn secondary" onClick={() => setRows((rs) => [...rs, newRow(defaults)])}>+ Übung hinzufügen</button>
 
       {error && <p className="error">{error}</p>}
       <button className="btn" disabled={busy} onClick={save}>{busy ? 'Speichert …' : 'Plan speichern'}</button>

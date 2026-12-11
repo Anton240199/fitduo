@@ -4,14 +4,18 @@ import { GOAL_LABELS, LEVEL_LABELS, type ActivityType, type FitnessLevel, type G
 import { numToInput, parseDecimal, softHyphen } from '../lib/format';
 import NotificationSettings from '../components/NotificationSettings';
 import { confirmDialog } from '../components/ConfirmDialog';
+import SetupCard from '../components/setup/SetupCard';
+import type { SetupStepId } from '../lib/setup';
 
 interface Props {
   profile: Profile;
   email: string;
   onSaved: (p: Profile) => void;
+  /** Einrichtung öffnen (nur mit Migration 013) */
+  onSetup?: (step?: SetupStepId) => void;
 }
 
-export default function ProfilePage({ profile, email, onSaved }: Props) {
+export default function ProfilePage({ profile, email, onSaved, onSetup }: Props) {
   // Spalten aus Migration 002 vorhanden?
   const extended = 'onboarding_done' in profile;
 
@@ -66,6 +70,7 @@ export default function ProfilePage({ profile, email, onSaved }: Props) {
   return (
     <>
       <h1>Profil</h1>
+      {onSetup && <SetupCard profile={profile} onOpen={onSetup} detailed />}
       <form className="card stack" onSubmit={save}>
         <label>
           Name
@@ -75,7 +80,7 @@ export default function ProfilePage({ profile, email, onSaved }: Props) {
         <div>
           <div className="label">Ziel</div>
           <div className="segmented">
-            {(Object.keys(GOAL_LABELS) as Goal[]).map((g) => (
+            {(Object.keys(GOAL_LABELS) as Goal[]).filter((g) => onSetup || g !== 'fitness').map((g) => (
               <button type="button" key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
                 {softHyphen(GOAL_LABELS[g])}
               </button>
@@ -145,7 +150,7 @@ export default function ProfilePage({ profile, email, onSaved }: Props) {
 
       <div className="card stack">
         <div className="muted">Angemeldet als {email}</div>
-        {extended && (
+        {extended && !onSetup && (
           <button className="btn secondary" onClick={restartOnboarding}>Einrichtung erneut durchlaufen</button>
         )}
         <button className="btn secondary" onClick={() => supabase.auth.signOut()}>Abmelden</button>

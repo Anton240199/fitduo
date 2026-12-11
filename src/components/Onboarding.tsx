@@ -147,7 +147,7 @@ export default function Onboarding({ profile, onDone }: Props) {
           <div>
             <div className="label">Ziel</div>
             <div className="segmented">
-              {(Object.keys(GOAL_LABELS) as Goal[]).map((g) => (
+              {(Object.keys(GOAL_LABELS) as Goal[]).filter((g) => g !== 'fitness').map((g) => (
                 <button type="button" key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
                   {GOAL_LABELS[g]}
                 </button>

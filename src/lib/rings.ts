@@ -178,10 +178,11 @@ export type TrainingDayKind = 'geplant' | 'frei' | 'ruhetag';
  * 2. Im Kalender als Ruhetag eingetragen → "ruhetag"
  * 3. Heute schon aktiv → "frei" (Training zählt, auch wenn ungeplant)
  * 4. Plant die Woche Trainings im Kalender, ist ein ungeplanter Tag ein Ruhetag
- * 5. Wochenziel (Trainingstage pro Woche aus dem Profil) schon erreicht → "ruhetag"
- * 6. Sonst "frei": Aktivminuten zählen
+ * 5. Feste Trainingstage aus der Einrichtung: an diesen Wochentagen "geplant", sonst "ruhetag"
+ * 6. Wochenziel (Trainingstage pro Woche aus dem Profil) schon erreicht → "ruhetag"
+ * 7. Sonst "frei": Aktivminuten zählen
  */
-export function trainingDayKind(date: string, events: CalEvent[], activeDays: Set<string>, daysPerWeek: number | null | undefined): TrainingDayKind {
+export function trainingDayKind(date: string, events: CalEvent[], activeDays: Set<string>, daysPerWeek: number | null | undefined, weekdays?: number[] | null): TrainingDayKind {
   const mine = events.filter((e) => e.event_date === date);
   if (mine.some((e) => e.kind === 'training')) return 'geplant';
   if (mine.some((e) => e.kind === 'ruhetag')) return 'ruhetag';
@@ -189,6 +190,7 @@ export function trainingDayKind(date: string, events: CalEvent[], activeDays: Se
   const monday = mondayOf(date);
   const sunday = addDaysB(monday, 6);
   if (events.some((e) => e.kind === 'training' && e.event_date >= monday && e.event_date <= sunday)) return 'ruhetag';
+  if (weekdays?.length) return weekdays.includes(isoWeekday(date)) ? 'geplant' : 'ruhetag';
   if (daysPerWeek && daysPerWeek > 0 && daysPerWeek < 7) {
     let n = 0;
     for (let d = monday; d < date; d = addDaysB(d, 1)) if (activeDays.has(d)) n++;
@@ -305,6 +307,8 @@ export interface RingSource {
   activeDays: Set<string>;
   events: CalEvent[];
   trainingDaysPerWeek: number | null | undefined;
+  /** Feste Trainingstage (1 = Mo … 7 = So) aus der Einrichtung */
+  trainingWeekdays?: number[] | null;
   habits: Habit[];
   habitLogs: HabitLog[];
   routines?: Routine[];
@@ -356,7 +360,7 @@ export function ringFor(id: RingId, date: string, src: RingSource): Ring | null 
       return gewohnheitenRing(src.habits, src.habitLogs, date);
     }
     case 'training': {
-      const kind = trainingDayKind(date, src.events, src.activeDays, src.trainingDaysPerWeek);
+      const kind = trainingDayKind(date, src.events, src.activeDays, src.trainingDaysPerWeek, src.trainingWeekdays);
       return trainingRing(kind, src.minutesByDay.get(date) ?? 0, src.workoutDays.has(date), habitsOf(src, date));
     }
     case 'routine_morgen':
@@ -458,7 +462,7 @@ export interface NextStep {
   button: string;
 }
 
-export function nextStep(rings: Ring[], hour: number): NextStep | null {
+export function nextStep(rings: Ring[], hour: number, glass = 250): NextStep | null {
   const open = rings.filter((r) => r.status === 'offen');
   const pick = (id: RingId) => open.find((r) => r.id === id);
   const order: RingId[] =
@@ -473,7 +477,7 @@ export function nextStep(rings: Ring[], hour: number): NextStep | null {
     const rest = Math.max(0, r.goal - r.value);
     switch (id) {
       case 'wasser':
-        return { ring: r, title: `Noch ${formatLiters(rest)} Wasser`, action: 'wasser250', button: '+250 ml' };
+        return { ring: r, title: `Noch ${formatLiters(rest)} Wasser`, action: 'wasser250', button: `+${glass.toLocaleString('de-DE')} ml` };
       case 'bewegung':
         return { ring: r, title: `Noch ${nf(rest)} Schritte`, action: 'schritte', button: 'Schritte eintragen' };
       case 'training':

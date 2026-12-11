@@ -167,6 +167,21 @@ Oben auf „Heute“ fasst ein Ringe-Dashboard den Tag zusammen. Alles wird aus 
 - **Belohnung:** Glanz, Häkchen und Funken beim Schließen; „Alle Ringe geschlossen!“ mit Streak-Flamme einmal pro Tag (gemerkt im Gerät). „Bewegung reduzieren“ schaltet Animationen ab.
 - **Partner:** geschlossene Ringe des anderen (Schritte, Wasser, Gewohnheiten über `daily_metrics`, Training über Kalender/Aktivitäten, Eiweiß über den Wochenplan) und die letzte Aktivität.
 
+## Einrichtung (geführt)
+
+Ein Assistent im Vollbild stellt in 3–5 Minuten alles Persönliche ein: Profil und Ist-Stand, Ernährungsziele, Trinkziel, Schrittziel (mit Kurzbefehl-Anleitung), Training, Supplements, Gewohnheiten, Routinen, Dashboard, Erinnerungen, Zusammen und eine Zusammenfassung. Braucht **Migration 013** (siehe unten).
+
+- **Wo:** Neue Nutzer landen nach der Registrierung automatisch darin (ersetzt das alte Onboarding, das ohne Migration 013 weiter läuft). Später über Profil → Einrichtung, auch einzelne Schritte. Die „Einrichten“-Chips im Ringe-Dashboard öffnen den passenden Schritt. Auf „Heute“ steht „Einrichtung abschließen (x von 11 erledigt)“, bis alles erledigt oder bewusst übersprungen ist.
+- **Speichern:** Jeder Schritt schreibt bei „Weiter“, „Zurück“ und „Später fortsetzen“ sofort in die bestehenden Tabellen (Profil, Körpermaße, Supplements, Gewohnheiten, Routinen, Benachrichtigungen, Challenges/Ziele). Der Fortschritt steht in `profiles.setup_state` (erledigt / übersprungen / unvollständig). Fehlende Angaben blockieren nie: der Schritt gilt dann als unvollständig und bleibt über die Startseite auffindbar.
+- **Bestehende Werte:** werden vorbelegt und nie mit leeren Feldern überschrieben; geändert wird nur, was man selbst anpasst oder per „Übernehmen“ bestätigt.
+- **Richtwerte** ([`src/lib/setup.ts`](src/lib/setup.ts), getestet in `setup.test.ts`), immer als Orientierung gekennzeichnet:
+  - Kalorien: Mifflin-St Jeor × Aktivitätsfaktor nach Trainingstagen (1,2 / 1,375 / 1,55 / 1,725), Abnehmen −20 % (max. −500 kcal), Definition −10 % (max. −300), Muskelaufbau +10 % (max. +300); nie unter Grundumsatz bzw. 1.500 / 1.200 kcal; gerundet auf 50. Rechenweg wird angezeigt.
+  - Eiweiß: 1,8 g/kg (Muskelaufbau, Abnehmen), 2,0 (Definition), 1,4 (Fitness halten); bei BMI über 30 auf das Gewicht bei BMI 25 bezogen.
+  - Wasser: 35 ml/kg, auf 250 ml gerundet, 1,5–4 l. Schritte: 6.000 / 8.000 / 10.000 nach Level.
+  - Zieldatum: sanfter Hinweis ab mehr als 1 % Körpergewicht pro Woche abnehmen bzw. 0,5 kg zunehmen.
+  - Keine Dosierungsvorschläge für Supplements.
+- **Wirkt sofort:** feste Trainingstage steuern den Training-Ring (andere Tage = Ruhetag) und den Plan-Generator; Satzpause, Wiederholungsbereich und Gewichtsschritt sind Standard für neue Übungen und freie Workouts; eigene Schnellmengen und das Standardglas erscheinen im Wasser-Tracker, in der Schnelleingabe und bei „Als Nächstes“.
+
 ## Rezepte
 
 Die Rezepte stehen in [`data/recipes.json`](data/recipes.json). Beschreibungen, Zutaten und Schritte sind in eigenen Worten geschrieben, die Quelle ist pro Rezept verlinkt. Statt Fotos gibt es ein Emoji und eine Hintergrundfarbe. Nährwerte sind Schätzungen pro Portion und werden immer mit „ca.“ angezeigt. Die App lädt die Rezepte nur aus der eigenen Datenbank, nichts live aus dem Internet.
@@ -189,6 +204,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/010_glowup.sql`](supabase/migrations/010_glowup.sql) | 010 – glowup_programs, glowup_pauses, glowup_tasks, glowup_task_logs, glowup_reflections (alle privat, Guard-Trigger); Funktionen routine_complete, glowup_status; together_status korrigiert (Routinen mit verknüpften Schritten) |
 | [`supabase/migrations/011_benachrichtigungen.sql`](supabase/migrations/011_benachrichtigungen.sql) | 011 – notification_settings, push_subscriptions, notifications (privat), push_keys (gesperrt); Ereignis-Trigger, queue_due_notifications, claim_notifications, ensure_push_cron; pg_cron + pg_net |
 | [`supabase/migrations/012_qa_indizes.sql`](supabase/migrations/012_qa_indizes.sql) | 012 – Indizes für 25 Fremdschlüssel (rein additiv, keine Datenänderung); Kontrolle `fk_ohne_index = 0` |
+| [`supabase/migrations/013_einrichtung.sql`](supabase/migrations/013_einrichtung.sql) | 013 – neue optionale Profilfelder für die Einrichtung (Geburtsjahr, Geschlecht, Kohlenhydrate/Fett, Trinkmengen, Trainingstage/-ort/Equipment, Standards fürs Training), `setup_state`, Ziel „Fitness halten“; Kontrolle `einrichtung_spalten = 15` |
 | [`supabase/functions/push-dispatch/`](supabase/functions/push-dispatch/) | Edge Function: Erinnerungen anlegen, Web Push verschicken (VAPID + aes128gcm in `webpush.ts`) |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
@@ -292,6 +308,14 @@ Im Projekt bereits ausgeführt und bereitgestellt. Ohne Migration bleibt die Glo
 ### Migration 012 (Indizes)
 
 `supabase/migrations/012_qa_indizes.sql` im SQL Editor ausführen. Ergebnis: `fk_ohne_index 0`. Nur `create index if not exists`, keine Daten- oder Rechteänderung; die App funktioniert auch ohne. Im Projekt bereits ausgeführt (2026-12-11).
+
+### Migration 013 ausführen (Einrichtung)
+
+1. Supabase öffnen → echtes Projekt → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/013_einrichtung.sql` einfügen → **Run**.
+3. Prüfen: Die letzte Zeile zeigt `einrichtung_spalten = 15`.
+
+Rein additiv: neue Spalten sind optional (leer = nicht gesetzt), bestehende Werte bleiben unverändert; erlaubt zusätzlich das Ziel „Fitness halten“. Gefahrlos erneut ausführbar. **Ohne die Migration** bleibt die App wie bisher (altes Onboarding, keine Einrichtungskarte, „Einrichten“-Chips blenden das Widget ein). Im Testprojekt ausgeführt (2026-12-11). Nächste Migration wäre `014_…sql`.
 
 ### Benachrichtigungen: wie es funktioniert
 

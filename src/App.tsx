@@ -8,6 +8,8 @@ import AuthPage from './pages/AuthPage';
 import TodayPage from './pages/TodayPage';
 import { parseDeepLink } from './lib/deeplink';
 import { ConfirmHost } from './components/ConfirmDialog';
+import { setupSupported, type SetupStepId } from './lib/setup';
+const SetupWizard = lazy(() => import('./components/setup/SetupWizard'));
 const NotificationBell = lazy(() => import('./components/NotificationBell'));
 // Größere Seiten werden erst beim ersten Öffnen geladen (kleineres Start-Bundle)
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
@@ -74,6 +76,17 @@ function Shell({ session }: { session: Session }) {
   const [error, setError] = useState<string | null>(null);
   // Erhöht sich bei Deep Links, damit die Seite den neuen Bereich übernimmt
   const [navKey, setNavKey] = useState(0);
+  // Einrichtungsassistent: offen (optional mit Startschritt) oder zu
+  const [setup, setSetup] = useState<{ step?: SetupStepId } | null>(null);
+  const openSetup = useCallback((step?: SetupStepId) => {
+    setSetup({ step });
+    window.scrollTo(0, 0);
+  }, []);
+  // Neue Nutzer: Einrichtung startet automatisch und bleibt offen, auch wenn der erste Schritt onboarding_done setzt
+  const needsSetup = !!profile && setupSupported(profile) && profile.onboarding_done === false;
+  useEffect(() => {
+    if (needsSetup) setSetup((s) => s ?? {});
+  }, [needsSetup]);
 
   const openLink = useCallback((url: string) => {
     const link = parseDeepLink(url);
@@ -194,7 +207,31 @@ function Shell({ session }: { session: Session }) {
   }
   if (!profile) return <div className="page center muted">Lädt …</div>;
 
-  // Nur zeigen, wenn die Spalte existiert (Migration 002) und noch nicht erledigt
+  // Einrichtung (Migration 013): neue Nutzer starten automatisch, sonst auf Wunsch
+  const canSetup = setupSupported(profile);
+  if (canSetup && (setup || profile.onboarding_done === false)) {
+    return (
+      <main className="page setup-page">
+        <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
+          <SetupWizard
+            profile={profile}
+            partner={partner}
+            userId={userId}
+            start={setup?.step}
+            onProfile={setProfile}
+            onClose={(finished) => {
+              setSetup(null);
+              if (finished) setTab('heute');
+              window.scrollTo(0, 0);
+            }}
+          />
+        </Suspense>
+        <ConfirmHost />
+      </main>
+    );
+  }
+
+  // Ohne Migration 013: bisheriges Onboarding (Spalte aus Migration 002, noch nicht erledigt)
   if (profile.onboarding_done === false) {
     return (
       <main className="page">
@@ -225,14 +262,14 @@ function Shell({ session }: { session: Session }) {
           <NotificationBell onOpen={openLink} onSettings={openNotifySettings} shifted={tab !== 'profil'} />
         </Suspense>
         <Fragment key={navKey}>
-        {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} onProfile={setProfile} />}
+        {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} onProfile={setProfile} onSetup={canSetup ? openSetup : undefined} />}
         <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
         {tab === 'training' && <TrainingPage userId={userId} profile={profile} />}
         {tab === 'rezepte' && <RecipesPage profile={profile} partner={partner} userId={userId} />}
         {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} />}
         {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} />}
         {tab === 'profil' && (
-          <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} />
+          <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} onSetup={canSetup ? openSetup : undefined} />
         )}
         </Suspense>
         </Fragment>

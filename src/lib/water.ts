@@ -17,6 +17,12 @@ export interface WaterLog {
 export const DEFAULT_WATER_GOAL = 2000;
 export const QUICK_AMOUNTS = [250, 500, 750];
 
+/** Eigene Schnellmengen aus der Einrichtung (gültig: 1–4 Werte, 50–2000 ml), sonst Standard */
+export function quickAmounts(stored?: number[] | null): number[] {
+  const ok = (stored ?? []).filter((v) => Number.isInteger(v) && v >= 50 && v <= 2000);
+  return ok.length ? [...new Set(ok)].sort((a, b) => a - b).slice(0, 4) : QUICK_AMOUNTS;
+}
+
 export const DRINKS: { id: Drink; label: string; emoji: string }[] = [
   { id: 'wasser', label: 'Wasser', emoji: '💧' },
   { id: 'tee', label: 'Tee', emoji: '🍵' },

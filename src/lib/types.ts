@@ -1,9 +1,10 @@
-export type Goal = 'muskelaufbau' | 'abnehmen' | 'definition';
+export type Goal = 'muskelaufbau' | 'abnehmen' | 'definition' | 'fitness';
 
 export const GOAL_LABELS: Record<Goal, string> = {
   muskelaufbau: 'Muskelaufbau',
   abnehmen: 'Abnehmen',
   definition: 'Definition',
+  fitness: 'Fitness halten',
 };
 
 export type FitnessLevel = 'anfaenger' | 'fortgeschritten' | 'profi';
@@ -31,7 +32,25 @@ export interface Profile {
   water_goal_ml?: number | null;
   steps_goal?: number | null;
   dashboard_layout?: unknown;
+  // ab Migration 013 (Einrichtung)
+  birth_year?: number | null;
+  sex?: Sex | null;
+  carb_goal?: number | null;
+  fat_goal?: number | null;
+  water_quick?: number[] | null;
+  water_glass_ml?: number | null;
+  training_weekdays?: number[] | null;
+  training_place?: TrainingPlace | null;
+  equipment?: string[] | null;
+  rest_seconds_default?: number | null;
+  weight_step?: number | string | null;
+  rep_min_default?: number | null;
+  rep_max_default?: number | null;
+  setup_state?: unknown;
 }
+
+export type Sex = 'm' | 'w' | 'd';
+export type TrainingPlace = 'studio' | 'zuhause' | 'draussen';
 
 // ab Migration 002 (Tabelle), genutzt ab Phase 1
 export interface StepsDay {

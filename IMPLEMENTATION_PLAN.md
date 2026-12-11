@@ -188,6 +188,19 @@ Keine Migration. Details zur Rechnung: README „Ringe auf Heute“.
 
 Bewusst offen / Grenzen: Eiweiß kommt aus dem Wochenplan (geplante Gerichte, nicht tatsächlich gegessen); Streak und Woche rechnen vergangene Tage mit den heutigen Zielen; der Abschluss-Moment wird pro Gerät gemerkt; Partner-Gewohnheiten zählen nur feste Wochentage (wie `daily_metrics`).
 
+### Einrichtungsmodus ✅ (2026-12-11)
+
+Migration `013_einrichtung.sql` (rein additiv): im Testprojekt ausgeführt, **im echten Projekt noch auszuführen** (README „Migration 013 ausführen“). Ohne sie läuft die App unverändert weiter.
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Logik | ✅ | `src/lib/setup.ts`: Richtwerte (Kalorien, Eiweiß, KH/Fett, Wasser, Schritte) mit Eingabeprüfung und Grenzen, Tempo-Hinweis zum Zieldatum, Fortschritt (erledigt/übersprungen/unvollständig, Fortsetzen), Vorbelegen ohne Überschreiben, Trainings-Standards; 24 Tests |
+| Assistent | ✅ | 12 Schritte im Vollbild (`src/components/setup/`), Fortschritt, Zurück/Weiter, Überspringen, Später fortsetzen, Ändern aus der Zusammenfassung, Skeleton und Fehler mit „Erneut versuchen“, sanfte Übergänge (aus bei „Bewegung reduzieren“) |
+| Einbindung | ✅ | Neue Nutzer starten automatisch; Profil → Einrichtung (auch einzelne Schritte); „Einrichten“-Chips springen in den Schritt; Karte „Einrichtung abschließen“ auf „Heute“; Trainingstage im Training-Ring und Plan-Generator; Trainings-Standards in Plan-Editor und freien Workouts; eigene Wassermengen und Standardglas |
+| Tests | ✅ | Vitest 211, Playwright 16 (neu: kompletter Durchlauf mit Abbruch/Fortsetzen/Überspringen, Einrichten-Chip + Neustart aus dem Profil, axe in allen 12 Schritten), Screenshots 320–430 px |
+
+Bewusst offen / Grenzen: Eiweiß-Richtwert bezieht sich auf das Körpergewicht, nicht auf Magermasse; die Wahl „Kurzbefehl/später/manuell“ wird nicht gespeichert (nur angeleitet); Routinen werden pro Art nur angelegt, wenn noch keine existiert (Routinen sind nicht löschbar); das Start-Bundle wuchs um 0,2 kB gzip für die Karte, der Assistent selbst lädt erst beim Öffnen (14 kB gzip).
+
 ## Testen
 
 - `npm run build` (TypeScript strict + Vite), `npm run lint`, `npm run typecheck`
@@ -200,7 +213,8 @@ Bewusst offen / Grenzen: Eiweiß kommt aus dem Wochenplan (geplante Gerichte, ni
 Alle 8 Phasen und der QA-Durchgang sind umgesetzt. Sinnvoll als Nächstes:
 1. [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md) auf beiden iPhones durchgehen (ca. 15 Minuten), Abweichungen notieren
 2. Rückmeldungen aus der Nutzung sammeln (Uhrzeiten, Texte, Tageslimit) und nachschärfen
-3. Nächste Migration wäre `013_…sql`
+3. Migration `013_einrichtung.sql` im echten Projekt ausführen, dann die Einrichtung einmal pro Person durchgehen
+4. Nächste Migration wäre `014_…sql`
 
 ### Archiv: Phase 8 Start
 
