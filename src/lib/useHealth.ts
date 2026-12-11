@@ -4,6 +4,7 @@
 // Zurückkehren in die App und wenn andere Teile Gewohnheiten ändern.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, errorText } from './supabase';
+import { once } from './inflight';
 import { addDaysB, berlinToday, isMissingTable, type Habit, type HabitLog } from './habits';
 import type { Checkin } from './checkins';
 import type { Drink, WaterLog } from './water';
@@ -66,7 +67,7 @@ export function useHealth(userId: string) {
       supabase.from('routines').select('*').eq('user_id', userId).order('position').order('created_at'),
       supabase.from('routine_steps').select('*').eq('user_id', userId).order('position'),
       supabase.from('routine_step_logs').select('step_id, date').eq('user_id', userId).gte('date', from),
-      supabase.from('habits').select('*').eq('user_id', userId).order('created_at'),
+      once(`habits:${userId}`, () => supabase.from('habits').select('*').eq('user_id', userId).order('created_at')),
       supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).gte('date', from),
       supabase.from('steps').select('id, user_id, day, steps, updated_at, source').eq('user_id', userId).gte('day', from).order('day'),
     ]);
@@ -123,7 +124,7 @@ export function useHealth(userId: string) {
   async function reloadHabitLogs() {
     const from = addDaysB(berlinToday(), -WINDOW_DAYS);
     const [h, hl] = await Promise.all([
-      supabase.from('habits').select('*').eq('user_id', userId).order('created_at'),
+      once(`habits:${userId}`, () => supabase.from('habits').select('*').eq('user_id', userId).order('created_at')),
       supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).gte('date', from),
     ]);
     if (h.error || hl.error) return;

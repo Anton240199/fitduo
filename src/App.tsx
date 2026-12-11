@@ -7,6 +7,7 @@ import Onboarding from './components/Onboarding';
 import AuthPage from './pages/AuthPage';
 import TodayPage from './pages/TodayPage';
 import { parseDeepLink } from './lib/deeplink';
+import { ConfirmHost } from './components/ConfirmDialog';
 const NotificationBell = lazy(() => import('./components/NotificationBell'));
 // Größere Seiten werden erst beim ersten Öffnen geladen (kleineres Start-Bundle)
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
@@ -14,6 +15,7 @@ const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 const PartnerPage = lazy(() => import('./pages/PartnerPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const RecipesPage = lazy(() => import('./pages/RecipesPage'));
+const TABS: Tab[] = ['heute', 'training', 'rezepte', 'fortschritt', 'wir', 'profil'];
 
 export default function App() {
   return isConfigured ? <Main /> : <SetupHint />;
@@ -44,7 +46,11 @@ function Main() {
       setSession(data.session);
       setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      // Beim Abmelden lokal gemerkte Profile entfernen
+      if (event === 'SIGNED_OUT') Object.keys(localStorage).filter((k) => k.startsWith('fitduo-profiles-')).forEach((k) => localStorage.removeItem(k));
+      setSession(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -55,7 +61,14 @@ function Main() {
 
 function Shell({ session }: { session: Session }) {
   const userId = session.user.id;
-  const [tab, setTab] = useState<Tab>('heute');
+  // Aktueller Tab übersteht ein Neuladen (sessionStorage), ein neuer App-Start beginnt mit „Heute“
+  const [tab, setTab] = useState<Tab>(() => {
+    const saved = sessionStorage.getItem('fitduo-tab');
+    return saved && TABS.includes(saved as Tab) ? (saved as Tab) : 'heute';
+  });
+  useEffect(() => {
+    sessionStorage.setItem('fitduo-tab', tab);
+  }, [tab]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [partner, setPartner] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,32 +112,82 @@ function Shell({ session }: { session: Session }) {
     return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
   }, [openLink]);
 
+  // Profile lokal merken: Die App startet sofort (auch offline) und lädt im Hintergrund nach
+  const cacheKey = `fitduo-profiles-${userId}`;
   useEffect(() => {
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) ?? 'null') as { me: Profile; partner: Profile | null } | null;
+      if (cached?.me?.id === userId) {
+        setProfile((p) => p ?? cached.me);
+        setPartner((p) => p ?? cached.partner);
+      }
+    } catch {
+      /* defekter Cache: einfach neu laden */
+    }
+  }, [cacheKey, userId]);
+  useEffect(() => {
+    if (profile) localStorage.setItem(cacheKey, JSON.stringify({ me: profile, partner }));
+  }, [cacheKey, profile, partner]);
+
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let alive = true;
     (async () => {
       // Alle Profile laden (es gibt nur zwei): meins und das des Partners
       const { data, error } = await supabase.from('profiles').select('*');
+      if (!alive) return;
       if (error) return setError(errorText(error));
+      setError(null);
       const all = (data ?? []) as Profile[];
-      setPartner(all.find((p) => p.id !== userId) ?? null);
+      // Unveränderte Profile behalten ihre Identität (kein unnötiges Neuladen der Seiten)
+      const same = <T,>(next: T) => (prev: T) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
+      setPartner(same(all.find((p) => p.id !== userId) ?? null));
       const mine = all.find((p) => p.id === userId);
-      if (mine) return setProfile(mine);
+      if (mine) return setProfile(same<Profile | null>(mine));
       // Fallback, falls der Trigger kein Profil angelegt hat
       const name = (session.user.user_metadata?.name as string | undefined) ?? null;
       const ins = await supabase.from('profiles').insert({ id: userId, name }).select().single();
       if (ins.error) setError(errorText(ins.error));
       else setProfile(ins.data as Profile);
     })();
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, attempt]);
 
-  if (error) {
+  // Verbindung zurück: Profile frisch laden; offline ein Hinweisband zeigen
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const onOnline = () => {
+      setOnline(true);
+      setAttempt((a) => a + 1);
+    };
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  if (error && !profile) {
+    const offline = !navigator.onLine || /fetch|network|netz/i.test(error);
     return (
       <div className="page center">
-        <div className="card">
-          <p>Fehler beim Laden des Profils:</p>
-          <p className="error">{error}</p>
-          <p className="muted">Wurde supabase/schema.sql im SQL Editor ausgeführt?</p>
-          <button className="btn secondary" onClick={() => supabase.auth.signOut()}>Abmelden</button>
+        <div className="card stack empty-state" role="alert">
+          <div className="empty-emoji" aria-hidden="true">{offline ? '📡' : '⚠️'}</div>
+          <div className="card-title">{offline ? 'Keine Internetverbindung' : 'Profil konnte nicht geladen werden'}</div>
+          <p className="muted">
+            {offline
+              ? 'FitDuo braucht eine Verbindung, um eure Daten zu laden. Sobald du wieder online bist, geht es automatisch weiter.'
+              : error}
+          </p>
+          <button className="btn" onClick={() => setAttempt((a) => a + 1)}>Erneut versuchen</button>
+          {!offline && (
+            <button className="btn-link" onClick={() => supabase.auth.signOut()}>Abmelden</button>
+          )}
         </div>
       </div>
     );
@@ -142,6 +205,9 @@ function Shell({ session }: { session: Session }) {
 
   return (
     <>
+      {!online && (
+        <div className="offline-banner" role="status">Offline – Änderungen werden erst mit Verbindung gespeichert.</div>
+      )}
       <main className="page">
         {tab !== 'profil' && (
           <button
@@ -172,6 +238,8 @@ function Shell({ session }: { session: Session }) {
         </Fragment>
       </main>
       <TabBar active={tab} onChange={setTab} />
+      {/* Zuletzt im DOM: Rückfragen liegen über offenen Sheets */}
+      <ConfirmHost />
     </>
   );
 }

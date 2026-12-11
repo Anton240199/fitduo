@@ -123,7 +123,8 @@ export function useGlowup(userId: string) {
   );
 
   const today = berlinToday();
-  const tl = useMemo(() => (data.current ? timeline(data.current, data.pauses, today) : null), [data.current, data.pauses, today]);
+  const { current, pauses } = data;
+  const tl = useMemo(() => (current ? timeline(current, pauses, today) : null), [current, pauses, today]);
 
   return { status, error, setError, data, tl, today, reload: load, toggle };
 }

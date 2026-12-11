@@ -39,6 +39,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   const health = useHealth(userId);
   const layout = resolveLayout(profile.dashboard_layout);
 
+  const partnerId = partner?.id;
   const load = useCallback(async () => {
     const [a, r, w, n, p] = await Promise.all([
       supabase.from('workouts').select('*').eq('user_id', userId).is('finished_at', null).order('started_at', { ascending: false }).limit(1),
@@ -49,8 +50,8 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
         .eq('user_id', userId)
         .gte('activity_date', toISODate(startOfWeek())),
       supabase.from('nudges').select('*').eq('to_user_id', userId).is('read_at', null).order('created_at', { ascending: false }).limit(5),
-      partner
-        ? supabase.from('activities').select('*').eq('user_id', partner.id).order('activity_date', { ascending: false }).order('created_at', { ascending: false }).limit(3)
+      partnerId
+        ? supabase.from('activities').select('*').eq('user_id', partnerId).order('activity_date', { ascending: false }).order('created_at', { ascending: false }).limit(3)
         : Promise.resolve({ data: [], error: null }),
     ]);
     setActive((a.data?.[0] as Workout) ?? null);
@@ -59,7 +60,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
     setWeekCount(w.error ? 0 : w.count ?? 0);
     setNudges(n.error ? [] : (n.data as Nudge[]));
     setPartnerRecent(p.error ? [] : ((p.data ?? []) as Activity[]));
-  }, [userId, partner]);
+  }, [userId, partnerId]);
 
   useEffect(() => {
     load();

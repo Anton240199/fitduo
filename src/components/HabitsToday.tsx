@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { once } from '../lib/inflight';
 import { supabase, errorText } from '../lib/supabase';
 import {
   MILESTONES,
@@ -28,7 +29,7 @@ type Status = 'loading' | 'ready' | 'missing' | 'error';
 /** Lädt die eigenen Gewohnheiten (auch archivierte) und alle eigenen Logs. */
 export async function loadOwnHabits(userId: string) {
   const [h, l] = await Promise.all([
-    supabase.from('habits').select('*').eq('user_id', userId).order('created_at'),
+    once(`habits:${userId}`, () => supabase.from('habits').select('*').eq('user_id', userId).order('created_at')),
     supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).order('date').limit(10000),
   ]);
   const err = h.error ?? l.error;
@@ -256,9 +257,9 @@ export default function HabitsToday({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <div className="segmented mini" role="tablist" aria-label="Tag wählen">
-            <button className={day === 'heute' ? 'active' : ''} onClick={() => { setDay('heute'); setAllDone(false); }}>Heute</button>
-            <button className={day === 'gestern' ? 'active' : ''} onClick={() => { setDay('gestern'); setAllDone(false); }}>Gestern nachtragen</button>
+          <div className="segmented mini" role="group" aria-label="Tag wählen">
+            <button aria-pressed={day === 'heute'} className={day === 'heute' ? 'active' : ''} onClick={() => { setDay('heute'); setAllDone(false); }}>Heute</button>
+            <button aria-pressed={day === 'gestern'} className={day === 'gestern' ? 'active' : ''} onClick={() => { setDay('gestern'); setAllDone(false); }}>Gestern nachtragen</button>
           </div>
 
           {error && <p className="error small">{error}</p>}

@@ -69,7 +69,7 @@ export default function Challenges({ userId, profile, partner, onChanged }: Prop
   const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
   const finishing = useRef(new Set<string>());
   const names: Record<string, string> = { [userId]: profile.name || 'Ich', [partner.id]: partner.name || 'Partner' };
-  const profiles: Record<string, Profile> = { [userId]: profile, [partner.id]: partner };
+  const profiles = useMemo<Record<string, Profile>>(() => ({ [userId]: profile, [partner.id]: partner }), [userId, profile, partner]);
 
   const load = useCallback(async () => {
     const c = await supabase.from('challenges').select('*').order('created_at', { ascending: false }).limit(100);
@@ -447,7 +447,7 @@ function ChallengeSheet({ userId, partner, onClose }: { userId: string; partner:
     <Sheet title="Neue Challenge" onClose={() => onClose(false)} busy={busy}>
       <div className="segmented">
         {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
-          <button key={m} className={mode === m ? 'active' : ''} onClick={() => chooseMode(m)}>{MODE_LABEL[m]}</button>
+          <button key={m} aria-pressed={mode === m} className={mode === m ? 'active' : ''} onClick={() => chooseMode(m)}>{MODE_LABEL[m]}</button>
         ))}
       </div>
       <p className="muted small">{MODE_HINT[mode]}</p>
@@ -473,9 +473,9 @@ function ChallengeSheet({ userId, partner, onClose }: { userId: string; partner:
       </div>
       <div className="segmented">
         {DUEL_DAYS.map((d) => (
-          <button key={d} className={days === d ? 'active' : ''} onClick={() => setDays(d)}>{d} Tage</button>
+          <button key={d} aria-pressed={days === d} className={days === d ? 'active' : ''} onClick={() => setDays(d)}>{d} Tage</button>
         ))}
-        <button className={days === 'eigen' ? 'active' : ''} onClick={() => setDays('eigen')}>Eigene</button>
+        <button aria-pressed={days === 'eigen'} className={days === 'eigen' ? 'active' : ''} onClick={() => setDays('eigen')}>Eigene</button>
       </div>
       {days === 'eigen' && (
         <label>

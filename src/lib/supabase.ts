@@ -12,9 +12,26 @@ export const isConfigured = Boolean(url && anonKey && !url.includes('dein-projek
 export const publicSupabaseUrl = url ?? '';
 export const publicAnonKey = anonKey ?? '';
 
+/**
+ * Kleine Schreibzugriffe (Abhaken, Wasser, Satz speichern …) mit keepalive senden:
+ * Tippt man und schließt sofort die App, bringt der Browser die Anfrage trotzdem
+ * zu Ende. keepalive erlaubt höchstens 64 KB – Foto-Uploads laufen normal.
+ */
+export function keepaliveFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const body = init?.body;
+  const small = body == null || (typeof body === 'string' && body.length < 60_000);
+  const target = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (method !== 'GET' && method !== 'HEAD' && small && /\/rest\/v1\//.test(target)) {
+    return fetch(input, { ...init, keepalive: true });
+  }
+  return fetch(input, init);
+}
+
 export const supabase: SupabaseClient = isConfigured
   ? createClient(url!, anonKey!, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      global: { fetch: keepaliveFetch },
     })
   : (null as unknown as SupabaseClient);
 
