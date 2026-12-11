@@ -119,10 +119,33 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
 | `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen, Glow-up (Zeitleiste mit Pausen und Sommerzeit, 80-%-Regel, Programm-Serie, Kalender, Wochenreflexion, Abschlussübersicht), Auswertungen (Insight-Regeln mit Mindestdaten, Rekorde, Wochenreport, ISO-Kalenderwochen, Monatsrückblick), Benachrichtigungen (Web-Push-Verschlüsselung gegen Gegenprobe, VAPID-Signatur, Ruhezeit/Tageslimit, Deep Links, Push-Fähigkeit iPhone) |
+| `npm run lint` | ESLint (TypeScript + React-Hooks-Regeln) |
+| `npm run typecheck` | TypeScript für App und E2E-Tests |
+| `npm run e2e` | Ende-zu-Ende-Tests (Playwright, mobile Emulation) gegen das **Testprojekt**, siehe „Testumgebung“ |
+| `npm run e2e:screens` | Screenshots aller Hauptbildschirme in 320/375/390/430 px nach `docs/screenshots/` |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
+## Testumgebung
+
+Die E2E-Tests laufen **nie gegen die echten Daten**, sondern gegen ein zweites, kostenloses Supabase-Projekt `fitduo-test` (alle Migrationen in Reihenfolge ausgeführt, „Confirm email“ aus). Zugangsdaten stehen in `.env.e2e.local` (nicht im Repo, per `.gitignore` ausgeschlossen):
+
+```
+VITE_SUPABASE_URL=https://<testprojekt>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon key des Testprojekts>
+E2E_USER_A=e2e-alex@example.com
+E2E_PASS_A=<zufällig>
+E2E_USER_B=e2e-sam@example.com
+E2E_PASS_B=<zufällig>
+```
+
+Die Tests legen die zwei Testnutzer bei Bedarf selbst an und räumen vor jedem Lauf deren Daten auf. Der globale Setup bricht ab, falls die URL des echten Projekts eingetragen ist. Playwright nutzt den installierten Edge (`PW_CHANNEL=chrome` für Chrome), es werden keine Browser heruntergeladen. Varianten: `PW_PROD=1` testet gegen den Produktions-Build (für den Netzwerk-Test ohne StrictMode-Doppelaufrufe), `PWA=1` prüft Manifest, Service Worker, Deep Links und Offline gegen einen Build mit `BASE_PATH=/fitduo/` auf Port 5180.
+
+Ergebnisse und offene Punkte des QA-Durchgangs: [`QA_REPORT.md`](QA_REPORT.md); was nur auf dem iPhone prüfbar ist: [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md).
+
 ## Design und Farben
+
+Alle Größen stehen als Tokens im `:root`-Block von [`src/index.css`](src/index.css): Schriftgrößen `--fs-*` (Seitentitel 28, Kartentitel 18, Text 17, Zweittext 14/13), Abstände `--sp-*` (4er-Raster), Radien `--radius-xs/sm/md`, `--radius` (Karten) und `--radius-pill`, Mindest-Tippziel `--tap-min` (44 px). Umschalter melden ihren Zustand per `aria-pressed`, alle Bottom Sheets nutzen `useSheet()` aus `Sheet.tsx` (Escape, Fokus im Sheet halten, Fokus zurück zum Auslöser).
 
 Alle Farben stehen zentral als CSS-Variablen im `:root`-Block oben in [`src/index.css`](src/index.css): Hintergrund `--bg`, Karten `--card`, Rahmen `--border`, Text `--text`/`--muted` und der Oliv-Akzent (`--accent` für Linien und Diagramme, `--accent-strong` für Buttons und farbigen Text, weil er besser lesbar ist). Wer die Farbe ändern will, ändert sie nur dort. Die Farbe der Statusleiste und des Startbildschirms steht zusätzlich in `index.html` (`theme-color`) und `vite.config.ts` (`background_color`, `theme_color`).
 
@@ -147,6 +170,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/009_gemeinsam.sql`](supabase/migrations/009_gemeinsam.sql) | 009 – gemeinsame Termine in calendar_events (Art, Uhrzeit, Dauer, Ort, Einladung, Serie, Erinnerung), activities.shared_event_id, shared_goals, challenges, streak_requirements, streak_pauses, feed_reactions, bingo_cards, bingo_marks; Funktionen respond_calendar_invite, complete_shared_event, reopen_shared_event, together_status, daily_metrics |
 | [`supabase/migrations/010_glowup.sql`](supabase/migrations/010_glowup.sql) | 010 – glowup_programs, glowup_pauses, glowup_tasks, glowup_task_logs, glowup_reflections (alle privat, Guard-Trigger); Funktionen routine_complete, glowup_status; together_status korrigiert (Routinen mit verknüpften Schritten) |
 | [`supabase/migrations/011_benachrichtigungen.sql`](supabase/migrations/011_benachrichtigungen.sql) | 011 – notification_settings, push_subscriptions, notifications (privat), push_keys (gesperrt); Ereignis-Trigger, queue_due_notifications, claim_notifications, ensure_push_cron; pg_cron + pg_net |
+| [`supabase/migrations/012_qa_indizes.sql`](supabase/migrations/012_qa_indizes.sql) | 012 – Indizes für 25 Fremdschlüssel (rein additiv, keine Datenänderung); Kontrolle `fk_ohne_index = 0` |
 | [`supabase/functions/push-dispatch/`](supabase/functions/push-dispatch/) | Edge Function: Erinnerungen anlegen, Web Push verschicken (VAPID + aes128gcm in `webpush.ts`) |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
@@ -247,6 +271,10 @@ Rein additiv (neue, private Tabellen und Funktionen). Ersetzt außerdem `togethe
 
 Im Projekt bereits ausgeführt und bereitgestellt. Ohne Migration bleibt die Glocke ausgeblendet und die Einstellungen erscheinen nicht; der Rest läuft weiter.
 
+### Migration 012 (Indizes)
+
+`supabase/migrations/012_qa_indizes.sql` im SQL Editor ausführen. Ergebnis: `fk_ohne_index 0`. Nur `create index if not exists`, keine Daten- oder Rechteänderung; die App funktioniert auch ohne. Im Projekt bereits ausgeführt (2026-12-11).
+
 ### Benachrichtigungen: wie es funktioniert
 
 - **Ereignisse** (Anstupser, Reaktion, Rezept-Match, Challenge-Einladung und -Antwort, Einladung zu gemeinsamen Terminen und Zu-/Absagen, gemeinsames Ziel erreicht, Glow-up geschafft) legen per Trigger eine Mitteilung an.
@@ -315,7 +343,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `012_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `013_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ### Schritte
 

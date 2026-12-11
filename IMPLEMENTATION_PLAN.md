@@ -163,19 +163,31 @@ Migration `011_benachrichtigungen.sql` und Edge Function `push-dispatch` – bei
 
 Bewusst offen / Grenzen: **Echte Push-Zustellung an ein Gerät ist nicht getestet** – das Browser-Panel blockiert Mitteilungen, und ich habe auf keinem echten iPhone oder Android-Gerät getestet; Verschlüsselung und Signatur sind per Unit-Test gegen das Standardverfahren geprüft. Erinnerungen kommen höchstens im 2-Stunden-Fenster nach der Uhrzeit und nicht über Mitternacht hinaus; in der Ruhezeit entstandene Mitteilungen werden nicht nachgeholt, sondern bleiben in der App; Termin-Erinnerungen nur für Termine mit Uhrzeit und eingestellter Vorlaufzeit; der Cron nutzt den öffentlichen anon-Key (jeder mit dem Key kann die Function anstoßen – sie verschickt dann nur, was ohnehin fällig ist).
 
+### QA- und Design-Durchgang ✅ (2026-12-11)
+
+Details, alle Befunde und Messwerte: [`QA_REPORT.md`](QA_REPORT.md). Migration `012_qa_indizes.sql` (nur Indizes) im Projekt ausgeführt.
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Testumgebung | ✅ | Zweites Free-Projekt `fitduo-test`; alle 12 SQL-Dateien laufen auf leerer DB fehlerfrei in Reihenfolge; RLS auf allen Tabellen, anon sieht nichts |
+| Designsystem | ✅ | Tokens für Schrift, Abstände, Radien, Schatten, Fokus; keine festen Farben mehr außerhalb `:root`; einheitliches Tipp-Feedback, Fokusring, Bewegung reduzieren global |
+| Barrierefreiheit | ✅ | axe WCAG 2.1 AA ohne Verstöße auf allen Bildschirmen; 67 Umschalter mit `aria-pressed`; Sheets mit Escape, Fokusfalle und Fokus-Rückgabe; Tippziele ≥ 44 px |
+| Robustheit | ✅ | Schreibzugriffe mit keepalive (Abhaken übersteht sofortiges Schließen), Offline-Start mit gemerkten Profilen und Hinweisband, gleichzeitige gleiche Abfragen gebündelt, Tab übersteht Neuladen |
+| Tests | ✅ | ESLint neu; Vitest 163; Playwright 13 E2E-Tests + Screenshots inkl. Netzwerk (keine Doppelabrufe, kein Polling), PWA/offline, Schritte-Import, RLS |
+
 ## Testen
 
-- `npm run build` (TypeScript strict + Vite)
+- `npm run build` (TypeScript strict + Vite), `npm run lint`, `npm run typecheck`
 - `npm test` (Vitest, Unit-Tests in `src/lib/*.test.ts`)
-- Kein ESLint im Projekt; TypeScript `strict` + `noUnusedLocals` übernehmen die statische Prüfung.
-- Viewports 320/375/390/430 px im Browser-Panel. **Nicht** auf einem echten iPhone getestet.
+- `npm run e2e` (Playwright gegen das Testprojekt, siehe README „Testumgebung“), `npm run e2e:screens`
+- Viewports 320/375/390/430 px per Playwright (Edge, mobile Emulation). **Nicht** auf einem echten iPhone getestet – dafür [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md).
 
 ## Nächster Schritt
 
-Alle 8 Phasen sind umgesetzt. Sinnvoll als Nächstes:
-1. Push auf euren echten Geräten einschalten (iPhone: erst „Zum Home-Bildschirm“) und eine Testmitteilung schicken
+Alle 8 Phasen und der QA-Durchgang sind umgesetzt. Sinnvoll als Nächstes:
+1. [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md) auf beiden iPhones durchgehen (ca. 15 Minuten), Abweichungen notieren
 2. Rückmeldungen aus der Nutzung sammeln (Uhrzeiten, Texte, Tageslimit) und nachschärfen
-3. Nächste Migration wäre `012_…sql`
+3. Nächste Migration wäre `013_…sql`
 
 ### Archiv: Phase 8 Start
 
