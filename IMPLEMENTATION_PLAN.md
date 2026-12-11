@@ -175,6 +175,19 @@ Details, alle Befunde und Messwerte: [`QA_REPORT.md`](QA_REPORT.md). Migration `
 | Robustheit | ✅ | Schreibzugriffe mit keepalive (Abhaken übersteht sofortiges Schließen), Offline-Start mit gemerkten Profilen und Hinweisband, gleichzeitige gleiche Abfragen gebündelt, Tab übersteht Neuladen |
 | Tests | ✅ | ESLint neu; Vitest 163; Playwright 13 E2E-Tests + Screenshots inkl. Netzwerk (keine Doppelabrufe, kein Polling), PWA/offline, Schritte-Import, RLS |
 
+### Ringe-Dashboard auf „Heute“ ✅ (2026-12-11)
+
+Keine Migration. Details zur Rechnung: README „Ringe auf Heute“.
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Ring-Logik | ✅ | `src/lib/rings.ts`: eine Funktion pro Ring (Wert, Ziel, Fortschritt, Status), Ruhetag-Regeln, Streak, Woche, „Als Nächstes“, Auswahl der großen Ringe; 23 Tests (Ziel erreicht/übererfüllt, Ruhetag, fehlendes Ziel, Mitternacht und Sommerzeit Berlin, Rückgängig) |
+| Daten | ✅ | Gesundheitsdaten aus `useHealth` (optimistisch), Zusatzdaten in `useRingData` (Aktivitäten, Workouts, Kalender, Wochenplan mit Eiweiß, Partner) – kein Polling, keine doppelten Abfragen |
+| Oberfläche | ✅ | Eigene SVG-Ringe mit zweiter Runde, Skeleton, Fehler mit „Erneut versuchen“, Schnelleingabe-Sheets, Tagesstreak + Woche, Als Nächstes, nächstes Workout, Partner-Ringe; Widgets darunter weiter sortierbar, ältere Layouts bekommen den neuen Block einmalig nach oben |
+| Tests | ✅ | Vitest 187, Playwright 16 (neu: Ringe schließen/öffnen, Als Nächstes, Ringauswahl + Abschluss-Moment nur einmal), axe ohne Verstöße, 320–430 px ohne Überlauf |
+
+Bewusst offen / Grenzen: Eiweiß kommt aus dem Wochenplan (geplante Gerichte, nicht tatsächlich gegessen); Streak und Woche rechnen vergangene Tage mit den heutigen Zielen; der Abschluss-Moment wird pro Gerät gemerkt; Partner-Gewohnheiten zählen nur feste Wochentage (wie `daily_metrics`).
+
 ## Testen
 
 - `npm run build` (TypeScript strict + Vite), `npm run lint`, `npm run typecheck`

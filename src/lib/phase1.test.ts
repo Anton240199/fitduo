@@ -245,11 +245,26 @@ describe('Dashboard-Layout', () => {
     expect(resolveLayout('kaputt')).toEqual(defaultLayout());
   });
   it('behält Reihenfolge, entfernt Unbekanntes und Doppeltes, hängt Neues an', () => {
-    const r = resolveLayout([{ id: 'wasser', visible: false }, { id: 'gibtsnicht' }, { id: 'wasser', visible: true }, { id: 'checkin' }]);
+    const r = resolveLayout([{ id: 'wasser', visible: false }, { id: 'gibtsnicht' }, { id: 'wasser', visible: true }, { id: 'checkin' }, { id: 'streak' }, { hero: ['wasser'] }]);
     expect(r[0]).toEqual({ id: 'wasser', visible: false });
     expect(r[1]).toEqual({ id: 'checkin', visible: true });
+    expect(r[2]).toEqual({ id: 'streak', visible: true });
     expect(r).toHaveLength(WIDGETS.length);
     expect(new Set(r.map((x) => x.id)).size).toBe(WIDGETS.length);
+  });
+  it('altes Layout (vor den Ringen): kompakter Block einmalig nach oben, Sichtbarkeit bleibt', () => {
+    const r = resolveLayout([{ id: 'wasser', visible: true }, { id: 'partner', visible: false }, { id: 'workout', visible: true }]);
+    expect(r.slice(0, 6)).toEqual([
+      { id: 'streak', visible: true },
+      { id: 'naechstes', visible: true },
+      { id: 'workout', visible: true },
+      { id: 'partner', visible: false },
+      { id: 'insights', visible: true },
+      { id: 'wasser', visible: true },
+    ]);
+    // einmal gespeichert, bleibt die eigene Reihenfolge
+    const saved = resolveLayout([...r.slice(5), ...r.slice(0, 5)]);
+    expect(saved[0].id).toBe('wasser');
   });
   it('verschiebt und blendet aus', () => {
     const l = defaultLayout();

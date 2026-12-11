@@ -55,6 +55,16 @@ Dauer: etwa 15 Minuten. Am besten beide gleichzeitig, jeder auf dem eigenen iPho
 | F1 | Heute → Karte „Schritte“ → **Verlauf** → „So richtest du den Kurzbefehl ein“ befolgen, Kurzbefehl einmal ausführen | Meldung „ok“, Schritte erscheinen auf „Heute“ | ☐ |
 | F2 | Kurzbefehl ein zweites Mal ausführen | Schrittzahl wird **ersetzt**, nicht verdoppelt | ☐ |
 
+## H. Ringe auf „Heute“ (2 Min.)
+
+| # | Schritte | Erwartet | ✓ |
+| --- | --- | --- | --- |
+| H1 | App öffnen, ganz oben schauen | Ringe vollständig sichtbar, nicht unter Uhrzeit/Dynamic Island; Glocke und Profilknopf überdecken keinen Ring | ☐ |
+| H2 | Kleinen Ring „Wasser“ **lange drücken** | Nach ca. ½ Sekunde öffnet sich die Schnelleingabe von unten; kein Text wird markiert, kein iOS-Menü (Kopieren/Teilen) erscheint | ☐ |
+| H3 | Im Sheet so oft „+750 ml“ tippen, bis das Ziel erreicht ist, Sheet schließen | Ring läuft voll, kurzer Glanz am Ringende, Häkchen, ein paar Funken; Bedienung bleibt währenddessen möglich. (Vibration gibt es im iPhone-Browser nicht – erwartet) | ☐ |
+| H4 | Alle großen Ringe schließen (oder unter „Dashboard anpassen“ zwei leichte Ringe wählen) | Meldung „Alle Ringe geschlossen!“ mit Flamme; nach Schließen und erneutem Öffnen der App erscheint sie **nicht** noch einmal | ☐ |
+| H5 | App aus dem App-Umschalter schließen und neu öffnen | Ringe füllen sich in unter einer Sekunde vom letzten Stand aus, ohne Ruckeln | ☐ |
+
 ## G. Offline und Update (1 Min.)
 
 | # | Schritte | Erwartet | ✓ |

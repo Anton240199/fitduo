@@ -120,6 +120,44 @@ test('Gewicht eintragen, Löschen mit Rückfrage im App-Dialog', async () => {
   await expect(del).toHaveCount(count - 1);
 });
 
+test('Ringe: Schnelleingabe schließt den Bewegungsring, Rückgängig öffnet ihn wieder', async () => {
+  await openTab(page, 'Heute');
+  const hero = page.getByRole('region', { name: 'Dein Tag in Ringen' });
+  await expect(hero).toBeVisible();
+  const summary = hero.getByRole('status').first();
+  const before = Number((await summary.innerText()).match(/^(\d+)/)?.[1] ?? 0);
+  // Bewegung per "+" → Schritte über dem Ziel
+  await hero.getByRole('button', { name: 'Bewegung: Schnelleingabe' }).click();
+  const sheet = page.getByRole('dialog', { name: /Bewegung/ });
+  await sheet.getByPlaceholder('z. B. 6200').fill('12000');
+  await sheet.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Gespeichert.');
+  await sheet.getByRole('button', { name: 'Schließen' }).click();
+  await expect(hero.getByRole('button', { name: /Schritte: 12\.000 von .*geschlossen/ })).toBeVisible();
+  await expect(summary).toContainText(`${before + 1} von`);
+  // Zurück unter das Ziel → Ring wieder offen
+  await hero.getByRole('button', { name: 'Bewegung: Schnelleingabe' }).click();
+  await sheet.getByPlaceholder('z. B. 6200').fill('1000');
+  await sheet.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Gespeichert.');
+  await sheet.getByRole('button', { name: 'Schließen' }).click();
+  await expect(hero.getByRole('button', { name: /Schritte: 1\.000 von/ })).toBeVisible();
+  await expect(summary).toContainText(`${before} von`);
+});
+
+test('Ringe: "Als Nächstes" bucht Wasser mit einem Tipp', async () => {
+  await openTab(page, 'Heute');
+  const next = page.getByRole('region', { name: 'Als Nächstes' });
+  const water = page.getByRole('button', { name: /^Wasser\b/ });
+  const old = await water.innerText();
+  if (await next.getByRole('button', { name: '+250 ml' }).isVisible()) {
+    const saved = page.waitForResponse((r) => r.url().includes('/water_logs') && r.request().method() === 'POST');
+    await next.getByRole('button', { name: '+250 ml' }).click();
+    await saved;
+    await expect(water).not.toHaveText(old);
+  }
+});
+
 test('Keine Konsolenfehler oder fehlgeschlagenen Anfragen', async () => {
   expect(errors, errors.join('\n')).toEqual([]);
 });

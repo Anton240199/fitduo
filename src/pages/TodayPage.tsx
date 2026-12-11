@@ -1,8 +1,15 @@
-import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, type Activity, type Nudge, type Profile, type Tab, type Workout } from '../lib/types';
 import { formatDay, formatNumber, relativeTime, startOfWeek, todayISO, toISODate } from '../lib/format';
-import { resolveLayout, type LayoutItem, type WidgetId } from '../lib/dashboard';
+import { resolveLayout, serializeLayout, type LayoutItem, type WidgetId } from '../lib/dashboard';
+import { dayRings, nextStep, plannedCount, closedCount, resolveHero, ringStreak, weekRings, type NextStep, type Ring, type RingId } from '../lib/rings';
+import { useRingData } from '../lib/useRingData';
+import { ownSource, partnerSource } from '../lib/ringSource';
+import { prefersReducedMotion } from '../lib/habits';
+import RingsHero from '../components/rings/RingsHero';
+import RingQuickSheet, { type GoalField } from '../components/rings/RingQuickSheet';
+import { NextUp, NextWorkout, PartnerRings, StreakWeek } from '../components/rings/TodayParts';
 import { useHealth } from '../lib/useHealth';
 import { DEFAULT_WATER_GOAL } from '../lib/water';
 import QuickActivity from '../components/QuickActivity';
@@ -27,6 +34,19 @@ interface Props {
 
 const HEALTH_WIDGETS: WidgetId[] = ['checkin', 'wasser', 'supplements', 'routinen', 'schritte'];
 
+/** Welches Widget zeigt die Details eines Rings? */
+const RING_WIDGET: Partial<Record<RingId, WidgetId>> = {
+  bewegung: 'schritte',
+  wasser: 'wasser',
+  gewohnheiten: 'gewohnheiten',
+  routine_morgen: 'routinen',
+  routine_abend: 'routinen',
+  checkin: 'checkin',
+  supplements: 'supplements',
+};
+
+const berlinHour = () => Number(new Intl.DateTimeFormat('de-DE', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Berlin' }).format(new Date()));
+
 export default function TodayPage({ profile, partner, userId, onNavigate, onProfile }: Props) {
   const [active, setActive] = useState<Workout | null>(null);
   const [recent, setRecent] = useState<Activity[] | null>(null);
@@ -36,10 +56,14 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [editLayout, setEditLayout] = useState(false);
+  const [quick, setQuick] = useState<RingId | null>(null);
   const health = useHealth(userId);
   const layout = resolveLayout(profile.dashboard_layout);
+  const hero = resolveHero(profile.dashboard_layout);
+  const heroKey = hero.join();
 
   const partnerId = partner?.id;
+  const rings = useRingData(userId, partnerId, !profile.protein_goal);
   const load = useCallback(async () => {
     const [a, r, w, n, p] = await Promise.all([
       supabase.from('workouts').select('*').eq('user_id', userId).is('finished_at', null).order('started_at', { ascending: false }).limit(1),
@@ -85,6 +109,90 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   const target = profile.training_days_per_week;
   const healthReady = health.status === 'ready';
   const firstHealth = layout.find((l) => l.visible && HEALTH_WIDGETS.includes(l.id))?.id;
+
+  // ---------- Ringe ----------
+  const day0 = health.today;
+  const src = useMemo(
+    () => (healthReady && rings.raw ? ownSource(profile, health.data, health.ctx, health.supplementSet, rings.raw) : null),
+    [healthReady, rings.raw, profile, health.data, health.ctx, health.supplementSet],
+  );
+  const dayR = useMemo(() => (src ? dayRings(day0, src, hero) : null), [src, day0, heroKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const streak = useMemo(() => (src ? ringStreak(src, hero, day0) : null), [src, day0, heroKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const week = useMemo(() => (src ? weekRings(src, hero, day0) : null), [src, day0, heroKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const partnerRings = useMemo(() => {
+    if (!partner || !rings.raw?.partner) return null;
+    return dayRings(day0, partnerSource(partner, rings.raw.partner, rings.raw.protein), resolveHero(partner.dashboard_layout)).big;
+  }, [partner, rings.raw, day0]);
+  const allRings = dayR ? [...dayR.big, ...dayR.chips] : [];
+  const next = dayR ? nextStep(allRings, berlinHour()) : null;
+  const allClosed = !!dayR && plannedCount(dayR.big) > 0 && closedCount(dayR.big) === plannedCount(dayR.big);
+  const heroStatus: 'loading' | 'ready' | 'error' =
+    health.status === 'error' || health.status === 'missing' || rings.status === 'error' ? 'error' : dayR ? 'ready' : 'loading';
+  const heroError = health.status === 'missing' ? 'Bitte Migration 005 im Supabase SQL Editor ausführen.' : health.status === 'error' ? health.error : rings.error;
+  const quickRing = quick ? allRings.find((r) => r.id === quick) ?? null : null;
+
+  function go(t: Tab, section?: [string, string]) {
+    if (section) {
+      try {
+        localStorage.setItem(section[0], section[1]);
+      } catch {
+        /* egal */
+      }
+    }
+    onNavigate(t);
+    window.scrollTo(0, 0);
+  }
+
+  function scrollToWidget(id: WidgetId) {
+    // .widget ist display: contents → das eigentliche Element ist das erste Kind
+    const el = document.getElementById(`widget-${id}`)?.firstElementChild as HTMLElement | null | undefined;
+    if (!el) return false;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    el.focus({ preventScroll: true });
+    return true;
+  }
+
+  /** Antippen eines Rings: zur Detailansicht (Widget auf "Heute" oder eigener Tab) */
+  async function openDetail(r: Ring) {
+    setQuick(null);
+    if (r.id === 'ernaehrung') return go('rezepte', ['rezepte-bereich', 'woche']);
+    if (r.id === 'training' && !r.restDay) return go('training', ['training-bereich', r.plannedWorkout ? 'plaene' : 'kalender']);
+    const w = r.id === 'training' ? 'gewohnheiten' : RING_WIDGET[r.id];
+    if (!w) return;
+    if (scrollToWidget(w)) return;
+    // Widget ausgeblendet: beim Einrichten einblenden, sonst Schnelleingabe zeigen
+    if (r.status === 'einrichten') {
+      const err = await updateProfile({ dashboard_layout: serializeLayout(layout.map((l) => (l.id === w ? { ...l, visible: true } : l)), hero) });
+      if (!err) window.setTimeout(() => scrollToWidget(w), 50);
+      return;
+    }
+    setQuick(r.id);
+  }
+
+  function runNext(n: NextStep) {
+    switch (n.action) {
+      case 'wasser250':
+        return health.addWater(250);
+      case 'aktivitaet':
+        return setAdding(true);
+      case 'workout':
+        return go('training', ['training-bereich', 'plaene']);
+      case 'mahlzeit':
+        return go('rezepte', ['rezepte-bereich', 'woche']);
+      case 'checkin':
+        return openDetail(n.ring);
+      default:
+        return setQuick(n.ring.id);
+    }
+  }
+
+  const plannedNext = useMemo(() => {
+    if (!rings.raw || !src) return null;
+    const doneToday = src.workoutDays.has(day0);
+    const e = rings.raw.events.find((x) => x.kind === 'training' && (x.event_date > day0 || (x.event_date === day0 && !doneToday)));
+    return e ? { date: e.event_date, title: e.title } : null;
+  }, [rings.raw, src, day0]);
 
   function healthPlaceholder(id: WidgetId): ReactNode {
     if (id !== firstHealth) return null;
@@ -132,24 +240,22 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
         return <RoutinesWidget health={health} />;
       case 'schritte':
         return <StepsWidget userId={userId} health={health} goal={profile.steps_goal ?? DEFAULT_STEPS_GOAL} onGoal={(n) => updateProfile({ steps_goal: n })} />;
+      case 'streak':
+        if (!streak || !week) return null;
+        return <StreakWeek week={week} streak={streak.current} longest={streak.longest} capped={streak.capped} today={day0} />;
+      case 'naechstes':
+        if (!dayR) return null;
+        return <NextUp next={next} allClosed={allClosed} onAction={runNext} />;
       case 'workout':
         return (
-          <div className="card stack">
-            {active ? (
-              <>
-                <div>
-                  <div className="card-title">Workout läuft</div>
-                  <div className="muted">{active.plan_name ?? 'Freies Training'}</div>
-                </div>
-                <button className="btn" onClick={() => onNavigate('training')}>Workout fortsetzen</button>
-              </>
-            ) : (
-              <>
-                <div className="card-title">🏋️ Krafttraining mit Plan</div>
-                <button className="btn secondary" onClick={() => onNavigate('training')}>Workout starten</button>
-              </>
-            )}
-          </div>
+          <NextWorkout
+            running={active ? active.plan_name : false}
+            planned={plannedNext}
+            doneToday={!!src?.workoutDays.has(day0)}
+            today={day0}
+            onStart={() => go('training', ['training-bereich', 'plaene'])}
+            onPlan={() => go('training', ['training-bereich', 'kalender'])}
+          />
         );
       case 'woche':
         return (
@@ -169,26 +275,14 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
         );
       case 'partner':
         if (!partner) return null;
-        return (
-          <div className="card">
-            <div className="card-head">
-              <div className="card-title">👫 {partner.name ?? 'Partner'}</div>
-              <button className="btn-link" onClick={() => onNavigate('wir')}>Mehr</button>
+        if (!partnerRecent || rings.status === 'loading')
+          return (
+            <div className="card stack" aria-busy="true">
+              <span className="skeleton-line" />
+              <span className="skeleton-line short" />
             </div>
-            {!partnerRecent && <p className="muted">Lädt …</p>}
-            {partnerRecent?.length === 0 && <p className="muted small">Noch keine Aktivitäten.</p>}
-            {partnerRecent && partnerRecent.length > 0 && (
-              <ul className="plain">
-                {partnerRecent.map((a) => (
-                  <li key={a.id}>
-                    <span>{a.type}</span>
-                    <span className="muted">{formatDay(a.activity_date)} · {a.duration_min} min</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
+          );
+        return <PartnerRings name={partner.name ?? 'Partner'} rings={partnerRings} last={partnerRecent[0] ?? null} onOpen={() => go('wir')} />;
       case 'zuletzt':
         return (
           <div className="card">
@@ -269,8 +363,23 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
 
   return (
     <>
-      <p className="muted small">{today}</p>
-      <h1>Hallo{profile.name ? `, ${profile.name}` : ''}!</h1>
+      <RingsHero
+        userId={userId}
+        today={day0}
+        dateText={today}
+        greeting={`Hallo${profile.name ? `, ${profile.name}` : ''}!`}
+        status={heroStatus}
+        error={heroError}
+        onRetry={() => {
+          health.reload();
+          rings.reload();
+        }}
+        big={dayR?.big ?? []}
+        chips={dayR?.chips ?? []}
+        streak={streak?.current ?? 0}
+        onOpen={openDetail}
+        onQuick={(r) => setQuick(r.id)}
+      />
 
       {nudges.map((n) => (
         <div className="card nudge" key={n.id}>
@@ -289,7 +398,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
 
       {layout.filter((l) => l.visible).map((l) => {
         const node = render(l.id);
-        return node ? <div key={l.id} className="widget">{node}</div> : null;
+        return node ? <div key={l.id} id={`widget-${l.id}`} className="widget">{node}</div> : null;
       })}
 
       {canCustomize && (
@@ -299,8 +408,25 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
       {editLayout && (
         <DashboardEditor
           layout={layout}
-          onSave={(l: LayoutItem[]) => updateProfile({ dashboard_layout: l })}
+          hero={hero}
+          onSave={(l: LayoutItem[], h: RingId[]) => updateProfile({ dashboard_layout: serializeLayout(l, h) })}
           onClose={() => setEditLayout(false)}
+        />
+      )}
+
+      {quickRing && healthReady && (
+        <RingQuickSheet
+          ring={quickRing}
+          health={health}
+          onClose={() => setQuick(null)}
+          onGoal={(field: GoalField, value: number) => updateProfile({ [field]: value })}
+          onActivity={() => {
+            setQuick(null);
+            setAdding(true);
+          }}
+          onDetail={() => openDetail(quickRing)}
+          onMeal={() => go('rezepte', ['rezepte-bereich', 'woche'])}
+          onWorkout={() => go('training', ['training-bereich', 'plaene'])}
         />
       )}
 
@@ -313,6 +439,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
               setToast('Gespeichert.');
               setTimeout(() => setToast(null), 2500);
               load();
+              rings.reload();
             }
           }}
         />

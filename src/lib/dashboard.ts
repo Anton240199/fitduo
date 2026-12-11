@@ -1,23 +1,28 @@
 // Anpassbares Dashboard auf "Heute". Die Reihenfolge und Sichtbarkeit wird in
-// profiles.dashboard_layout gespeichert (ab Migration 005).
+// profiles.dashboard_layout gespeichert (ab Migration 005). Der Ringe-Bereich
+// oben ist fest; welche drei Ringe groß erscheinen, steht im selben Feld als
+// Eintrag { hero: [...] } (siehe resolveHero in rings.ts) – keine Migration nötig.
 //
 // Neue Widgets: hier in WIDGETS eintragen und in TodayPage rendern. Bereits
 // gespeicherte Layouts bekommen neue Widgets automatisch am Ende angehängt.
+import type { RingId } from './rings';
 
 export const WIDGETS = [
+  { id: 'streak', title: 'Tagesstreak und Woche', emoji: '🔥', defaultVisible: true },
+  { id: 'naechstes', title: 'Als Nächstes', emoji: '👉', defaultVisible: true },
+  { id: 'workout', title: 'Nächstes Workout', emoji: '🏋️', defaultVisible: true },
+  { id: 'partner', title: 'Partner-Ringe', emoji: '👫', defaultVisible: true },
+  { id: 'insights', title: 'Smart Insights', emoji: '💡', defaultVisible: true },
   { id: 'gewohnheiten', title: 'Gewohnheiten', emoji: '✅', defaultVisible: true },
   { id: 'routinen', title: 'Routinen', emoji: '☀️', defaultVisible: true },
   { id: 'checkin', title: 'Check-in', emoji: '📝', defaultVisible: true },
   { id: 'wasser', title: 'Wasser', emoji: '💧', defaultVisible: true },
   { id: 'supplements', title: 'Supplements', emoji: '💊', defaultVisible: true },
   { id: 'schritte', title: 'Schritte', emoji: '👟', defaultVisible: true },
-  { id: 'workout', title: 'Nächstes Workout', emoji: '🏋️', defaultVisible: true },
   { id: 'woche', title: 'Wochenaktivität', emoji: '📅', defaultVisible: true },
-  { id: 'partner', title: 'Partner-Aktivität', emoji: '👫', defaultVisible: true },
   { id: 'zuletzt', title: 'Zuletzt eingetragen', emoji: '🕒', defaultVisible: true },
   { id: 'ziele', title: 'Deine Ziele', emoji: '🎯', defaultVisible: true },
   { id: 'glowup', title: 'Glow-up-Fortschritt', emoji: '✨', defaultVisible: true },
-  { id: 'insights', title: 'Smart Insights', emoji: '💡', defaultVisible: true },
 ] as const;
 
 export type WidgetId = (typeof WIDGETS)[number]['id'];
@@ -28,6 +33,8 @@ export interface LayoutItem {
 }
 
 const KNOWN = new Set<string>(WIDGETS.map((w) => w.id));
+/** Kompakter Block direkt unter den Ringen (beim ersten Laden alter Layouts nach oben geholt) */
+const TOP: WidgetId[] = ['streak', 'naechstes', 'workout', 'partner', 'insights'];
 
 export const widgetInfo = (id: WidgetId) => WIDGETS.find((w) => w.id === id)!;
 
@@ -36,11 +43,13 @@ export const defaultLayout = (): LayoutItem[] => WIDGETS.map((w) => ({ id: w.id,
 /**
  * Gespeichertes Layout prüfen und vervollständigen: unbekannte oder doppelte
  * Einträge fallen weg, neue Widgets kommen mit Standard-Sichtbarkeit ans Ende.
+ * Layouts von vor dem Ringe-Dashboard (ohne "streak") bekommen den kompakten
+ * Block einmalig nach oben; Sichtbarkeit bleibt erhalten.
  */
 export function resolveLayout(stored: unknown): LayoutItem[] {
   if (!Array.isArray(stored)) return defaultLayout();
   const seen = new Set<string>();
-  const out: LayoutItem[] = [];
+  let out: LayoutItem[] = [];
   for (const x of stored) {
     if (!x || typeof x !== 'object') continue;
     const id = (x as { id?: unknown }).id;
@@ -48,9 +57,18 @@ export function resolveLayout(stored: unknown): LayoutItem[] {
     seen.add(id);
     out.push({ id: id as WidgetId, visible: (x as { visible?: unknown }).visible !== false });
   }
+  if (!out.length) return defaultLayout();
+  if (!seen.has('streak')) {
+    const top = TOP.map((id) => out.find((x) => x.id === id) ?? { id, visible: true });
+    out = [...top, ...out.filter((x) => !TOP.includes(x.id))];
+    TOP.forEach((id) => seen.add(id));
+  }
   for (const w of WIDGETS) if (!seen.has(w.id)) out.push({ id: w.id, visible: w.defaultVisible });
   return out;
 }
+
+/** Zum Speichern: Widgets plus Auswahl der großen Ringe */
+export const serializeLayout = (layout: LayoutItem[], hero: RingId[]) => [...layout, { hero }];
 
 export function moveWidget(layout: LayoutItem[], id: WidgetId, dir: -1 | 1): LayoutItem[] {
   const i = layout.findIndex((x) => x.id === id);

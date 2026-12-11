@@ -3,10 +3,10 @@ import Sheet from '../Sheet';
 import StepsImport from './StepsImport';
 import { relativeTime } from '../../lib/format';
 import { formatDateB, WEEKDAYS, isoWeekday } from '../../lib/habits';
-import { parseSteps, stepsSeries, stepsStats } from '../../lib/steps';
+import { DEFAULT_STEPS_GOAL, parseSteps, stepsSeries, stepsStats } from '../../lib/steps';
 import type { Health } from '../../lib/useHealth';
 
-export const DEFAULT_STEPS_GOAL = 8000;
+export { DEFAULT_STEPS_GOAL };
 
 const fmt = (n: number) => n.toLocaleString('de-DE');
 

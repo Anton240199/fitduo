@@ -62,3 +62,6 @@ export function parseSteps(input: string): number | null {
   const n = Number(s);
   return n >= 0 && n <= 200000 ? n : null;
 }
+
+/** Standard-Schrittziel ohne eigenes Ziel (wie daily_metrics in der Datenbank) */
+export const DEFAULT_STEPS_GOAL = 8000;

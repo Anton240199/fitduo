@@ -316,6 +316,7 @@ export function useHealth(userId: string) {
     updateWater,
     saveCheckin,
     toggleIntake,
+    setHabitDone,
     upsertSupplement,
     toggleStep,
     replaceRoutine,

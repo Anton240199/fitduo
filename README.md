@@ -149,6 +149,24 @@ Alle Größen stehen als Tokens im `:root`-Block von [`src/index.css`](src/index
 
 Alle Farben stehen zentral als CSS-Variablen im `:root`-Block oben in [`src/index.css`](src/index.css): Hintergrund `--bg`, Karten `--card`, Rahmen `--border`, Text `--text`/`--muted` und der Oliv-Akzent (`--accent` für Linien und Diagramme, `--accent-strong` für Buttons und farbigen Text, weil er besser lesbar ist). Wer die Farbe ändern will, ändert sie nur dort. Die Farbe der Statusleiste und des Startbildschirms steht zusätzlich in `index.html` (`theme-color`) und `vite.config.ts` (`background_color`, `theme_color`).
 
+## Ringe auf „Heute“
+
+Oben auf „Heute“ fasst ein Ringe-Dashboard den Tag zusammen. Alles wird aus vorhandenen Daten berechnet, nichts doppelt gespeichert, **keine Migration nötig**. Logik: [`src/lib/rings.ts`](src/lib/rings.ts) (mit Tests in `rings.test.ts`), Anzeige: `src/components/rings/`.
+
+| Ring | Wert | Ziel |
+| --- | --- | --- |
+| Bewegung | Schritte des Tages | Schrittziel aus dem Profil, sonst Vorschlag 8.000 |
+| Training | Aktivminuten (Aktivitäten + Workouts ohne eigene Aktivität); ein erledigtes Workout an einem geplanten Tag schließt den Ring | 30 min |
+| Ernährung | Eiweiß der für heute eingeplanten Gerichte (Wochenplan, eine Portion pro Eintrag) | Eiweißziel aus dem Profil, sonst Vorschlag 1,6 g/kg (ohne Gewicht 100 g) |
+| klein: Wasser, Gewohnheiten, Morgen-/Abendroutine, Check-in, Supplements | wie in den jeweiligen Widgets | nur angezeigt, wenn es ein Ziel oder eine Aufgabe gibt; sonst „Einrichten“ |
+
+- **Ruhetage:** Ein Tag ist Ruhetag, wenn er im Trainingskalender so eingetragen ist, wenn die Woche Trainings im Kalender plant und dieser Tag keins hat, oder wenn das Wochenziel „Trainingstage pro Woche“ schon erreicht ist. Am Ruhetag zählt der Training-Ring die Gewohnheiten; ohne fällige Gewohnheit ist er „nicht geplant“ und zählt nicht als offen.
+- **Status:** offen, geschlossen, übererfüllt (zweite Runde in dunklerem Ton), nicht geplant. Der laufende Tag gilt nie als verpasst. Tagesgrenze Europe/Berlin inkl. Sommerzeit.
+- **Streak:** Tage in Folge, an denen alle geplanten großen Ringe zu waren (bis 62 Tage zurück; gerechnet mit den heutigen Zielen).
+- **Bedienen:** Antippen öffnet die Details (Widget auf „Heute“ bzw. Training/Wochenplan), lange drücken oder „+“ öffnet die Schnelleingabe. Welche drei Ringe groß sind, steht unter „Dashboard anpassen“ (gespeichert in `profiles.dashboard_layout` als Eintrag `{ "hero": [...] }`).
+- **Belohnung:** Glanz, Häkchen und Funken beim Schließen; „Alle Ringe geschlossen!“ mit Streak-Flamme einmal pro Tag (gemerkt im Gerät). „Bewegung reduzieren“ schaltet Animationen ab.
+- **Partner:** geschlossene Ringe des anderen (Schritte, Wasser, Gewohnheiten über `daily_metrics`, Training über Kalender/Aktivitäten, Eiweiß über den Wochenplan) und die letzte Aktivität.
+
 ## Rezepte
 
 Die Rezepte stehen in [`data/recipes.json`](data/recipes.json). Beschreibungen, Zutaten und Schritte sind in eigenen Worten geschrieben, die Quelle ist pro Rezept verlinkt. Statt Fotos gibt es ein Emoji und eine Hintergrundfarbe. Nährwerte sind Schätzungen pro Portion und werden immer mit „ca.“ angezeigt. Die App lädt die Rezepte nur aus der eigenen Datenbank, nichts live aus dem Internet.

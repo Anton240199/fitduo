@@ -61,7 +61,7 @@ export default async function globalSetup() {
     await rest(s.token, `challenges?user_id=eq.${s.id}&status=in.(offen,aktiv)`, { method: 'PATCH', body: JSON.stringify({ status: 'abgebrochen' }) }).catch(() => undefined);
     await rest(s.token, `profiles?id=eq.${s.id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ name: u.name, onboarding_done: true, water_goal_ml: 2000, steps_goal: 8000 }),
+      body: JSON.stringify({ name: u.name, onboarding_done: true, water_goal_ml: 2000, steps_goal: 8000, protein_goal: null, dashboard_layout: null }),
     });
   }
 }
