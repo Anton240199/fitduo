@@ -91,3 +91,12 @@ export function formatPercent(p: number | null | undefined): string {
   const s = p.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return `${p > 0 ? '+' : ''}${s} %`;
 }
+
+// Weiche Trennstellen für lange Wörter in schmalen Umschaltern (320 px)
+const SOFT: Record<string, string> = {
+  Muskelaufbau: 'Muskel­aufbau',
+  Fortgeschritten: 'Fort­geschritten',
+  Definition: 'Defini­tion',
+  Abnehmen: 'Ab­nehmen',
+};
+export const softHyphen = (s: string) => SOFT[s] ?? s;

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, LEVEL_LABELS, type ActivityType, type FitnessLevel, type Goal, type Profile } from '../lib/types';
-import { numToInput, parseDecimal } from '../lib/format';
+import { numToInput, parseDecimal, softHyphen } from '../lib/format';
 import NotificationSettings from '../components/NotificationSettings';
+import { confirmDialog } from '../components/ConfirmDialog';
 
 interface Props {
   profile: Profile;
@@ -75,8 +76,8 @@ export default function ProfilePage({ profile, email, onSaved }: Props) {
           <div className="label">Ziel</div>
           <div className="segmented">
             {(Object.keys(GOAL_LABELS) as Goal[]).map((g) => (
-              <button type="button" key={g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
-                {GOAL_LABELS[g]}
+              <button type="button" key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
+                {softHyphen(GOAL_LABELS[g])}
               </button>
             ))}
           </div>
@@ -115,8 +116,8 @@ export default function ProfilePage({ profile, email, onSaved }: Props) {
               <div className="label">Fitnesslevel</div>
               <div className="segmented">
                 {(Object.keys(LEVEL_LABELS) as FitnessLevel[]).map((l) => (
-                  <button type="button" key={l} className={level === l ? 'active' : ''} onClick={() => setLevel(l)}>
-                    {LEVEL_LABELS[l]}
+                  <button type="button" key={l} aria-pressed={level === l} className={level === l ? 'active' : ''} onClick={() => setLevel(l)}>
+                    {softHyphen(LEVEL_LABELS[l])}
                   </button>
                 ))}
               </div>
@@ -125,7 +126,7 @@ export default function ProfilePage({ profile, email, onSaved }: Props) {
               <div className="label">Trainingstage pro Woche</div>
               <div className="chips">
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                  <button type="button" key={d} className={days === d ? 'chip active' : 'chip'} onClick={() => setDays(d)}>
+                  <button type="button" key={d} aria-pressed={days === d} className={days === d ? 'chip active' : 'chip'} onClick={() => setDays(d)}>
                     {d}
                   </button>
                 ))}
@@ -168,7 +169,7 @@ function CustomTypes({ userId }: { userId: string }) {
   }, [userId]);
 
   async function remove(t: ActivityType) {
-    if (!confirm(`Typ „${t.name}“ entfernen? Bereits eingetragene Aktivitäten bleiben erhalten.`)) return;
+    if (!(await confirmDialog(`Typ „${t.name}“ entfernen? Bereits eingetragene Aktivitäten bleiben erhalten.`, { confirmLabel: 'Entfernen' }))) return;
     const { error } = await supabase.from('activity_types').delete().eq('id', t.id);
     if (error) return setError(errorText(error));
     setTypes((ts) => ts!.filter((x) => x.id !== t.id));

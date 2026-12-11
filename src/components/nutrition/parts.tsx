@@ -44,8 +44,8 @@ export function DayMealPicker({ date, meal, onDate, onMeal }: { date: string; me
   return (
     <>
       <div className="segmented">
-        <button type="button" className={week === thisMonday ? 'active' : ''} onClick={() => setWeek(thisMonday)}>Diese Woche</button>
-        <button type="button" className={week === addDaysB(thisMonday, 7) ? 'active' : ''} onClick={() => setWeek(addDaysB(thisMonday, 7))}>Nächste Woche</button>
+        <button type="button" aria-pressed={week === thisMonday} className={week === thisMonday ? 'active' : ''} onClick={() => setWeek(thisMonday)}>Diese Woche</button>
+        <button type="button" aria-pressed={week === addDaysB(thisMonday, 7)} className={week === addDaysB(thisMonday, 7) ? 'active' : ''} onClick={() => setWeek(addDaysB(thisMonday, 7))}>Nächste Woche</button>
       </div>
       <div className="day-chips" role="group" aria-label="Tag">
         {days.map((d) => (
@@ -63,7 +63,7 @@ export function DayMealPicker({ date, meal, onDate, onMeal }: { date: string; me
       </div>
       <div className="segmented" role="group" aria-label="Mahlzeit">
         {MEALS.map((m) => (
-          <button type="button" key={m} className={meal === m ? 'active' : ''} onClick={() => onMeal(m)}>{MEAL_SHORT[m]}</button>
+          <button type="button" key={m} aria-pressed={meal === m} className={meal === m ? 'active' : ''} onClick={() => onMeal(m)}>{MEAL_SHORT[m]}</button>
         ))}
       </div>
     </>
@@ -104,9 +104,9 @@ export function AddToPlanSheet({ userId, recipe, onClose }: { userId: string; re
 
 export function recipeMeta(r: AnyRecipe): string {
   const parts: string[] = [];
-  if (r.time_min) parts.push(`${r.time_min} Min`);
-  if (r.kcal !== null) parts.push(`ca. ${r.kcal} kcal`);
-  if (r.protein_g !== null) parts.push(`ca. ${r.protein_g} g Eiweiß`);
+  if (r.time_min) parts.push(`${r.time_min}\u00A0Min`);
+  if (r.kcal !== null) parts.push(`ca.\u00A0${r.kcal}\u00A0kcal`);
+  if (r.protein_g !== null) parts.push(`ca.\u00A0${r.protein_g}\u00A0g\u00A0Eiweiß`);
   return parts.join(' · ') || `${r.servings} Portionen`;
 }
 
