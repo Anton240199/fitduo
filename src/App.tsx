@@ -1,4 +1,7 @@
-import { Fragment, Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Fragment, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import QuickAdd from './components/QuickAdd';
+import { ToastHost } from './components/Toast';
+import { actionTab, type QuickActionId } from './lib/quickadd';
 import type { Session } from '@supabase/supabase-js';
 import { isConfigured, supabase, errorText } from './lib/supabase';
 import type { Profile, Tab } from './lib/types';
@@ -71,6 +74,44 @@ function Shell({ session }: { session: Session }) {
   useEffect(() => {
     sessionStorage.setItem('fitduo-tab', tab);
   }, [tab]);
+
+  // Scrollposition je Tab merken: Zurück zu einem Tab landet dort, wo man war.
+  // Erneutes Antippen des aktiven Tabs (oder ein gezielter Sprung) geht nach oben.
+  const scrollPos = useRef<Partial<Record<Tab, number>>>({});
+  const restoreTo = useRef<number | null>(null);
+  const changeTab = useCallback(
+    (next: Tab, opts: { top?: boolean } = {}) => {
+      setTab((cur) => {
+        scrollPos.current[cur] = window.scrollY;
+        restoreTo.current = next === cur || opts.top ? 0 : scrollPos.current[next] ?? 0;
+        return next;
+      });
+    },
+    [],
+  );
+  useLayoutEffect(() => {
+    const y = restoreTo.current;
+    if (y === null) return;
+    restoreTo.current = null;
+    // Nachgeladene Seiten sind evtl. noch nicht hoch genug: ein paar Frames nachfassen
+    let tries = 0;
+    const go = () => {
+      window.scrollTo(0, y);
+      if (Math.abs(window.scrollY - y) > 2 && tries++ < 20) requestAnimationFrame(go);
+    };
+    go();
+  }, [tab]);
+
+  // Schnelleingabe: Aktion merken, Ziel-Tab öffnen; die Seite führt sie einmal aus
+  const [intent, setIntent] = useState<QuickActionId | null>(null);
+  const clearIntent = useCallback(() => setIntent(null), []);
+  const quickAction = useCallback(
+    (id: QuickActionId) => {
+      setIntent(id);
+      changeTab(actionTab(id), { top: true });
+    },
+    [changeTab],
+  );
   const [profile, setProfile] = useState<Profile | null>(null);
   const [partner, setPartner] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -91,20 +132,26 @@ function Shell({ session }: { session: Session }) {
   const openLink = useCallback((url: string) => {
     const link = parseDeepLink(url);
     if (!link) return;
-    if (link.section) {
+    for (const s of [link.section, link.view]) {
+      if (!s) continue;
       try {
-        localStorage.setItem(link.section.key, link.section.value);
+        localStorage.setItem(s.key, s.value);
       } catch {
         /* privater Modus */
       }
     }
-    setTab(link.tab);
+    changeTab(link.tab, { top: true });
     setNavKey((k) => k + 1);
-    window.scrollTo(0, 0);
-  }, []);
+  }, [changeTab]);
 
   const openNotifySettings = useCallback(() => {
-    setTab('profil');
+    try {
+      sessionStorage.setItem('profil-gruppe', 'erinnerungen');
+    } catch {
+      /* egal */
+    }
+    changeTab('profil', { top: true });
+    setNavKey((k) => k + 1);
     const start = Date.now();
     const find = () => {
       const el = document.getElementById('benachrichtigungen');
@@ -112,7 +159,7 @@ function Shell({ session }: { session: Session }) {
       else if (Date.now() - start < 3000) window.setTimeout(find, 100);
     };
     window.setTimeout(find, 50);
-  }, []);
+  }, [changeTab]);
 
   // Push geöffnet: App startet mit ?tab=… oder bekommt eine Nachricht vom Service Worker
   useEffect(() => {
@@ -249,10 +296,7 @@ function Shell({ session }: { session: Session }) {
         {tab !== 'profil' && (
           <button
             className="profile-btn"
-            onClick={() => {
-              setTab('profil');
-              window.scrollTo(0, 0);
-            }}
+            onClick={() => changeTab('profil', { top: true })}
             aria-label="Profil öffnen"
           >
             {(profile.name?.trim()[0] ?? '•').toUpperCase()}
@@ -262,11 +306,22 @@ function Shell({ session }: { session: Session }) {
           <NotificationBell onOpen={openLink} onSettings={openNotifySettings} shifted={tab !== 'profil'} />
         </Suspense>
         <Fragment key={navKey}>
-        {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} onProfile={setProfile} onSetup={canSetup ? openSetup : undefined} />}
+        {tab === 'heute' && (
+          <TodayPage
+            profile={profile}
+            partner={partner}
+            userId={userId}
+            onNavigate={(t) => changeTab(t, { top: true })}
+            onProfile={setProfile}
+            onSetup={canSetup ? openSetup : undefined}
+            intent={intent}
+            onIntentDone={clearIntent}
+          />
+        )}
         <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
-        {tab === 'training' && <TrainingPage userId={userId} profile={profile} />}
-        {tab === 'rezepte' && <RecipesPage profile={profile} partner={partner} userId={userId} />}
-        {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} />}
+        {tab === 'training' && <TrainingPage userId={userId} profile={profile} intent={intent} onIntentDone={clearIntent} />}
+        {tab === 'rezepte' && <RecipesPage profile={profile} partner={partner} userId={userId} intent={intent} onIntentDone={clearIntent} />}
+        {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} intent={intent} onIntentDone={clearIntent} />}
         {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} />}
         {tab === 'profil' && (
           <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} onSetup={canSetup ? openSetup : undefined} />
@@ -274,7 +329,9 @@ function Shell({ session }: { session: Session }) {
         </Suspense>
         </Fragment>
       </main>
-      <TabBar active={tab} onChange={setTab} />
+      {tab !== 'profil' && <QuickAdd onAction={quickAction} />}
+      <TabBar active={tab} onChange={changeTab} />
+      <ToastHost />
       {/* Zuletzt im DOM: Rückfragen liegen über offenen Sheets */}
       <ConfirmHost />
     </>

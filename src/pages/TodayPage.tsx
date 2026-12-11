@@ -1,8 +1,12 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, type Activity, type Nudge, type Profile, type Tab, type Workout } from '../lib/types';
 import { formatDay, formatNumber, relativeTime, todayISO, weekKey } from '../lib/format';
-import { resolveLayout, serializeLayout, type LayoutItem, type WidgetId } from '../lib/dashboard';
+import { ACTION_WIDGETS, arrangeToday, resolveLayout, serializeLayout, widgetInfo, type LayoutItem, type WidgetId, type WidgetState } from '../lib/dashboard';
+import { showToast } from '../components/Toast';
+import Hint from '../components/Hint';
+import { hintSeen } from '../lib/help';
+import type { QuickActionId } from '../lib/quickadd';
 import { dayRings, nextStep, plannedCount, closedCount, resolveHero, ringStreak, weekRings, type NextStep, type Ring, type RingId } from '../lib/rings';
 import { useRingData } from '../lib/useRingData';
 import { ownSource, partnerSource } from '../lib/ringSource';
@@ -34,6 +38,9 @@ interface Props {
   onProfile: (p: Profile) => void;
   /** Einrichtung öffnen (nur mit Migration 013) */
   onSetup?: (step?: SetupStepId) => void;
+  /** Schnelleingabe („+“): Aktion, die diese Seite einmal ausführen soll */
+  intent?: QuickActionId | null;
+  onIntentDone?: () => void;
 }
 
 const HEALTH_WIDGETS: WidgetId[] = ['checkin', 'wasser', 'supplements', 'routinen', 'schritte'];
@@ -62,14 +69,16 @@ const RING_SETUP: Partial<Record<RingId, SetupStepId>> = {
 
 const berlinHour = () => Number(new Intl.DateTimeFormat('de-DE', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Berlin' }).format(new Date()));
 
-export default function TodayPage({ profile, partner, userId, onNavigate, onProfile, onSetup }: Props) {
+export default function TodayPage({ profile, partner, userId, onNavigate, onProfile, onSetup, intent, onIntentDone }: Props) {
   const [active, setActive] = useState<Workout | null>(null);
   const [recent, setRecent] = useState<Activity[] | null>(null);
   const [partnerRecent, setPartnerRecent] = useState<Activity[] | null>(null);
   const [weekCount, setWeekCount] = useState<number | null>(null);
   const [nudges, setNudges] = useState<Nudge[]>([]);
   const [adding, setAdding] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  // Ausgeklappte Widgets (erledigte Zeile angetippt oder per Schnelleingabe angesteuert)
+  const [expanded, setExpanded] = useState<Set<WidgetId>>(() => new Set());
+  const [showMore, setShowMore] = useState(false);
   const [editLayout, setEditLayout] = useState(false);
   const [quick, setQuick] = useState<RingId | null>(null);
   const health = useHealth(userId);
@@ -170,6 +179,58 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
     return true;
   }
 
+  /** Sichtbares Widget ausklappen (auch aus „Mehr“ oder der erledigten Zeile) und hinscrollen */
+  function reveal(id: WidgetId) {
+    if (!layout.some((l) => l.id === id && l.visible)) return false;
+    setExpanded((s) => (s.has(id) ? s : new Set(s).add(id)));
+    window.setTimeout(() => scrollToWidget(id), 60);
+    return true;
+  }
+
+  /** Ring-Schnelleingabe öffnen, sonst das Widget, sonst die Einrichtung */
+  function openRing(id: RingId, widget: WidgetId) {
+    const r = allRings.find((x) => x.id === id);
+    if (r && r.status !== 'einrichten') return setQuick(id);
+    if (reveal(widget)) return;
+    const step = RING_SETUP[id];
+    if (onSetup && step) return onSetup(step);
+    setQuick(null);
+  }
+
+  async function addGlass() {
+    const row = await health.addWater(glass);
+    if (row) showToast(`${glass}\u00a0ml Wasser eingetragen.`, { undo: () => health.removeWater(row.id) });
+  }
+
+  // Schnelleingabe aus dem „+“-Sheet: einmal ausführen, sobald die Daten da sind
+  const handled = useRef<QuickActionId | null>(null);
+  useEffect(() => {
+    if (!intent) {
+      handled.current = null;
+      return;
+    }
+    if (handled.current === intent) return;
+    const needsHealth = intent !== 'aktivitaet';
+    if (needsHealth && (!healthReady || !dayR)) return;
+    handled.current = intent;
+    onIntentDone?.();
+    switch (intent) {
+      case 'wasser':
+        return void addGlass();
+      case 'aktivitaet':
+        return setAdding(true);
+      case 'gewohnheit':
+        return openRing('gewohnheiten', 'gewohnheiten');
+      case 'schritte':
+        return openRing('bewegung', 'schritte');
+      case 'supplement':
+        return openRing('supplements', 'supplements');
+      case 'checkin':
+        return openRing('checkin', 'checkin');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intent, healthReady, !!dayR]);
+
   /** Antippen eines Rings: zur Detailansicht (Widget auf "Heute" oder eigener Tab) */
   async function openDetail(r: Ring) {
     setQuick(null);
@@ -180,7 +241,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
     if (r.id === 'training' && !r.restDay) return go('training', ['training-bereich', r.plannedWorkout ? 'plaene' : 'kalender']);
     const w = r.id === 'training' ? 'gewohnheiten' : RING_WIDGET[r.id];
     if (!w) return;
-    if (scrollToWidget(w)) return;
+    if (reveal(w)) return;
     // Widget ausgeblendet: beim Einrichten einblenden, sonst Schnelleingabe zeigen
     if (r.status === 'einrichten') {
       const err = await updateProfile({ dashboard_layout: serializeLayout(layout.map((l) => (l.id === w ? { ...l, visible: true } : l)), hero) });
@@ -193,7 +254,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   function runNext(n: NextStep) {
     switch (n.action) {
       case 'wasser250':
-        return health.addWater(glass);
+        return addGlass();
       case 'aktivitaet':
         return setAdding(true);
       case 'workout':
@@ -309,7 +370,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
           <div className="card">
             <div className="card-title">Zuletzt</div>
             {!recent && <p className="muted">Lädt …</p>}
-            {recent?.length === 0 && <p className="muted small">Noch nichts eingetragen. Leg mit „Aktivität hinzufügen“ los.</p>}
+            {recent?.length === 0 && <p className="muted small">Noch nichts eingetragen. Tippe unten rechts auf „+“ und wähle „Aktivität“.</p>}
             {recent && recent.length > 0 && (
               <ul className="plain">
                 {recent.map((a) => (
@@ -382,6 +443,51 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   // Ohne Migration 005 gibt es die Spalte dashboard_layout nicht → Anpassen ausblenden
   const canCustomize = 'water_goal_ml' in profile;
 
+  // ---------- Anordnung: Offenes zuerst, Erledigtes kompakt ----------
+  const ringOf = (id: RingId) => allRings.find((r) => r.id === id);
+  const WIDGET_RINGS: Partial<Record<WidgetId, RingId[]>> = {
+    wasser: ['wasser'],
+    gewohnheiten: ['gewohnheiten'],
+    checkin: ['checkin'],
+    supplements: ['supplements'],
+    schritte: ['bewegung'],
+    routinen: ['routine_morgen', 'routine_abend'],
+    workout: ['training'],
+  };
+  // Was einmal als offene Karte zu sehen war, bleibt bis zum nächsten Öffnen eine
+  // Karte (kein Wegspringen direkt nach dem Abhaken)
+  const seenOpen = useRef(new Set<WidgetId>());
+  function widgetState(id: WidgetId): WidgetState {
+    const s = rawState(id);
+    return s === 'erledigt' && seenOpen.current.has(id) ? 'offen' : s;
+  }
+  function rawState(id: WidgetId): WidgetState {
+    if (!ACTION_WIDGETS.includes(id)) return 'info';
+    if (id === 'workout' && active) return 'offen'; // laufendes Workout immer zeigen
+    const rs = (WIDGET_RINGS[id] ?? []).map(ringOf).filter((r): r is Ring => !!r);
+    if (!rs.length) return id === 'workout' && src?.workoutDays.has(day0) ? 'erledigt' : 'offen';
+    if (rs.some((r) => r.status === 'einrichten')) return 'info';
+    return rs.every((r) => r.status === 'geschlossen' || r.status === 'uebererfuellt' || r.status === 'nicht_geplant') ? 'erledigt' : 'offen';
+  }
+  function doneText(id: WidgetId): string {
+    const rs = (WIDGET_RINGS[id] ?? []).map(ringOf).filter((r): r is Ring => !!r);
+    if (id === 'workout') return src?.workoutDays.has(day0) ? 'erledigt' : 'heute frei';
+    return rs.map((r) => r.text).join(' · ');
+  }
+  const nodes = new Map<WidgetId, ReactNode>();
+  for (const l of layout) {
+    if (!l.visible) continue;
+    const node = render(l.id);
+    if (node) nodes.set(l.id, node);
+  }
+  const arrangement = arrangeToday([...nodes.keys()], widgetState, expanded);
+  if (dayR) for (const id of [...arrangement.cards, ...(showMore ? arrangement.more : [])]) if (rawState(id) === 'offen') seenOpen.current.add(id);
+  const card = (id: WidgetId) => (
+    <div key={id} id={`widget-${id}`} className="widget">
+      {nodes.get(id)}
+    </div>
+  );
+
   return (
     <>
       <RingsHero
@@ -415,14 +521,35 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
         </div>
       ))}
 
-      <button className="btn big" onClick={() => setAdding(true)}>+ Aktivität hinzufügen</button>
-      {toast && <p className="success">{toast}</p>}
+      <Hint id={hintSeen('schnell') ? 'ringe' : 'schnell'} key={hintSeen('schnell') ? 'ringe' : 'schnell'} />
       {healthReady && health.error && <p className="error small" role="alert">{health.error}</p>}
 
-      {layout.filter((l) => l.visible).map((l) => {
-        const node = render(l.id);
-        return node ? <div key={l.id} id={`widget-${l.id}`} className="widget">{node}</div> : null;
-      })}
+      {arrangement.cards.map(card)}
+
+      {arrangement.done.length > 0 && (
+        <section className="card done-list" aria-label="Heute erledigt">
+          <ul className="plain">
+            {arrangement.done.map((id) => (
+              <li key={id}>
+                <button className="done-row" onClick={() => reveal(id)} aria-label={`${widgetInfo(id).title}: erledigt, Details zeigen`}>
+                  <span className="done-check" aria-hidden="true">✓</span>
+                  <span className="done-title">{widgetInfo(id).title}</span>
+                  <span className="muted small num">{doneText(id)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {arrangement.more.length > 0 &&
+        (showMore ? (
+          arrangement.more.map(card)
+        ) : (
+          <button className="btn secondary" onClick={() => setShowMore(true)}>
+            Mehr anzeigen ({arrangement.more.length})
+          </button>
+        ))}
 
       {canCustomize && (
         <button className="btn-link center-link" onClick={() => setEditLayout(true)}>⚙︎ Dashboard anpassen</button>
@@ -460,8 +587,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
           onClose={(saved) => {
             setAdding(false);
             if (saved) {
-              setToast('Gespeichert.');
-              setTimeout(() => setToast(null), 2500);
+              showToast('Aktivität gespeichert.');
               load();
               rings.reload();
             }

@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import Sheet from './Sheet';
+import { PRIMARY_COUNT, loadUsage, rankActions, recordUse, type QuickActionId } from '../lib/quickadd';
+
+/**
+ * „+“ unten rechts (über der Tab-Leiste, mit dem Daumen erreichbar) und das
+ * Sheet mit den häufigsten Eingaben. Die Seite des Ziel-Tabs führt die Aktion
+ * aus (siehe intent in App.tsx).
+ */
+export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) => void }) {
+  const [open, setOpen] = useState(false);
+  const [usage] = useState(loadUsage);
+  const ranked = rankActions(usage);
+  const primary = ranked.slice(0, PRIMARY_COUNT);
+  const rest = ranked.slice(PRIMARY_COUNT);
+
+  function pick(id: QuickActionId) {
+    recordUse(id);
+    setOpen(false);
+    onAction(id);
+  }
+
+  return (
+    <>
+      <button className="fab" aria-label="Schnell eintragen" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <span aria-hidden="true">+</span>
+      </button>
+      {open && (
+        <Sheet title="Schnell eintragen" onClose={() => setOpen(false)}>
+          <div className="quick-grid">
+            {primary.map((a) => (
+              <button key={a.id} className="quick-tile" onClick={() => pick(a.id)}>
+                <span className="quick-emoji" aria-hidden="true">{a.emoji}</span>
+                <span>{a.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="chips quick-more" aria-label="Weitere">
+            {rest.map((a) => (
+              <button key={a.id} className="chip" onClick={() => pick(a.id)}>
+                <span aria-hidden="true">{a.emoji}</span> {a.label}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">Was du oft nutzt, rückt nach vorn.</p>
+        </Sheet>
+      )}
+    </>
+  );
+}
