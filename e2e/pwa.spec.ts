@@ -31,6 +31,29 @@ test('Manifest, Service Worker, Deep Links, Neuladen und offline', async ({ page
   await page.reload();
   await expect(page.locator('nav.tabbar button[aria-current="page"]')).toHaveText('Wir');
 
+  // Jeder Tab per Deep Link, auch nach dem Neuladen
+  for (const [tab, label, bereich] of [
+    ['heute', 'Heute', ''],
+    ['training', 'Training', 'kalender'],
+    ['rezepte', 'Rezepte', 'einkauf'],
+    ['fortschritt', 'Fortschritt', 'glowup'],
+    ['wir', 'Wir', 'bingo'],
+  ]) {
+    await page.goto(`${BASE}?tab=${tab}${bereich ? `&bereich=${bereich}` : ''}`);
+    await expect(page.locator('nav.tabbar button[aria-current="page"]')).toHaveText(label);
+    await page.reload();
+    await expect(page.locator('nav.tabbar button[aria-current="page"]')).toHaveText(label);
+  }
+  // Alle eigenen Ressourcen und Links bleiben unter /fitduo/
+  const paths = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href],link[href],script[src],img[src]')]
+      .map((e) => e.getAttribute('href') ?? e.getAttribute('src') ?? '')
+      .filter((u) => u.startsWith('/')),
+  );
+  expect(paths.filter((u) => !u.startsWith('/fitduo/')), 'Pfade außerhalb von /fitduo/').toEqual([]);
+  const sw = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.scriptURL ?? '');
+  expect(sw).toContain('/fitduo/sw.js');
+
   // Offline: App-Hülle kommt aus dem Cache, kein weißer Bildschirm
   await context.setOffline(true);
   await page.reload();
