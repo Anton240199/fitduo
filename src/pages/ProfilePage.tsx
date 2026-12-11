@@ -1,4 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import StepsImport from '../components/health/StepsImport';
+import { HELP, resetHints, type HelpTopic } from '../lib/help';
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, LEVEL_LABELS, type ActivityType, type FitnessLevel, type Goal, type Profile } from '../lib/types';
 import { numToInput, parseDecimal, softHyphen } from '../lib/format';
@@ -67,95 +69,194 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
     onSaved(data as Profile);
   }
 
+  // Offene Gruppe bleibt für die Sitzung gemerkt (auch nach der Einrichtung);
+  // die Glocke öffnet gezielt „Erinnerungen“ über denselben Schlüssel.
+  const [group, setGroup] = useState<GroupId | null>(() => {
+    try {
+      const g = sessionStorage.getItem('profil-gruppe') as GroupId | null;
+      return g && GROUPS.includes(g) ? g : null;
+    } catch {
+      return null;
+    }
+  });
+  const toggle = (g: GroupId) => {
+    const next = group === g ? null : g;
+    setGroup(next);
+    try {
+      if (next) sessionStorage.setItem('profil-gruppe', next);
+      else sessionStorage.removeItem('profil-gruppe');
+    } catch {
+      /* egal */
+    }
+  };
+  const [hintsReset, setHintsReset] = useState(false);
+  const goalSummary = [goal ? GOAL_LABELS[goal] : null, profile.calorie_goal ? `${profile.calorie_goal}\u00a0kcal` : null, days ? `${days}× Training` : null]
+    .filter(Boolean)
+    .join(' · ');
+  const feedback = msg && <p className={msg.ok ? 'success' : 'error'} role="status">{msg.text}</p>;
+
   return (
     <>
       <h1>Profil</h1>
-      {onSetup && <SetupCard profile={profile} onOpen={onSetup} detailed />}
-      <form className="card stack" onSubmit={save}>
-        <label>
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
 
-        <div>
-          <div className="label">Ziel</div>
-          <div className="segmented">
-            {(Object.keys(GOAL_LABELS) as Goal[]).filter((g) => onSetup || g !== 'fitness').map((g) => (
-              <button type="button" key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
-                {softHyphen(GOAL_LABELS[g])}
-              </button>
-            ))}
-          </div>
+      <Group id="konto" title="Konto" summary={profile.name || email} open={group === 'konto'} onToggle={toggle}>
+        <form className="card stack" onSubmit={save}>
+          <label>
+            Name
+            <input value={name} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
+          </label>
+          {feedback}
+          <button className="btn" disabled={busy}>{busy ? 'Speichert …' : 'Speichern'}</button>
+        </form>
+        <div className="card stack">
+          <div className="muted">Angemeldet als {email}</div>
+          <button className="btn secondary" onClick={() => supabase.auth.signOut()}>Abmelden</button>
         </div>
+      </Group>
 
-        <div className="row">
-          <label>
-            Zielgewicht (kg)
-            <input inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value)} placeholder="z. B. 75" />
-          </label>
-          {extended && (
-            <label>
-              Zieldatum
-              <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
-            </label>
-          )}
-        </div>
-        <div className="row">
-          <label>
-            Kalorien (kcal/Tag)
-            <input inputMode="numeric" value={calories} onChange={(e) => setCalories(e.target.value)} placeholder="z. B. 2500" />
-          </label>
-          <label>
-            Eiweiß (g/Tag)
-            <input inputMode="numeric" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder="z. B. 150" />
-          </label>
-        </div>
-
-        {extended && (
-          <>
-            <label>
-              Größe (cm)
-              <input inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} />
-            </label>
-            <div>
-              <div className="label">Fitnesslevel</div>
-              <div className="segmented">
-                {(Object.keys(LEVEL_LABELS) as FitnessLevel[]).map((l) => (
-                  <button type="button" key={l} aria-pressed={level === l} className={level === l ? 'active' : ''} onClick={() => setLevel(l)}>
-                    {softHyphen(LEVEL_LABELS[l])}
-                  </button>
-                ))}
-              </div>
+      <Group id="ziele" title="Ziele" summary={goalSummary || 'Noch keine Ziele'} open={group === 'ziele'} onToggle={toggle}>
+        <form className="card stack" onSubmit={save}>
+          <div>
+            <div className="label">Ziel</div>
+            <div className="segmented">
+              {(Object.keys(GOAL_LABELS) as Goal[]).filter((g) => onSetup || g !== 'fitness').map((g) => (
+                <button type="button" key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
+                  {softHyphen(GOAL_LABELS[g])}
+                </button>
+              ))}
             </div>
+          </div>
+          <div className="row">
+            <label>
+              Kalorien (kcal/Tag)
+              <input inputMode="numeric" value={calories} onChange={(e) => setCalories(e.target.value)} placeholder="z. B. 2500" />
+            </label>
+            <label>
+              Eiweiß (g/Tag)
+              <input inputMode="numeric" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder="z. B. 150" />
+            </label>
+          </div>
+          {extended && (
             <div>
               <div className="label">Trainingstage pro Woche</div>
               <div className="chips">
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                  <button type="button" key={d} aria-pressed={days === d} className={days === d ? 'chip active' : 'chip'} onClick={() => setDays(d)}>
+                  <button type="button" key={d} aria-pressed={days === d} className={days === d ? 'chip active' : 'chip'} onClick={() => setDays(d)} aria-label={`${d} Trainingstage pro Woche`}>
                     {d}
                   </button>
                 ))}
               </div>
             </div>
-          </>
-        )}
+          )}
+          <details className="more-fields">
+            <summary>Weitere Angaben: Zielgewicht, Größe, Fitnesslevel</summary>
+            <div className="stack">
+              <div className="row">
+                <label>
+                  Zielgewicht (kg)
+                  <input inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value)} placeholder="z. B. 75" />
+                </label>
+                {extended && (
+                  <label>
+                    Zieldatum
+                    <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+                  </label>
+                )}
+              </div>
+              {extended && (
+                <>
+                  <label>
+                    Größe (cm)
+                    <input inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} />
+                  </label>
+                  <div>
+                    <div className="label">Fitnesslevel</div>
+                    <div className="segmented">
+                      {(Object.keys(LEVEL_LABELS) as FitnessLevel[]).map((l) => (
+                        <button type="button" key={l} aria-pressed={level === l} className={level === l ? 'active' : ''} onClick={() => setLevel(l)}>
+                          {softHyphen(LEVEL_LABELS[l])}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </details>
+          {feedback}
+          <button className="btn" disabled={busy}>{busy ? 'Speichert …' : 'Speichern'}</button>
+        </form>
+      </Group>
 
-        {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Speichert …' : 'Speichern'}</button>
-      </form>
+      <Group id="erinnerungen" title="Erinnerungen" summary="Mitteilungen und Uhrzeiten" open={group === 'erinnerungen'} onToggle={toggle}>
+        <NotificationSettings userId={profile.id} />
+      </Group>
 
-      <NotificationSettings userId={profile.id} />
+      <Group id="verbindungen" title="Verbindungen" summary="Schritte vom iPhone übernehmen" open={group === 'verbindungen'} onToggle={toggle}>
+        <div className="card stack">
+          <StepsImport userId={profile.id} />
+        </div>
+      </Group>
 
-      {extended && <CustomTypes userId={profile.id} />}
-
-      <div className="card stack">
-        <div className="muted">Angemeldet als {email}</div>
+      <Group id="einrichtung" title="Einrichtung" summary="Assistent, eigene Aktivitätstypen" open={group === 'einrichtung'} onToggle={toggle}>
+        {onSetup && <SetupCard profile={profile} onOpen={onSetup} detailed />}
         {extended && !onSetup && (
-          <button className="btn secondary" onClick={restartOnboarding}>Einrichtung erneut durchlaufen</button>
+          <div className="card stack">
+            <button className="btn secondary" onClick={restartOnboarding}>Einrichtung erneut durchlaufen</button>
+          </div>
         )}
-        <button className="btn secondary" onClick={() => supabase.auth.signOut()}>Abmelden</button>
-      </div>
+        {extended && <CustomTypes userId={profile.id} />}
+        <p className="muted small">Was auf „Heute“ erscheint, stellst du dort ganz unten unter „Dashboard anpassen“ ein.</p>
+      </Group>
+
+      <Group id="hilfe" title="Hilfe" summary="Begriffe erklärt, Hinweise" open={group === 'hilfe'} onToggle={toggle}>
+        <div className="card stack">
+          <div className="card-title">Begriffe erklärt</div>
+          {(Object.keys(HELP) as HelpTopic[]).map((t) => (
+            <details key={t} className="more-fields">
+              <summary>{HELP[t].title}</summary>
+              <p className="small">{HELP[t].text}</p>
+            </details>
+          ))}
+        </div>
+        <div className="card stack">
+          <p className="muted small">Die kurzen Hinweise beim ersten Öffnen kannst du jederzeit wieder einblenden.</p>
+          <button
+            className="btn secondary"
+            onClick={() => {
+              resetHints();
+              setHintsReset(true);
+            }}
+          >
+            Hinweise wieder anzeigen
+          </button>
+          {hintsReset && <p className="success small" role="status">Erledigt – die Hinweise erscheinen beim nächsten Öffnen der Seiten.</p>}
+        </div>
+      </Group>
     </>
+  );
+}
+
+type GroupId = 'konto' | 'ziele' | 'erinnerungen' | 'verbindungen' | 'einrichtung' | 'hilfe';
+const GROUPS: GroupId[] = ['konto', 'ziele', 'erinnerungen', 'verbindungen', 'einrichtung', 'hilfe'];
+
+/** Aufklappbare Gruppe im Profil (immer nur eine offen) */
+function Group({ id, title, summary, open, onToggle, children }: { id: GroupId; title: string; summary: string; open: boolean; onToggle: (g: GroupId) => void; children: ReactNode }) {
+  return (
+    <section className={open ? 'profile-group open' : 'profile-group'}>
+      <button id={`gruppe-${id}`} className="group-head" aria-expanded={open} aria-controls={`gruppe-${id}-inhalt`} onClick={() => onToggle(id)}>
+        <span className="group-text">
+          <span className="group-title">{title}</span>
+          <span className="muted small">{summary}</span>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </button>
+      {open && (
+        <div id={`gruppe-${id}-inhalt`} className="group-body stack">
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 

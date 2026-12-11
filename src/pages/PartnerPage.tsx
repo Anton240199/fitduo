@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import SectionTabs, { useSection, useView } from '../components/SectionTabs';
+import InfoButton from '../components/InfoButton';
+import Hint from '../components/Hint';
+import { VIEW_KEYS } from '../lib/deeplink';
 import TogetherStreak from '../components/together/TogetherStreak';
 import SharedGoals from '../components/together/SharedGoals';
 import Challenges from '../components/together/Challenges';
@@ -41,14 +45,10 @@ interface Props {
   userId: string;
 }
 
-type Section = 'uebersicht' | 'ziele' | 'challenges' | 'kalender' | 'bingo';
-const SECTIONS: { id: Section; label: string }[] = [
-  { id: 'uebersicht', label: 'Übersicht' },
-  { id: 'ziele', label: '🎯 Ziele' },
-  { id: 'challenges', label: '⚔️ Challenges' },
-  { id: 'kalender', label: '📆 Kalender' },
-  { id: 'bingo', label: '🎲 Bingo' },
-];
+// Vier Bereiche; „Challenges“ (früher eigener Bereich) ist jetzt eine Ansicht unter „Ziele“.
+type Section = 'uebersicht' | 'ziele' | 'kalender' | 'bingo';
+const GOAL_VIEWS = ['challenges', 'gemeinsam'] as const;
+const FEED_STEP = 5;
 
 const NUDGES = ['Los, ab zum Training! 💪', 'Ich war heute schon – du auch?', 'Kurzer Spaziergang zusammen?', 'Stolz auf dich!'];
 
@@ -70,13 +70,9 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [nudgeMsg, setNudgeMsg] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [section, setSection] = useState<Section>(() => {
-    try {
-      return (localStorage.getItem('wir-bereich') as Section) || 'uebersicht';
-    } catch {
-      return 'uebersicht';
-    }
-  });
+  const [section, chooseSection] = useSection<Section>('wir', 'uebersicht');
+  const [goalView, setGoalView] = useView(VIEW_KEYS.ziele, GOAL_VIEWS, 'challenges');
+  const [feedCount, setFeedCount] = useState(FEED_STEP);
   const [myHabits, setMyHabits] = useState<Habit[]>([]);
   const [myLogs, setMyLogs] = useState<HabitLog[]>([]);
   const [forYouTick, setForYouTick] = useState(0);
@@ -167,13 +163,9 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
     })();
   }, [userId, partner, section, forYouTick]);
 
-  function chooseSection(s: Section) {
-    setSection(s);
-    try {
-      localStorage.setItem('wir-bereich', s);
-    } catch {
-      /* egal */
-    }
+  function openChallenges() {
+    chooseSection('ziele');
+    setGoalView('challenges');
   }
 
   function chooseMetric(m: ChallengeMetric) {
@@ -198,8 +190,8 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
     return (
       <>
         <h1>Wir</h1>
-        <div className="card muted">
-          Sobald sich die zweite Person registriert hat, erscheinen hier euer Vergleich, die Wochen-Challenge und ihre Aktivitäten.
+        <div className="card empty-state">
+          <p>Sobald sich die zweite Person registriert hat, seht ihr hier eure Aktivitäten, Ziele und Challenges.</p>
         </div>
       </>
     );
@@ -220,7 +212,11 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
     return (
       <>
         <h1>Wir</h1>
-        <p className="muted">Lädt …</p>
+        <div className="card stack" aria-busy="true" aria-label="Lädt">
+          <span className="skeleton-line" />
+          <span className="skeleton-line short" />
+          <span className="skeleton-line" />
+        </div>
       </>
     );
   }
@@ -276,18 +272,37 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
   return (
     <>
       <h1>Wir</h1>
-      <div className="chips scroll-x section-nav" role="tablist" aria-label="Bereiche">
-        {SECTIONS.map((s) => (
-          <button key={s.id} role="tab" aria-selected={section === s.id} className={section === s.id ? 'chip active' : 'chip'} onClick={() => chooseSection(s.id)}>
-            {s.label}
-            {s.id === 'challenges' && forYou.challenges > 0 && <span className="dot-badge" aria-label={`${forYou.challenges} neue Einladungen`}>{forYou.challenges}</span>}
-            {s.id === 'kalender' && forYou.invites.length > 0 && <span className="dot-badge" aria-label={`${forYou.invites.length} neue Einladungen`}>{forYou.invites.length}</span>}
-          </button>
-        ))}
-      </div>
+      <SectionTabs
+        label="Bereiche bei Wir"
+        active={section}
+        onChange={chooseSection}
+        items={[
+          { id: 'uebersicht', label: 'Übersicht' },
+          { id: 'ziele', label: 'Ziele', badge: forYou.challenges },
+          { id: 'kalender', label: 'Kalender', badge: forYou.invites.length },
+          { id: 'bingo', label: 'Bingo' },
+        ]}
+      />
 
-      {section === 'ziele' && <SharedGoals userId={userId} profile={profile} partner={partner} />}
-      {section === 'challenges' && <Challenges userId={userId} profile={profile} partner={partner} onChanged={refreshForYou} />}
+      {section === 'ziele' && (
+        <>
+          <SectionTabs
+            variant="sub"
+            label="Ansicht"
+            items={[
+              { id: 'challenges', label: 'Challenges & Duelle', badge: forYou.challenges },
+              { id: 'gemeinsam', label: 'Gemeinsame Ziele' },
+            ]}
+            active={goalView}
+            onChange={setGoalView}
+          />
+          {goalView === 'challenges' ? (
+            <Challenges userId={userId} profile={profile} partner={partner} onChanged={refreshForYou} />
+          ) : (
+            <SharedGoals userId={userId} profile={profile} partner={partner} />
+          )}
+        </>
+      )}
       {section === 'kalender' && <SharedCalendar userId={userId} partner={partner} onChanged={refreshForYou} />}
       {section === 'bingo' && <Bingo userId={userId} partner={partner} />}
 
@@ -305,7 +320,7 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
                 </p>
               ))}
               {forYou.challenges > 0 && (
-                <button className="btn secondary" onClick={() => chooseSection('challenges')}>
+                <button className="btn secondary" onClick={openChallenges}>
                   ⚔️ {forYou.challenges} {forYou.challenges === 1 ? 'Einladung' : 'Einladungen'} zu Challenges ansehen
                 </button>
               )}
@@ -317,109 +332,15 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
             </div>
           )}
 
-          <TogetherStreak userId={userId} profile={profile} partner={partner} />
-
-          <div className="card stack">
-            <div className="card-head">
-              <div className="card-title">Wochen-Challenge</div>
-              <span className="muted small">{leader}</span>
-            </div>
-            <div className="segmented">
-              <button aria-pressed={metric === 'trainings'} className={metric === 'trainings' ? 'active' : ''} onClick={() => chooseMetric('trainings')}>Trainings</button>
-              <button aria-pressed={metric === 'minuten'} className={metric === 'minuten' ? 'active' : ''} onClick={() => chooseMetric('minuten')}>Minuten</button>
-              <button aria-pressed={metric === 'km'} className={metric === 'km' ? 'active' : ''} onClick={() => chooseMetric('km')}>Kilometer</button>
-            </div>
-            {[
-              { name: meName, value: myWeek },
-              { name: pName, value: theirWeek },
-            ].map((x) => (
-              <div key={x.name}>
-                <div className="card-head small">
-                  <span>{x.name}</span>
-                  <span>{formatNumber(x.value)}{unit}</span>
-                </div>
-                <div className="bar"><span style={{ width: `${(x.value / maxWeek) * 100}%` }} /></div>
-              </div>
-            ))}
-            <div className="score">
-              <div><div className="stat-value">{myPoints}</div><div className="stat-label">{meName}</div></div>
-              <div className="muted">:</div>
-              <div><div className="stat-value">{theirPoints}</div><div className="stat-label">{pName}</div></div>
-            </div>
-            <p className="muted small">
-              Punktestand: gewonnene Wochen (Mo–So).
-              {lastWeek
-                ? ` Letzte Woche: ${lastWeek.winner === 'draw' ? 'Unentschieden' : `${lastWeek.winner === 'me' ? meName : pName} gewinnt`} (${formatNumber(lastWeek.me)}${unit} : ${formatNumber(lastWeek.partner)}${unit}).`
-                : ' Die erste Wertung gibt es nach dem ersten Sonntag.'}{' '}
-              Für faire Duelle mit eigenen Zielen: Bereich „Challenges“.
-            </p>
-          </div>
-
-          <div className="card">
-            <div className="card-title">Vergleich</div>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th />
-                  <th>{meName}</th>
-                  <th>{pName}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.label}>
-                    <td>{r.label}</td>
-                    <td>{r.me}</td>
-                    <td>{r.partner}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="muted small">Gewicht nur als Veränderung in Prozent, keine absoluten Werte. Wochen-Streak zählt Wochen, in denen die eigenen Trainingstage erreicht wurden.</p>
-          </div>
-
-          <div className="card stack">
-            <div className="card-title">{pName} anstupsen</div>
-            <div className="chips">
-              {NUDGES.map((m) => (
-                <button key={m} className="chip" disabled={sending} onClick={() => nudge(m)}>{m}</button>
-              ))}
-            </div>
-            {nudgeMsg && <p className="success small">{nudgeMsg}</p>}
-          </div>
-
-          <div className="card">
-            <div className="card-title">Gewohnheiten von {pName}</div>
-            {partnerHabits.length === 0 ? (
-              <p className="muted small">{pName} hat noch keine Gewohnheit freigegeben.</p>
-            ) : (
-              <ul className="plain partner-habits">
-                {partnerHabits.map((h) => {
-                  const info = streakInfo(h, logMap(partnerLogs, h.id), today);
-                  return (
-                    <li key={h.id}>
-                      <span><span aria-hidden="true">{h.emoji}</span> {h.name}</span>
-                      <span className={info.current > 0 ? 'streak' : 'muted small'}>
-                        {info.current > 0 ? (
-                          <><span className="flame" aria-hidden="true">🔥</span><span className="streak-num">{info.current}</span><span className="muted small"> {habitUnit(h, info.current)}</span></>
-                        ) : info.freshStart ? 'Neuer Start 🌱' : 'startet gerade'}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <p className="muted small">Hier erscheinen nur Gewohnheiten, die {pName} für dich freigegeben hat.</p>
-          </div>
-
-          <div className="card">
+          <Hint id="wir" />
+          <section className="card" aria-label="Was bei euch los war" id="feed">
             <div className="card-title">Was bei euch los war</div>
             {reactions.error && <p className="error small">{reactions.error}</p>}
             {feed.length === 0 ? (
-              <p className="muted small">Noch keine Aktivitäten.</p>
+              <p className="muted small">Sobald eine oder einer von euch etwas einträgt, erscheint es hier.</p>
             ) : (
               <ul className="plain feed">
-                {feed.slice(0, 20).map((item) => (
+                {feed.slice(0, feedCount).map((item) => (
                   <li key={item.key} className={item.kind === 'milestone' ? 'feed-item feed-milestone' : 'feed-item'}>
                     <div className="feed-main">
                       {item.kind === 'activity' ? (
@@ -450,11 +371,105 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
                 ))}
               </ul>
             )}
+            {feed.length > feedCount && feedCount < 20 && (
+              <button className="btn-link" onClick={() => setFeedCount((n) => Math.min(20, n + FEED_STEP * 3))}>
+                Mehr anzeigen
+              </button>
+            )}
+          </section>
+
+          <TogetherStreak userId={userId} profile={profile} partner={partner} />
+
+          <div className="card stack">
+            <div className="card-title">{pName} anstupsen</div>
+            <div className="chips">
+              {NUDGES.map((m) => (
+                <button key={m} className="chip" disabled={sending} onClick={() => nudge(m)}>{m}</button>
+              ))}
+            </div>
+            {nudgeMsg && <p className="success small">{nudgeMsg}</p>}
           </div>
 
-          {photos.length > 0 && (
-            <div className="card">
-              <div className="card-title">Von {pName} freigegebene Fotos</div>
+          <details className="card disclosure">
+            <summary>
+              Wochenwertung und Vergleich <span className="muted small">· {leader}</span>
+            </summary>
+            <div className="stack">
+              <div className="segmented">
+                <button aria-pressed={metric === 'trainings'} className={metric === 'trainings' ? 'active' : ''} onClick={() => chooseMetric('trainings')}>Trainings</button>
+                <button aria-pressed={metric === 'minuten'} className={metric === 'minuten' ? 'active' : ''} onClick={() => chooseMetric('minuten')}>Minuten</button>
+                <button aria-pressed={metric === 'km'} className={metric === 'km' ? 'active' : ''} onClick={() => chooseMetric('km')}>Kilometer</button>
+              </div>
+              {[
+                { name: meName, value: myWeek },
+                { name: pName, value: theirWeek },
+              ].map((x) => (
+                <div key={x.name}>
+                  <div className="card-head small">
+                    <span>{x.name}</span>
+                    <span className="num">{formatNumber(x.value)}{unit}</span>
+                  </div>
+                  <div className="bar"><span style={{ width: `${(x.value / maxWeek) * 100}%` }} /></div>
+                </div>
+              ))}
+              <div className="score">
+                <div><div className="stat-value">{myPoints}</div><div className="stat-label">{meName}</div></div>
+                <div className="muted">:</div>
+                <div><div className="stat-value">{theirPoints}</div><div className="stat-label">{pName}</div></div>
+              </div>
+              <p className="muted small">
+                Gewonnene Wochen (Mo–So)
+                {lastWeek
+                  ? ` · letzte Woche: ${lastWeek.winner === 'draw' ? 'unentschieden' : `${lastWeek.winner === 'me' ? meName : pName} vorn`} (${formatNumber(lastWeek.me)}${unit} : ${formatNumber(lastWeek.partner)}${unit})`
+                  : ' · erste Wertung nach dem ersten Sonntag'}{' '}
+                <InfoButton topic="wochenwertung" />
+              </p>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th />
+                    <th>{meName}</th>
+                    <th>{pName}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.label}>
+                      <td>{r.label}</td>
+                      <td>{r.me}</td>
+                      <td>{r.partner}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="muted small">Gewicht nur als Veränderung in Prozent, keine absoluten Werte.</p>
+            </div>
+          </details>
+
+          <details className="card disclosure">
+            <summary>
+              Von {pName} freigegeben <span className="muted small">· {partnerHabits.length} {partnerHabits.length === 1 ? 'Gewohnheit' : 'Gewohnheiten'}, {photos.length} {photos.length === 1 ? 'Foto' : 'Fotos'}</span>
+            </summary>
+            {partnerHabits.length === 0 ? (
+              <p className="muted small">{pName} hat noch keine Gewohnheit freigegeben.</p>
+            ) : (
+              <ul className="plain partner-habits">
+                {partnerHabits.map((h) => {
+                  const info = streakInfo(h, logMap(partnerLogs, h.id), today);
+                  return (
+                    <li key={h.id}>
+                      <span><span aria-hidden="true">{h.emoji}</span> {h.name}</span>
+                      <span className={info.current > 0 ? 'streak' : 'muted small'}>
+                        {info.current > 0 ? (
+                          <><span className="flame" aria-hidden="true">🔥</span><span className="streak-num">{info.current}</span><span className="muted small"> {habitUnit(h, info.current)}</span></>
+                        ) : info.freshStart ? 'Neuer Start 🌱' : 'startet gerade'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {photos.length > 0 && (
               <div className="photo-grid">
                 {photos.map((p) => (
                   <div key={p.id} className="thumb">
@@ -463,8 +478,8 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </details>
         </>
       )}
     </>

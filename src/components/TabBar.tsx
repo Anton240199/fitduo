@@ -43,10 +43,8 @@ export default function TabBar({ active, onChange }: { active: Tab; onChange: (t
         <button
           key={t.id}
           className={t.id === active ? 'tab active' : 'tab'}
-          onClick={() => {
-            onChange(t.id);
-            window.scrollTo(0, 0);
-          }}
+          // Scrollposition merkt sich App.tsx je Tab; erneutes Antippen springt nach oben
+          onClick={() => onChange(t.id)}
           aria-current={t.id === active ? 'page' : undefined}
         >
           {t.icon}

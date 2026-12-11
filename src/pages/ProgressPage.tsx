@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import type { Profile } from '../lib/types';
 import BodySection from '../components/BodySection';
 import PhotoSection from '../components/PhotoSection';
@@ -7,60 +7,109 @@ import WorkoutHistory from '../components/WorkoutHistory';
 import HabitWeekCard from '../components/HabitWeekCard';
 import GlowupSection from '../components/glowup/GlowupSection';
 import AuswertungSection from '../components/insights/AuswertungSection';
+import SectionTabs, { useSection, useView } from '../components/SectionTabs';
+import { VIEW_KEYS } from '../lib/deeplink';
+import Hint from '../components/Hint';
+import type { QuickActionId } from '../lib/quickadd';
 
-type Section = 'auswertung' | 'glowup' | 'koerper' | 'fotos' | 'aktivitaeten' | 'kraft';
-
+type Section = 'koerper' | 'auswertung' | 'glowup' | 'verlauf';
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'koerper', label: 'Körper' },
-  { id: 'fotos', label: 'Fotos' },
-  { id: 'glowup', label: '✨ Glow-up' },
-  { id: 'auswertung', label: '📊 Auswertung' },
-  { id: 'aktivitaeten', label: 'Verlauf' },
-  { id: 'kraft', label: 'Kraft' },
+  { id: 'auswertung', label: 'Auswertung' },
+  { id: 'glowup', label: 'Glow-up' },
+  { id: 'verlauf', label: 'Verlauf' },
 ];
+const BODY_VIEWS = ['werte', 'fotos'] as const;
+const HISTORY_VIEWS = ['alle', 'kraft'] as const;
 
-export default function ProgressPage({ profile, userId }: { profile: Profile; userId: string }) {
-  const [section, setSection] = useState<Section>(() => {
-    try {
-      const s = localStorage.getItem('fortschritt-bereich') as Section | null;
-      return s && SECTIONS.some((x) => x.id === s) ? s : 'koerper';
-    } catch {
-      return 'koerper';
-    }
-  });
+interface Props {
+  profile: Profile;
+  userId: string;
+  /** Schnelleingabe: Gewicht oder Foto */
+  intent?: QuickActionId | null;
+  onIntentDone?: () => void;
+}
 
-  function choose(s: Section) {
-    setSection(s);
-    try {
-      localStorage.setItem('fortschritt-bereich', s);
-    } catch {
-      /* egal */
-    }
-  }
+export default function ProgressPage({ profile, userId, intent, onIntentDone }: Props) {
+  const [section, choose] = useSection<Section>('fortschritt', 'koerper');
+  const [bodyView, setBodyView] = useView(VIEW_KEYS.koerper, BODY_VIEWS, 'werte');
+  const [historyView, setHistoryView] = useView(VIEW_KEYS.verlauf, HISTORY_VIEWS, 'alle');
+
+  // Schnelleingabe „Gewicht“/„Foto“: direkt in die passende Ansicht
+  useEffect(() => {
+    if (intent !== 'gewicht' && intent !== 'foto') return;
+    choose('koerper');
+    setBodyView(intent === 'foto' ? 'fotos' : 'werte');
+    if (intent === 'foto') onIntentDone?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intent]);
 
   // Vor Migration 002 gibt es nur den Krafttraining-Verlauf
   const extended = 'onboarding_done' in profile;
-  const active: Section = extended ? section : 'kraft';
+  if (!extended) {
+    return (
+      <>
+        <h1>Fortschritt</h1>
+        <WorkoutHistory userId={userId} />
+      </>
+    );
+  }
 
   return (
     <>
       <h1>Fortschritt</h1>
-      {extended && active !== 'glowup' && active !== 'auswertung' && <HabitWeekCard userId={userId} />}
-      {extended && (
-        <div className="chips scroll-x section-nav" role="tablist" aria-label="Bereiche">
-          {SECTIONS.map((s) => (
-            <button key={s.id} role="tab" aria-selected={active === s.id} className={`chip${active === s.id ? ' active' : ''}`} onClick={() => choose(s.id)}>
-              {s.label}
-            </button>
-          ))}
-        </div>
+      <SectionTabs items={SECTIONS} active={section} onChange={choose} label="Bereiche im Fortschritt" />
+      <Hint id="bereiche" />
+
+      {section === 'koerper' && (
+        <>
+          <SectionTabs
+            variant="sub"
+            label="Ansicht"
+            items={[
+              { id: 'werte', label: 'Gewicht & Maße' },
+              { id: 'fotos', label: 'Fotos' },
+            ]}
+            active={bodyView}
+            onChange={setBodyView}
+          />
+          {bodyView === 'werte' ? (
+            <BodySection profile={profile} focusWeight={intent === 'gewicht'} onFocused={onIntentDone} />
+          ) : (
+            <PhotoSection userId={userId} />
+          )}
+        </>
       )}
-      {active === 'koerper' && <BodySection profile={profile} />}
-      {active === 'fotos' && <PhotoSection userId={userId} />}
-      {active === 'glowup' && <GlowupSection userId={userId} onPhotos={() => choose('fotos')} />}
-      {active === 'auswertung' && <AuswertungSection profile={profile} />}
-      {active === 'aktivitaeten' && <ActivityHistory userId={userId} />}
-      {active === 'kraft' && <WorkoutHistory userId={userId} />}
+      {section === 'auswertung' && (
+        <>
+          <AuswertungSection profile={profile} />
+          <HabitWeekCard userId={userId} />
+        </>
+      )}
+      {section === 'glowup' && (
+        <GlowupSection
+          userId={userId}
+          onPhotos={() => {
+            choose('koerper');
+            setBodyView('fotos');
+          }}
+        />
+      )}
+      {section === 'verlauf' && (
+        <>
+          <SectionTabs
+            variant="sub"
+            label="Ansicht"
+            items={[
+              { id: 'alle', label: 'Alle Aktivitäten' },
+              { id: 'kraft', label: 'Krafttraining' },
+            ]}
+            active={historyView}
+            onChange={setHistoryView}
+          />
+          {historyView === 'alle' ? <ActivityHistory userId={userId} /> : <WorkoutHistory userId={userId} />}
+        </>
+      )}
     </>
   );
 }
