@@ -1731,3 +1731,164 @@ html:has(.setup-wizard) { scroll-padding-top: 96px; scroll-padding-bottom: 150px
   .setup-body.enter-fwd, .setup-body.enter-back, .setup-done-check { animation: none; }
   .setup-bar > span, .choice { transition: none; }
 }
+
+/* =====================================================================
+   UX-Aufräum-Durchgang (2026-12): ruhigere Karten, Bereichsauswahl,
+   Schnelleingabe, Erledigt-Zeilen, Profilgruppen, Hinweise
+   ===================================================================== */
+
+/* Ruhiger: Karten nur mit feiner Kante, ohne Schatten */
+.card { box-shadow: none; }
+.num, .stat-value, .table td { font-variant-numeric: tabular-nums; }
+
+/* Platz für den „+“-Knopf, damit er nichts verdeckt */
+.page { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 88px); }
+
+/* Bereichsauswahl oben (max. 4) und Ansichtsauswahl darunter */
+.section-tabs button { position: relative; }
+.section-tabs .dot-badge { margin-left: var(--sp-1); }
+.sub-tabs { background: none; padding: 0; gap: var(--sp-2); }
+.sub-tabs button { min-height: var(--tap-min); border: 1px solid var(--border); background: var(--card); font-size: var(--fs-md); }
+.sub-tabs button.active { background: var(--accent-soft); color: var(--accent-strong); border-color: var(--accent); }
+
+/* Schnelleingabe */
+.fab {
+  position: fixed;
+  right: max(16px, calc(50vw - 264px));
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent-strong);
+  color: var(--accent-text);
+  font-size: 30px;
+  line-height: 1;
+  box-shadow: var(--shadow-lg);
+  z-index: 20;
+}
+.fab:active { transform: scale(0.96); }
+.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.quick-tile {
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  text-align: center;
+}
+.quick-emoji { font-size: 26px; }
+.quick-more { margin-top: var(--sp-1); }
+
+/* Kurze Rückmeldung (über dem „+“) */
+.app-toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 84px); z-index: 45; }
+
+/* Heute: erledigte Aufgaben als einzeilige Zeilen */
+.done-list { padding: var(--sp-1) var(--sp-4); }
+.done-list li { padding: 0; }
+.done-list li + li { border-top: 1px solid var(--border); }
+.done-row {
+  width: 100%;
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.done-check { width: 24px; height: 24px; flex: 0 0 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: var(--fs-sm); }
+.done-title { flex: 1; }
+
+/* Aufklappbares: weitere Angaben, Liste aller Einträge */
+.more-fields summary, .disclosure > summary, .plan-summary > summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  list-style: none;
+}
+.more-fields summary::-webkit-details-marker, .disclosure > summary::-webkit-details-marker, .plan-summary > summary::-webkit-details-marker { display: none; }
+.more-fields summary::before, .disclosure > summary::before { content: '›'; display: inline-block; width: 14px; transition: transform 0.15s; }
+.more-fields[open] > summary::before, .disclosure[open] > summary::before { transform: rotate(90deg); }
+.more-fields[open] > summary { margin-bottom: var(--sp-2); }
+.disclosure > summary { color: var(--text); font-size: var(--fs-body); }
+.disclosure[open] > summary { margin-bottom: var(--sp-3); }
+.plan-summary > summary { color: var(--muted); font-weight: 400; font-size: var(--fs-md); }
+.plan-summary[open] > summary { margin-bottom: var(--sp-2); }
+
+/* Gewicht: ± direkt am Feld */
+.stepper input { flex: 1; text-align: center; font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
+.stepper-btn { width: var(--tap); min-width: var(--tap); flex: 0 0 var(--tap); font-size: var(--fs-xl); padding: 0; }
+
+/* Zeile mit Nebenaktionen */
+.action-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.action-row .btn { flex: 0 0 auto; }
+.btn.secondary.active { border-color: var(--accent); color: var(--accent-strong); background: var(--accent-soft); }
+
+/* Profil: Gruppen */
+.profile-group { border-bottom: 1px solid var(--border); }
+.profile-group:first-of-type { border-top: 1px solid var(--border); }
+.group-head {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.group-text { flex: 1; display: flex; flex-direction: column; gap: var(--sp-0-5); min-width: 0; }
+.group-title { font-weight: 600; font-size: var(--fs-lg); }
+.chev { color: var(--muted); font-size: var(--fs-xl); transition: transform 0.15s; }
+.profile-group.open .chev { transform: rotate(90deg); }
+.group-body { padding-bottom: var(--sp-4); }
+.page > .profile-group + .profile-group { margin-top: calc(-1 * var(--sp-3)); }
+
+/* Einmalige Hinweise und Info-Knopf */
+.hint { display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-md); background: var(--accent-soft); font-size: var(--fs-ui); }
+.hint p { margin: 0; flex: 1; }
+.hint .btn-link { flex: 0 0 auto; min-height: var(--tap-min); }
+.info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px -8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-strong);
+  font: italic 700 var(--fs-sm) Georgia, serif;
+  vertical-align: middle;
+  position: relative;
+}
+/* sichtbar nur ein kleiner Kreis, Tippflaeche 44 px */
+.info-btn::before { content: ''; position: absolute; top: 10px; left: 10px; width: 24px; height: 24px; box-sizing: border-box; border: 1px solid var(--accent); border-radius: 50%; }
+
+.empty-state p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .more-fields summary::before, .disclosure > summary::before, .chev { transition: none; }
+  .fab:active { transform: none; }
+}

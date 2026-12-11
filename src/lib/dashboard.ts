@@ -19,9 +19,11 @@ export const WIDGETS = [
   { id: 'wasser', title: 'Wasser', emoji: '💧', defaultVisible: true },
   { id: 'supplements', title: 'Supplements', emoji: '💊', defaultVisible: true },
   { id: 'schritte', title: 'Schritte', emoji: '👟', defaultVisible: true },
-  { id: 'woche', title: 'Wochenaktivität', emoji: '📅', defaultVisible: true },
-  { id: 'zuletzt', title: 'Zuletzt eingetragen', emoji: '🕒', defaultVisible: true },
-  { id: 'ziele', title: 'Deine Ziele', emoji: '🎯', defaultVisible: true },
+  // Seit dem UX-Durchgang für neue Layouts ausgeblendet (doppelt zu Ringen, Fortschritt
+  // und Profil); gespeicherte Layouts behalten ihre Auswahl.
+  { id: 'woche', title: 'Wochenaktivität', emoji: '📅', defaultVisible: false },
+  { id: 'zuletzt', title: 'Zuletzt eingetragen', emoji: '🕒', defaultVisible: false },
+  { id: 'ziele', title: 'Deine Ziele', emoji: '🎯', defaultVisible: false },
   { id: 'glowup', title: 'Glow-up-Fortschritt', emoji: '✨', defaultVisible: true },
 ] as const;
 
@@ -81,6 +83,43 @@ export function moveWidget(layout: LayoutItem[], id: WidgetId, dir: -1 | 1): Lay
 
 export const toggleWidget = (layout: LayoutItem[], id: WidgetId): LayoutItem[] =>
   layout.map((x) => (x.id === id ? { ...x, visible: !x.visible } : x));
+
+// ---------------------------------------------------------------------
+// Anordnung auf „Heute“: Offenes zuerst, Erledigtes kompakt, Rest eingeklappt
+// ---------------------------------------------------------------------
+
+/** Widgets, in denen man heute etwas erledigt (alle anderen sind Info-Karten) */
+export const ACTION_WIDGETS: WidgetId[] = ['gewohnheiten', 'routinen', 'checkin', 'wasser', 'supplements', 'schritte', 'workout'];
+/** Höchstens so viele volle Karten unter den Ringen; der Rest unter „Mehr anzeigen“ */
+export const MAX_CARDS = 5;
+
+export type WidgetState = 'offen' | 'erledigt' | 'info';
+
+export interface TodayArrangement {
+  /** volle Karten (offene Aufgaben zuerst, dann Infos) */
+  cards: WidgetId[];
+  /** erledigte Aufgaben als einzeilige Zeile mit Häkchen */
+  done: WidgetId[];
+  /** eingeklappt hinter „Mehr anzeigen“ */
+  more: WidgetId[];
+}
+
+/**
+ * Sortiert die sichtbaren Widgets (in der Reihenfolge des Nutzers):
+ * „Als Nächstes“ bleibt oben, dann offene Aufgaben, dann Info-Karten –
+ * höchstens MAX_CARDS volle Karten. Erledigte Aufgaben werden kompakt.
+ * Ausgeklappte (expanded) erscheinen immer als volle Karte.
+ */
+export function arrangeToday(visible: WidgetId[], state: (id: WidgetId) => WidgetState, expanded: ReadonlySet<WidgetId> = new Set(), max = MAX_CARDS): TodayArrangement {
+  const done = visible.filter((id) => state(id) === 'erledigt' && !expanded.has(id));
+  const rest = visible.filter((id) => !done.includes(id));
+  const rank = (id: WidgetId) => (id === 'naechstes' ? 0 : state(id) === 'offen' ? 1 : 2);
+  const ordered = rest.map((id, i) => ({ id, i })).sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i).map((x) => x.id);
+  const cards: WidgetId[] = [];
+  const more: WidgetId[] = [];
+  for (const id of ordered) (cards.length < max || expanded.has(id) ? cards : more).push(id);
+  return { cards, done, more };
+}
 
 export const isDefaultLayout = (layout: LayoutItem[]) =>
   JSON.stringify(layout) === JSON.stringify(defaultLayout());
