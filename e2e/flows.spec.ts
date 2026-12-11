@@ -1,0 +1,125 @@
+import { test, expect, type Page } from '@playwright/test';
+import { login, openTab, users, watchErrors, expectCleanText } from './helpers';
+
+// Kernabläufe in mobiler Emulation, gegen das Testprojekt (zwei Testnutzer).
+test.describe.configure({ mode: 'serial' });
+
+let errors: string[] = [];
+let page: Page;
+
+test.beforeAll(async ({ browser }) => {
+  page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  errors = watchErrors(page);
+  await login(page, users().a);
+});
+
+test.afterAll(async () => {
+  await page.close();
+});
+
+test('Gewohnheit anlegen und abhaken', async () => {
+  const habits = page.locator('section[aria-label="Gewohnheiten"]');
+  await page.waitForLoadState('networkidle');
+  await habits.getByRole('button', { name: /^\+ (Neu|Gewohnheit anlegen)$/ }).first().click();
+  const sheet = page.getByRole('dialog');
+  const chip = sheet.locator('.chips .chip').first();
+  const name = (await chip.innerText()).replace(/^\S+\s+/, '').trim(); // Emoji abschneiden
+  await chip.click();
+  await expect(sheet).toBeHidden();
+  const row = () => page.locator('section[aria-label="Gewohnheiten"] .habit-row').filter({ hasText: name }).locator('.habit-toggle');
+  await expect(row()).toHaveAttribute('aria-pressed', 'false');
+  await row().click();
+  await expect(row()).toHaveAttribute('aria-pressed', 'true');
+  // Nach dem Neuladen ist der Haken gespeichert
+  await page.reload();
+  await expect(row()).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Wasser hinzufügen', async () => {
+  const water = page.locator('section[aria-label="Wasser"]');
+  // Menge oben in der Karte: „750 ml“ oder ab 1 l „1,25 l“
+  const ml = async () => {
+    const m = (await water.innerText()).match(/(\d+(?:[.,]\d+)?)\s*(ml|l)\b/);
+    if (!m) return NaN;
+    return m[2] === 'ml' ? Number(m[1].replace('.', '')) : Math.round(Number(m[1].replace(',', '.')) * 1000);
+  };
+  const start = await ml();
+  const saved = (n: number) => page.waitForResponse((r) => r.url().includes('/rest/v1/water_logs') && r.request().method() === 'POST' && r.request().postData()?.includes(`"amount_ml":${n}`) === true && r.ok());
+  const s250 = saved(250);
+  await water.getByRole('button', { name: '+250' }).click();
+  await s250;
+  const s500 = saved(500);
+  await water.getByRole('button', { name: '+500' }).click();
+  await s500;
+  // Anzeige: unter 1 l exakt, darüber auf eine Nachkommastelle gerundet
+  await expect.poll(async () => Math.abs((await ml()) - (start + 750))).toBeLessThanOrEqual(start + 750 >= 1000 ? 50 : 0);
+});
+
+test('Workout eintragen', async () => {
+  const tile = page.getByText('Aktivitäten diese Woche').locator('..');
+  const count = async () => Number((await tile.innerText()).match(/\d+/)?.[0] ?? NaN);
+  const start = await count();
+  await page.getByRole('button', { name: '+ Aktivität hinzufügen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Aktivität hinzufügen' });
+  await sheet.locator('.type-btn:not(.add)').first().click();
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(sheet).toBeHidden();
+  await expect.poll(count).toBe(start + 1);
+  await expectCleanText(page);
+});
+
+test('Rezept einplanen und Einkaufsliste erstellen', async () => {
+  await openTab(page, 'Rezepte');
+  await page.locator('.recipe-card, .recipe-row, li button').filter({ hasText: 'Min' }).first().click();
+  await page.getByRole('button', { name: /In den Wochenplan/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Einplanen' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Einplanen' })).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.goto('./?tab=rezepte&bereich=woche');
+  await page.getByRole('button', { name: 'Einkaufsliste erstellen' }).click();
+  await expect(page.getByText(/\d+ Zutaten auf der Einkaufsliste/)).toBeVisible();
+  await expectCleanText(page);
+});
+
+test('Challenge erstellen, Partner nimmt an', async ({ browser }) => {
+  await openTab(page, 'Wir');
+  await page.goto('./?tab=wir&bereich=challenges');
+  await page.getByRole('button', { name: '+ Challenge oder Duell' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: /Sam einladen|Challenge starten/ }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText('wartet').first()).toBeVisible();
+
+  // Zweiter Testnutzer sieht die Einladung und nimmt an
+  const other = await browser.newPage({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const otherErrors = watchErrors(other);
+  await login(other, users().b);
+  await other.goto('./?tab=wir&bereich=challenges');
+  const accept = other.getByRole('button', { name: /Annehmen|Mitmachen|Los geht/ }).first();
+  await accept.click();
+  await expect(other.getByText('wartet')).toHaveCount(0);
+  await other.close();
+  expect(otherErrors, otherErrors.join('\n')).toEqual([]);
+});
+
+test('Gewicht eintragen, Löschen mit Rückfrage im App-Dialog', async () => {
+  await openTab(page, 'Fortschritt');
+  await page.getByPlaceholder('z. B. 72,4').fill('72,4');
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+  const del = page.getByRole('button', { name: 'Eintrag löschen' });
+  await expect(del.first()).toBeVisible();
+  const count = await del.count();
+  await del.first().click();
+  const dialog = page.getByRole('dialog', { name: 'Bist du sicher?' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(del).toHaveCount(count);
+  await del.first().click();
+  await page.getByRole('dialog', { name: 'Bist du sicher?' }).getByRole('button', { name: 'Löschen' }).click();
+  await expect(del).toHaveCount(count - 1);
+});
+
+test('Keine Konsolenfehler oder fehlgeschlagenen Anfragen', async () => {
+  expect(errors, errors.join('\n')).toEqual([]);
+});
