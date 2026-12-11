@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import type { Workout, WorkoutSet } from '../lib/types';
-import { durationMinutes, formatDate, formatNumber, setLabel, startOfWeek } from '../lib/format';
+import { durationMinutes, formatDate, formatNumber, setLabel, todayISO, weekKey } from '../lib/format';
+import { berlinToday } from '../lib/habits';
 import { confirmDialog } from './ConfirmDialog';
 
 /** Krafttraining-Verlauf mit Sätzen (bisherige Fortschritt-Ansicht). */
@@ -34,9 +35,9 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
     setWorkouts((ws) => ws!.filter((x) => x.id !== w.id));
   }
 
-  const weekStart = startOfWeek().getTime();
+  const weekStart = weekKey(todayISO());
   const monthAgo = Date.now() - 30 * 24 * 3600 * 1000;
-  const thisWeek = workouts?.filter((w) => new Date(w.started_at).getTime() >= weekStart).length ?? 0;
+  const thisWeek = workouts?.filter((w) => berlinToday(new Date(w.started_at)) >= weekStart).length ?? 0;
   const last30 = workouts?.filter((w) => new Date(w.started_at).getTime() >= monthAgo).length ?? 0;
 
   return (

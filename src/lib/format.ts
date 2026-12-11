@@ -1,3 +1,5 @@
+import { addDaysB, berlinToday, mondayOf } from './habits';
+
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -10,15 +12,6 @@ export const formatNumber = (n: number | null | undefined) =>
 export function durationMinutes(startIso: string, endIso: string | null): number | null {
   if (!endIso) return null;
   return Math.max(1, Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 60000));
-}
-
-/** Montag 00:00 der aktuellen Woche */
-export function startOfWeek(d = new Date()): Date {
-  const x = new Date(d);
-  const day = (x.getDay() + 6) % 7; // Mo = 0
-  x.setHours(0, 0, 0, 0);
-  x.setDate(x.getDate() - day);
-  return x;
 }
 
 /** "62,5" → 62.5; leer → null */
@@ -36,14 +29,10 @@ export const numToInput = (n: number | null | undefined) =>
 export const setLabel = (weight: number | null, reps: number) =>
   weight === null ? `${reps} Wdh.` : `${formatNumber(weight)} kg × ${reps}`;
 
-// ---------- Kalendertage (lokale Zeit, Format YYYY-MM-DD) ----------
+// ---------- Kalendertage (Format YYYY-MM-DD) ----------
 
-export function toISODate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-export const todayISO = () => toISODate(new Date());
+/** Heute in Berlin – auch wenn das Gerät auf einer anderen Zeitzone steht */
+export const todayISO = (now = new Date()) => berlinToday(now);
 
 /** "2026-12-10" → Date (lokal, 00:00) */
 export function fromISODate(s: string): Date {
@@ -51,14 +40,10 @@ export function fromISODate(s: string): Date {
   return new Date(y, m - 1, d);
 }
 
-export function addDays(s: string, days: number): string {
-  const d = fromISODate(s);
-  d.setDate(d.getDate() + days);
-  return toISODate(d);
-}
+export const addDays = (s: string, days: number): string => addDaysB(s, days);
 
 /** Montag der Woche als YYYY-MM-DD */
-export const weekKey = (s: string) => toISODate(startOfWeek(fromISODate(s)));
+export const weekKey = (s: string) => mondayOf(s);
 
 export function formatDay(s: string): string {
   const today = todayISO();

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, type Activity, type Nudge, type Profile, type Tab, type Workout } from '../lib/types';
-import { formatDay, formatNumber, relativeTime, startOfWeek, todayISO, toISODate } from '../lib/format';
+import { formatDay, formatNumber, relativeTime, todayISO, weekKey } from '../lib/format';
 import { resolveLayout, serializeLayout, type LayoutItem, type WidgetId } from '../lib/dashboard';
 import { dayRings, nextStep, plannedCount, closedCount, resolveHero, ringStreak, weekRings, type NextStep, type Ring, type RingId } from '../lib/rings';
 import { useRingData } from '../lib/useRingData';
@@ -87,7 +87,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
         .from('activities')
         .select('id', { count: 'exact', head: true })
         .eq('user_id', userId)
-        .gte('activity_date', toISODate(startOfWeek())),
+        .gte('activity_date', weekKey(todayISO())),
       supabase.from('nudges').select('*').eq('to_user_id', userId).is('read_at', null).order('created_at', { ascending: false }).limit(5),
       partnerId
         ? supabase.from('activities').select('*').eq('user_id', partnerId).order('activity_date', { ascending: false }).order('created_at', { ascending: false }).limit(3)

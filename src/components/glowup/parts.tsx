@@ -8,7 +8,6 @@ import {
   KIND_HINT,
   areaInfo,
   calendar,
-  dayResult,
   doneKey,
   summary,
   tasksOn,
@@ -387,9 +386,4 @@ export function SummaryView({ program, tl, tasks, done, reflections, today, user
       )}
     </div>
   );
-}
-
-/** Heutiges Ergebnis kompakt (für Kopf und Widget) */
-export function todayInfo(tasks: Task[], day: string, done: Set<string>) {
-  return dayResult(tasks, day, done);
 }

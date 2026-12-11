@@ -45,8 +45,19 @@ export function errorText(err: unknown): string {
     [/password should be at least/i, 'Das Passwort muss mindestens 6 Zeichen lang sein.'],
     [/signups not allowed/i, 'Neue Registrierungen sind deaktiviert.'],
     [/rate limit/i, 'Zu viele Versuche. Bitte warte kurz.'],
-    [/failed to fetch|network/i, 'Keine Verbindung. Bitte prüfe dein Internet.'],
+    [/failed to fetch|load failed|network/i, 'Keine Verbindung. Bitte prüfe dein Internet.'],
+    [/jwt expired|invalid jwt|refresh token/i, 'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.'],
+    [/duplicate key|already exists/i, 'Diesen Eintrag gibt es schon.'],
+    [/value too long/i, 'Der Text ist zu lang. Bitte kürze ihn.'],
+    [/check constraint|out of range|numeric field overflow/i, 'Ein Wert liegt außerhalb des erlaubten Bereichs. Bitte prüfe deine Eingabe.'],
+    [/invalid input syntax/i, 'Bitte gib eine gültige Zahl ein.'],
+    [/row-level security|permission denied/i, 'Dafür fehlt die Berechtigung.'],
+    [/timeout|timed out/i, 'Der Server antwortet gerade nicht. Bitte versuch es gleich noch einmal.'],
   ];
   for (const [re, text] of map) if (re.test(msg)) return text;
+  // Unbekannte technische Meldungen (Englisch) nicht anzeigen
+  if (/violates|relation|column|function|does not exist|null value|syntax|schema cache|^[A-Z]+\d+|unexpected|error/i.test(msg) && !/[äöüß]/i.test(msg)) {
+    return 'Das hat nicht geklappt. Bitte versuch es noch einmal.';
+  }
   return msg;
 }

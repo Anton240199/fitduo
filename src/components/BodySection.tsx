@@ -4,6 +4,7 @@ import { MEASURE_FIELDS, type BodyMeasurement, type MeasureKey, type Profile } f
 import { formatDay, formatNumber, formatShortDate, parseDecimal, todayISO } from '../lib/format';
 import WeightChart from './WeightChart';
 import { confirmDialog } from './ConfirmDialog';
+import { NBSP } from '../lib/text';
 
 type Field = 'weight' | MeasureKey;
 const ALL_FIELDS: { key: Field; label: string; unit: string }[] = [
@@ -46,7 +47,9 @@ export default function BodySection({ profile }: { profile: Profile }) {
     const patch: Record<string, number> = {};
     for (const f of ALL_FIELDS) {
       const v = parseDecimal(form[f.key]);
-      if (form[f.key].trim() && (v === null || v <= 0)) return setError(`${f.label}: bitte eine gültige Zahl eingeben.`);
+      if (form[f.key].trim() && (v === null || v <= 0)) return setError(`${f.label}: Bitte gib eine gültige Zahl ein.`);
+      const [lo, hi] = f.key === 'weight' ? [20, 400] : [10, 300];
+      if (v !== null && (v < lo || v > hi)) return setError(`${f.label}: Bitte einen Wert zwischen ${lo} und ${hi}${NBSP}${f.unit} eingeben.`);
       if (v !== null) patch[f.key] = v;
     }
     if (!Object.keys(patch).length) return setError('Bitte mindestens einen Wert eintragen.');
