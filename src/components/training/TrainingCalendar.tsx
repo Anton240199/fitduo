@@ -6,8 +6,10 @@ import { berlinDateOf } from '../../lib/strength';
 import { durationMinutes } from '../../lib/format';
 import Sheet from '../Sheet';
 
-const KIND_LABELS: Record<CalendarKind, string> = { training: 'Training', ruhetag: 'Ruhetag', termin: 'Termin' };
-const KIND_EMOJI: Record<CalendarKind, string> = { training: '🏋️', ruhetag: '🛌', termin: '📌' };
+const KIND_LABELS: Record<CalendarKind, string> = { training: 'Training', ruhetag: 'Ruhetag', termin: 'Termin', gemeinsam: 'Gemeinsam' };
+const KIND_EMOJI: Record<CalendarKind, string> = { training: '🏋️', ruhetag: '🛌', termin: '📌', gemeinsam: '👫' };
+/** Arten, die hier eingetragen werden – gemeinsame Termine entstehen im „Wir“-Tab */
+const ADD_KINDS: CalendarKind[] = ['training', 'ruhetag', 'termin'];
 
 const monthStart = (d: string) => `${d.slice(0, 7)}-01`;
 function shiftMonth(first: string, n: number): string {
@@ -36,7 +38,14 @@ export default function TrainingCalendar({ userId, plans, onStart }: Props) {
     const to = monthEnd(month);
     // Workouts: etwas großzügiger laden, Zuordnung zum Berliner Tag danach
     const [e, w] = await Promise.all([
-      supabase.from('calendar_events').select('*').eq('user_id', userId).gte('event_date', from).lte('event_date', to).order('created_at'),
+      // eigene Einträge + gemeinsame Termine, bei denen ich zugesagt habe
+      supabase
+        .from('calendar_events')
+        .select('*')
+        .or(`user_id.eq.${userId},and(invitee.eq.${userId},invite_status.eq.angenommen)`)
+        .gte('event_date', from)
+        .lte('event_date', to)
+        .order('created_at'),
       supabase
         .from('workouts')
         .select('*')
@@ -100,7 +109,7 @@ export default function TrainingCalendar({ userId, plans, onStart }: Props) {
             const hasDone = (info?.workouts.length ?? 0) > 0;
             const hasPlan = info?.events.some((e) => e.kind === 'training');
             const rest = info?.events.some((e) => e.kind === 'ruhetag');
-            const other = info?.events.some((e) => e.kind === 'termin');
+            const other = info?.events.some((e) => e.kind === 'termin' || e.kind === 'gemeinsam');
             const label = [
               formatDateB(d, { weekday: 'long', day: 'numeric', month: 'long' }),
               hasDone ? 'Training erledigt' : '',
@@ -238,7 +247,11 @@ function DaySheet({
                   {plan && day === today && info.workouts.length === 0 && (
                     <button className="btn small" onClick={() => onStart(plan)}>Starten</button>
                   )}
-                  <button className="icon-btn" disabled={busy} onClick={() => remove(e)} aria-label={`${e.title ?? KIND_LABELS[e.kind]} entfernen`}>✕</button>
+                  {e.kind === 'gemeinsam' ? (
+                    <span className="muted small">im „Wir“-Tab</span>
+                  ) : (
+                    <button className="icon-btn" disabled={busy} onClick={() => remove(e)} aria-label={`${e.title ?? KIND_LABELS[e.kind]} entfernen`}>✕</button>
+                  )}
                 </span>
               </div>
             );
@@ -249,7 +262,7 @@ function DaySheet({
 
       <div className="card-title">Eintragen</div>
       <div className="segmented">
-        {(Object.keys(KIND_LABELS) as CalendarKind[]).map((k) => (
+        {ADD_KINDS.map((k) => (
           <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
             {KIND_LABELS[k]}
           </button>

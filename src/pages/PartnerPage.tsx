@@ -1,4 +1,13 @@
 import { useEffect, useState } from 'react';
+import TogetherStreak from '../components/together/TogetherStreak';
+import SharedGoals from '../components/together/SharedGoals';
+import Challenges from '../components/together/Challenges';
+import SharedCalendar from '../components/together/SharedCalendar';
+import Bingo from '../components/together/Bingo';
+import { ReactionBar, useReactions } from '../components/together/Reactions';
+import { reminderDue, SHARED_TYPES, type SharedActivityType } from '../lib/together';
+import { berlinNowTime } from '../lib/useTogether';
+import type { CalendarEvent } from '../lib/types';
 import { supabase, errorText } from '../lib/supabase';
 import { PERSPECTIVE_LABELS, type Activity, type Profile, type ProgressPhoto } from '../lib/types';
 import { formatDay, formatMinutes, formatNumber, formatPercent, formatShortDate, relativeTime } from '../lib/format';
@@ -14,6 +23,7 @@ import {
 } from '../lib/activities';
 import { signedUrls } from '../lib/photos';
 import {
+  addDaysB,
   berlinToday,
   formatDateB,
   logMap,
@@ -30,6 +40,15 @@ interface Props {
   partner: Profile | null;
   userId: string;
 }
+
+type Section = 'uebersicht' | 'ziele' | 'challenges' | 'kalender' | 'bingo';
+const SECTIONS: { id: Section; label: string }[] = [
+  { id: 'uebersicht', label: 'Übersicht' },
+  { id: 'ziele', label: '🎯 Ziele' },
+  { id: 'challenges', label: '⚔️ Challenges' },
+  { id: 'kalender', label: '📆 Kalender' },
+  { id: 'bingo', label: '🎲 Bingo' },
+];
 
 const NUDGES = ['Los, ab zum Training! 💪', 'Ich war heute schon – du auch?', 'Kurzer Spaziergang zusammen?', 'Stolz auf dich!'];
 
@@ -51,6 +70,19 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [nudgeMsg, setNudgeMsg] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [section, setSection] = useState<Section>(() => {
+    try {
+      return (localStorage.getItem('wir-bereich') as Section) || 'uebersicht';
+    } catch {
+      return 'uebersicht';
+    }
+  });
+  const [myHabits, setMyHabits] = useState<Habit[]>([]);
+  const [myLogs, setMyLogs] = useState<HabitLog[]>([]);
+  const [forYouTick, setForYouTick] = useState(0);
+  const refreshForYou = () => setForYouTick((t) => t + 1);
+  const [forYou, setForYou] =useState<{ challenges: number; invites: CalendarEvent[]; reminders: CalendarEvent[] }>({ challenges: 0, invites: [], reminders: [] });
+  const reactions = useReactions(userId);
 
   useEffect(() => {
     if (!partner) return;
@@ -82,6 +114,67 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
       setUrls(await signedUrls(shared.map((p) => p.storage_path)));
     })();
   }, [userId, partner]);
+
+  // Eigene freigegebene Gewohnheiten (für Meilensteine im gemeinsamen Feed)
+  useEffect(() => {
+    (async () => {
+      const [hb, hl] = await Promise.all([
+        supabase.from('habits').select('*').eq('user_id', userId).eq('shared_with_partner', true).eq('archived', false),
+        supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).order('date').limit(10000),
+      ]);
+      if (hb.error || hl.error) return;
+      setMyHabits(hb.data as Habit[]);
+      setMyLogs(hl.data as HabitLog[]);
+    })();
+  }, [userId]);
+
+  // „Für dich“: offene Einladungen und fällige Erinnerungen (ohne Migration 009 einfach leer)
+  useEffect(() => {
+    if (!partner) return;
+    const today = berlinToday();
+    (async () => {
+      const [c, e] = await Promise.all([
+        supabase.from('challenges').select('id', { count: 'exact', head: true }).eq('opponent', userId).eq('status', 'eingeladen'),
+        supabase
+          .from('calendar_events')
+          .select('*')
+          .eq('kind', 'gemeinsam')
+          .is('done_at', null)
+          .gte('event_date', today)
+          .lte('event_date', addDaysB(today, 1))
+          .or(`user_id.eq.${userId},invitee.eq.${userId}`),
+      ]);
+      const evs = e.error ? [] : (e.data as CalendarEvent[]);
+      const invites = (await supabase
+        .from('calendar_events')
+        .select('*')
+        .eq('kind', 'gemeinsam')
+        .eq('invitee', userId)
+        .eq('invite_status', 'offen')
+        .gte('event_date', today)).data as CalendarEvent[] | null;
+      const now = berlinNowTime();
+      setForYou({
+        challenges: c.error ? 0 : c.count ?? 0,
+        invites: invites ?? [],
+        reminders: evs.filter(
+          (x) => (x.user_id === userId || x.invite_status === 'angenommen') && reminderDue(
+            { event_date: x.event_date, start_time: x.start_time ?? null, remind_min: x.remind_min ?? null, done_at: x.done_at ?? null, invite_status: x.invite_status ?? null },
+            today,
+            now,
+          ),
+        ),
+      });
+    })();
+  }, [userId, partner, section, forYouTick]);
+
+  function chooseSection(s: Section) {
+    setSection(s);
+    try {
+      localStorage.setItem('wir-bereich', s);
+    } catch {
+      /* egal */
+    }
+  }
 
   function chooseMetric(m: ChallengeMetric) {
     setMetric(m);
@@ -157,159 +250,222 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
   const myPoints = results.filter((r) => r.winner === 'me').length;
   const theirPoints = results.filter((r) => r.winner === 'partner').length;
   const lastWeek = results[results.length - 1];
-  const unit = metric === 'trainings' ? '' : ' min';
+  const unit = metric === 'trainings' ? '' : metric === 'km' ? ' km' : ' min';
   const leader = myWeek === theirWeek ? 'Gleichstand' : myWeek > theirWeek ? `${meName} führt` : `${pName} führt`;
   const maxWeek = Math.max(myWeek, theirWeek, 1);
 
-  // Feed: Aktivitäten + Meilensteine freigegebener Gewohnheiten, neueste zuerst
+  // Feed: Aktivitäten + Meilensteine freigegebener Gewohnheiten beider, neueste zuerst
   const today = berlinToday();
   type FeedItem =
-    | { kind: 'activity'; date: string; sort: string; a: Activity }
-    | { kind: 'milestone'; date: string; sort: string; key: string; value: number; text: string };
-  const feed: FeedItem[] = [
-    ...theirs.map((a): FeedItem => ({ kind: 'activity', date: a.activity_date, sort: a.created_at, a })),
-    ...partnerHabits.flatMap((h) =>
-      milestoneEvents(h, logMap(partnerLogs, h.id), today).map(
-        (e): FeedItem => ({ kind: 'milestone', date: e.date, sort: `${e.date}T23:59`, key: `${h.id}:${e.value}`, value: e.value, text: milestoneText(h, e.value) }),
+    | { kind: 'activity'; date: string; sort: string; key: string; owner: string; a: Activity }
+    | { kind: 'milestone'; date: string; sort: string; key: string; owner: string; value: number; text: string };
+  const milestones = (habits: Habit[], logs: HabitLog[], owner: string) =>
+    habits.flatMap((h) =>
+      milestoneEvents(h, logMap(logs, h.id), today).map(
+        (e): FeedItem => ({ kind: 'milestone', date: e.date, sort: `${e.date}T23:59`, key: `m:${h.id}:${e.value}`, owner, value: e.value, text: milestoneText(h, e.value) }),
       ),
-    ),
+    );
+  const feed: FeedItem[] = [
+    ...[...theirs, ...mine].map((a): FeedItem => ({ kind: 'activity', date: a.activity_date, sort: a.created_at, key: `a:${a.id}`, owner: a.user_id, a })),
+    ...milestones(partnerHabits, partnerLogs, partner.id),
+    ...milestones(myHabits, myLogs, userId),
   ].sort((x, y) => (x.date === y.date ? y.sort.localeCompare(x.sort) : y.date.localeCompare(x.date)));
+  const who = (owner: string) => (owner === userId ? meName : pName);
+  const pending = forYou.challenges + forYou.invites.length;
 
   return (
     <>
       <h1>Wir</h1>
-
-      <div className="card stack">
-        <div className="card-head">
-          <div className="card-title">Wochen-Challenge</div>
-          <span className="muted small">{leader}</span>
-        </div>
-        <div className="segmented">
-          <button className={metric === 'trainings' ? 'active' : ''} onClick={() => chooseMetric('trainings')}>Trainings</button>
-          <button className={metric === 'minuten' ? 'active' : ''} onClick={() => chooseMetric('minuten')}>Aktivminuten</button>
-        </div>
-        {[
-          { name: meName, value: myWeek },
-          { name: pName, value: theirWeek },
-        ].map((x) => (
-          <div key={x.name}>
-            <div className="card-head small">
-              <span>{x.name}</span>
-              <span>{formatNumber(x.value)}{unit}</span>
-            </div>
-            <div className="bar"><span style={{ width: `${(x.value / maxWeek) * 100}%` }} /></div>
-          </div>
+      <div className="chips scroll-x section-nav" role="tablist" aria-label="Bereiche">
+        {SECTIONS.map((s) => (
+          <button key={s.id} role="tab" aria-selected={section === s.id} className={section === s.id ? 'chip active' : 'chip'} onClick={() => chooseSection(s.id)}>
+            {s.label}
+            {s.id === 'challenges' && forYou.challenges > 0 && <span className="dot-badge" aria-label={`${forYou.challenges} neue Einladungen`}>{forYou.challenges}</span>}
+            {s.id === 'kalender' && forYou.invites.length > 0 && <span className="dot-badge" aria-label={`${forYou.invites.length} neue Einladungen`}>{forYou.invites.length}</span>}
+          </button>
         ))}
-        <div className="score">
-          <div><div className="stat-value">{myPoints}</div><div className="stat-label">{meName}</div></div>
-          <div className="muted">:</div>
-          <div><div className="stat-value">{theirPoints}</div><div className="stat-label">{pName}</div></div>
-        </div>
-        <p className="muted small">
-          Punktestand: gewonnene Wochen (Mo–So).
-          {lastWeek
-            ? ` Letzte Woche: ${lastWeek.winner === 'draw' ? 'Unentschieden' : `${lastWeek.winner === 'me' ? meName : pName} gewinnt`} (${formatNumber(lastWeek.me)}${unit} : ${formatNumber(lastWeek.partner)}${unit}).`
-            : ' Die erste Wertung gibt es nach dem ersten Sonntag.'}
-        </p>
       </div>
 
-      <div className="card">
-        <div className="card-title">Vergleich</div>
-        <table className="table">
-          <thead>
-            <tr>
-              <th />
-              <th>{meName}</th>
-              <th>{pName}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.label}>
-                <td>{r.label}</td>
-                <td>{r.me}</td>
-                <td>{r.partner}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="muted small">Gewicht nur als Veränderung in Prozent, keine absoluten Werte. Wochen-Streak zählt Wochen, in denen die eigenen Trainingstage erreicht wurden.</p>
-      </div>
+      {section === 'ziele' && <SharedGoals userId={userId} profile={profile} partner={partner} />}
+      {section === 'challenges' && <Challenges userId={userId} profile={profile} partner={partner} onChanged={refreshForYou} />}
+      {section === 'kalender' && <SharedCalendar userId={userId} partner={partner} onChanged={refreshForYou} />}
+      {section === 'bingo' && <Bingo userId={userId} partner={partner} />}
 
-      <div className="card stack">
-        <div className="card-title">{pName} anstupsen</div>
-        <div className="chips">
-          {NUDGES.map((m) => (
-            <button key={m} className="chip" disabled={sending} onClick={() => nudge(m)}>{m}</button>
-          ))}
-        </div>
-        {nudgeMsg && <p className="success small">{nudgeMsg}</p>}
-      </div>
+      {section === 'uebersicht' && (
+        <>
+          {(pending > 0 || forYou.reminders.length > 0) && (
+            <div className="card stack for-you">
+              <div className="card-title">Für dich</div>
+              {forYou.reminders.map((e) => (
+                <p key={e.id} className="small">
+                  🔔 {SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} {e.title || SHARED_TYPES[e.activity_type as SharedActivityType]?.label}{' '}
+                  {e.event_date === today ? 'heute' : 'morgen'}
+                  {e.start_time ? ` um ${e.start_time.slice(0, 5)} Uhr` : ''}
+                  {e.location ? ` · ${e.location}` : ''}
+                </p>
+              ))}
+              {forYou.challenges > 0 && (
+                <button className="btn secondary" onClick={() => chooseSection('challenges')}>
+                  ⚔️ {forYou.challenges} {forYou.challenges === 1 ? 'Einladung' : 'Einladungen'} zu Challenges ansehen
+                </button>
+              )}
+              {forYou.invites.length > 0 && (
+                <button className="btn secondary" onClick={() => chooseSection('kalender')}>
+                  📆 {forYou.invites.length} {forYou.invites.length === 1 ? 'Termin-Einladung' : 'Termin-Einladungen'} ansehen
+                </button>
+              )}
+            </div>
+          )}
 
-      <div className="card">
-        <div className="card-title">Gewohnheiten von {pName}</div>
-        {partnerHabits.length === 0 ? (
-          <p className="muted small">{pName} hat noch keine Gewohnheit freigegeben.</p>
-        ) : (
-          <ul className="plain partner-habits">
-            {partnerHabits.map((h) => {
-              const info = streakInfo(h, logMap(partnerLogs, h.id), today);
-              return (
-                <li key={h.id}>
-                  <span><span aria-hidden="true">{h.emoji}</span> {h.name}</span>
-                  <span className={info.current > 0 ? 'streak' : 'muted small'}>
-                    {info.current > 0 ? (
-                      <><span className="flame" aria-hidden="true">🔥</span><span className="streak-num">{info.current}</span><span className="muted small"> {habitUnit(h, info.current)}</span></>
-                    ) : info.freshStart ? 'Neuer Start 🌱' : 'startet gerade'}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <p className="muted small">Hier erscheinen nur Gewohnheiten, die {pName} für dich freigegeben hat.</p>
-      </div>
+          <TogetherStreak userId={userId} profile={profile} partner={partner} />
 
-      <div className="card">
-        <div className="card-title">Was {pName} zuletzt gemacht hat</div>
-        {feed.length === 0 ? (
-          <p className="muted small">Noch keine Aktivitäten.</p>
-        ) : (
-          <ul className="plain feed">
-            {feed.slice(0, 15).map((item) =>
-              item.kind === 'activity' ? (
-                <li key={item.a.id}>
-                  <span>
-                    <strong>{pName}:</strong> {item.a.type}, {formatMinutes(item.a.duration_min)}
-                    {item.a.distance_km ? `, ${formatNumber(Number(item.a.distance_km))} km` : ''}
-                  </span>
-                  <span className="muted small">{item.a.activity_date === item.a.created_at.slice(0, 10) ? relativeTime(item.a.created_at) : formatDay(item.a.activity_date)}</span>
-                </li>
-              ) : (
-                <li key={item.key} className="feed-milestone">
-                  <span>
-                    {item.value >= 30 ? '🏆' : '🔥'} <strong>{pName}:</strong> {item.text}
-                  </span>
-                  <span className="muted small">{item.date === today ? 'heute' : formatDateB(item.date)}</span>
-                </li>
-              ),
-            )}
-          </ul>
-        )}
-      </div>
-
-      {photos.length > 0 && (
-        <div className="card">
-          <div className="card-title">Von {pName} freigegebene Fotos</div>
-          <div className="photo-grid">
-            {photos.map((p) => (
-              <div key={p.id} className="thumb">
-                {urls[p.storage_path] ? <img src={urls[p.storage_path]} alt="" loading="lazy" /> : <span className="muted small">…</span>}
-                <span className="thumb-label">{formatShortDate(p.taken_on)} · {PERSPECTIVE_LABELS[p.perspective]}</span>
+          <div className="card stack">
+            <div className="card-head">
+              <div className="card-title">Wochen-Challenge</div>
+              <span className="muted small">{leader}</span>
+            </div>
+            <div className="segmented">
+              <button className={metric === 'trainings' ? 'active' : ''} onClick={() => chooseMetric('trainings')}>Trainings</button>
+              <button className={metric === 'minuten' ? 'active' : ''} onClick={() => chooseMetric('minuten')}>Minuten</button>
+              <button className={metric === 'km' ? 'active' : ''} onClick={() => chooseMetric('km')}>Kilometer</button>
+            </div>
+            {[
+              { name: meName, value: myWeek },
+              { name: pName, value: theirWeek },
+            ].map((x) => (
+              <div key={x.name}>
+                <div className="card-head small">
+                  <span>{x.name}</span>
+                  <span>{formatNumber(x.value)}{unit}</span>
+                </div>
+                <div className="bar"><span style={{ width: `${(x.value / maxWeek) * 100}%` }} /></div>
               </div>
             ))}
+            <div className="score">
+              <div><div className="stat-value">{myPoints}</div><div className="stat-label">{meName}</div></div>
+              <div className="muted">:</div>
+              <div><div className="stat-value">{theirPoints}</div><div className="stat-label">{pName}</div></div>
+            </div>
+            <p className="muted small">
+              Punktestand: gewonnene Wochen (Mo–So).
+              {lastWeek
+                ? ` Letzte Woche: ${lastWeek.winner === 'draw' ? 'Unentschieden' : `${lastWeek.winner === 'me' ? meName : pName} gewinnt`} (${formatNumber(lastWeek.me)}${unit} : ${formatNumber(lastWeek.partner)}${unit}).`
+                : ' Die erste Wertung gibt es nach dem ersten Sonntag.'}{' '}
+              Für faire Duelle mit eigenen Zielen: Bereich „Challenges“.
+            </p>
           </div>
-        </div>
+
+          <div className="card">
+            <div className="card-title">Vergleich</div>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th />
+                  <th>{meName}</th>
+                  <th>{pName}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <td>{r.label}</td>
+                    <td>{r.me}</td>
+                    <td>{r.partner}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted small">Gewicht nur als Veränderung in Prozent, keine absoluten Werte. Wochen-Streak zählt Wochen, in denen die eigenen Trainingstage erreicht wurden.</p>
+          </div>
+
+          <div className="card stack">
+            <div className="card-title">{pName} anstupsen</div>
+            <div className="chips">
+              {NUDGES.map((m) => (
+                <button key={m} className="chip" disabled={sending} onClick={() => nudge(m)}>{m}</button>
+              ))}
+            </div>
+            {nudgeMsg && <p className="success small">{nudgeMsg}</p>}
+          </div>
+
+          <div className="card">
+            <div className="card-title">Gewohnheiten von {pName}</div>
+            {partnerHabits.length === 0 ? (
+              <p className="muted small">{pName} hat noch keine Gewohnheit freigegeben.</p>
+            ) : (
+              <ul className="plain partner-habits">
+                {partnerHabits.map((h) => {
+                  const info = streakInfo(h, logMap(partnerLogs, h.id), today);
+                  return (
+                    <li key={h.id}>
+                      <span><span aria-hidden="true">{h.emoji}</span> {h.name}</span>
+                      <span className={info.current > 0 ? 'streak' : 'muted small'}>
+                        {info.current > 0 ? (
+                          <><span className="flame" aria-hidden="true">🔥</span><span className="streak-num">{info.current}</span><span className="muted small"> {habitUnit(h, info.current)}</span></>
+                        ) : info.freshStart ? 'Neuer Start 🌱' : 'startet gerade'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <p className="muted small">Hier erscheinen nur Gewohnheiten, die {pName} für dich freigegeben hat.</p>
+          </div>
+
+          <div className="card">
+            <div className="card-title">Was bei euch los war</div>
+            {reactions.error && <p className="error small">{reactions.error}</p>}
+            {feed.length === 0 ? (
+              <p className="muted small">Noch keine Aktivitäten.</p>
+            ) : (
+              <ul className="plain feed">
+                {feed.slice(0, 20).map((item) => (
+                  <li key={item.key} className={item.kind === 'milestone' ? 'feed-item feed-milestone' : 'feed-item'}>
+                    <div className="feed-main">
+                      {item.kind === 'activity' ? (
+                        <span>
+                          {item.a.shared_event_id ? '👫 ' : ''}
+                          <strong>{who(item.owner)}:</strong> {item.a.type}, {formatMinutes(item.a.duration_min)}
+                          {item.a.distance_km ? `, ${formatNumber(Number(item.a.distance_km))} km` : ''}
+                        </span>
+                      ) : (
+                        <span>
+                          {item.value >= 30 ? '🏆' : '🔥'} <strong>{who(item.owner)}:</strong> {item.text}
+                        </span>
+                      )}
+                      <span className="muted small">
+                        {item.kind === 'activity'
+                          ? item.a.activity_date === item.a.created_at.slice(0, 10)
+                            ? relativeTime(item.a.created_at)
+                            : formatDay(item.a.activity_date)
+                          : item.date === today
+                            ? 'heute'
+                            : formatDateB(item.date)}
+                      </span>
+                    </div>
+                    {reactions.available && (
+                      <ReactionBar targetKey={item.key} owner={item.owner} userId={userId} rows={reactions.rows} onReact={reactions.react} partnerName={pName} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {photos.length > 0 && (
+            <div className="card">
+              <div className="card-title">Von {pName} freigegebene Fotos</div>
+              <div className="photo-grid">
+                {photos.map((p) => (
+                  <div key={p.id} className="thumb">
+                    {urls[p.storage_path] ? <img src={urls[p.storage_path]} alt="" loading="lazy" /> : <span className="muted small">…</span>}
+                    <span className="thumb-label">{formatShortDate(p.taken_on)} · {PERSPECTIVE_LABELS[p.perspective]}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </>
   );

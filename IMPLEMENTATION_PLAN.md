@@ -103,9 +103,22 @@ Migration `008_ernaehrung.sql` (in Supabase ausgeführt; rein additiv).
 
 Bewusst offen / Grenzen: keine Live-Synchronisation (Einkaufsliste lädt beim Öffnen, Zurückkehren und per „Aktualisieren“); Mengen ohne erkennbare Einheit („1 Dose (400 g)“, „je 1 TL“) werden nicht verrechnet, sondern als Text übernommen; Rückgängig beim Entfernen erledigter Einträge legt sie als eigene Einträge wieder an; Wochentag-Auswahl im Sheet ist bei 320 px pro Tag nur 38 px breit (52 px hoch).
 
-### Phase 5 – Gemeinsam ⬜
+### Phase 5 – Gemeinsam ✅ (2026-12-11)
 
-Gemeinsame Ziele, individuelle Challenges (bestehende Wochen-Challenge erweitern), gemeinsamer Streak, Reaktionen im Feed, Fitness-Bingo, gemeinsamer Aktivitätskalender, Duell-Modus (normalisierte Zielerreichung).
+Migration `009_gemeinsam.sql` (in Supabase ausgeführt; additiv, bestehende Termine unverändert).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Migration 009 | ✅ | `calendar_events` um gemeinsame Termine erweitert (Art, Uhrzeit, Dauer, Ort, Einladung, Serie, Erinnerung; Guard-Trigger), `activities.shared_event_id`, `shared_goals`, `challenges` (Statuswechsel per Trigger geprüft, kein Löschen), `streak_requirements` (max. 3), `streak_pauses` (max. 4/Monat), `feed_reactions` (eine pro Eintrag), `bingo_cards`/`bingo_marks`; Funktionen `respond_calendar_invite`, `complete_shared_event`, `reopen_shared_event`, `together_status`, `daily_metrics` |
+| Logik + Tests | ✅ | `src/lib/together.ts`: Quellen-Summen (gemeinsame Termine einmal), Zielstatus, gemeinsamer Streak mit Pausen, Duell-Wertung (normalisiert, max. 100 %), Bingo-Linien, Reaktions-Aktion, Terminserien, Erinnerungen; 19 Tests in `src/lib/phase5.test.ts` (gesamt 109) |
+| Wochen-Challenge | ✅ | Bestehende Logik unverändert, zusätzlich Kilometer |
+| Übersicht / Feed | ✅ | „Für dich“, Streak-Karte, Feed beider Personen mit Reaktionen (optimistisch, bei Fehler zurückgesetzt), 👫 für gemeinsame Aktivitäten |
+| Ziele, Challenges, Duelle | ✅ | Anlegen per Sheet, Einladung annehmen/ablehnen/zurückziehen, Live-Stand, automatisches Ende mit Ergebnis, Feier einmalig, Abbrechen (Ziele mit Rückgängig), Verlauf |
+| Kalender | ✅ | Einladen, Zusagen/Absagen, Verschieben (setzt Einladung zurück), Löschen mit Rückgängig, Serien, Nachtragen/„Fiel aus“, Abschließen erzeugt Aktivitäten für alle Zusagen, Zurücknehmen bis 7 Tage; Termine auch im Trainingskalender |
+| Bingo | ✅ | Gemeinsame und persönliche Karte, Standardaufgaben, Felder anpassen, Linien/volle Karte mit Animation, Verlauf |
+| Getestet im Browser | ✅ | Zwei Testkonten (danach gelöscht): Streak-Anforderungen + Pausentag, Duell-Einladung → Annahme → Live-Stand, Einladung zum Spaziergang → Zusage → Abschluss (2 Aktivitäten) → Zurücknehmen (0), km-Ziel zählt den gemeinsamen Spaziergang einmal (5 + 3,5 = 8,5 km), Bingo-Spalte mit Animation, Partner hakt auf der gemeinsamen Karte mit ab, Reaktion setzen/wechseln/entfernen und beim Partner sichtbar, Negativtests (eigene Einladung annehmen → abgelehnt); 320/375/390/430 px ohne Überlauf oder zu kleine Ziele. **Nicht** auf einem echten iPhone getestet. |
+
+Bewusst offen / Grenzen: Erinnerungen nur in der App („Für dich“), Push folgt in Phase 8; keine Live-Synchronisation (Laden beim Öffnen/Zurückkehren); Streak-Anforderungen werden rückwirkend mit dem aktuellen Satz ausgewertet, der Streak beginnt erst, wenn beide Anforderungen haben; archivierte Gewohnheiten zählen in Ziel- und Duellwerten nicht mehr; Duell „Wochenziele“ rechnet X-mal-pro-Woche-Gewohnheiten anteilig auf Tage um; Zielfortschritt wird beim Öffnen berechnet (ein Ziel wird als erreicht markiert, sobald jemand den Bereich öffnet).
 
 ### Phase 6 – Glow-up-Modus ⬜
 
@@ -128,10 +141,14 @@ Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übe
 
 ## Nächster Schritt
 
-**Phase 5 – Gemeinsam**, beginnend mit:
-1. Bestehende Wochen-Challenge, Feed („Wir“-Tab), `weekly_challenges` und Anstupsen lesen
-2. Migration `009_gemeinsam.sql`: gemeinsame Ziele, Reaktionen im Feed, Bingo-Karten, Duell-Wertung
-3. Logik mit Tests: gemeinsamer Streak, normalisierte Zielerreichung fürs Duell, Bingo-Gewinnlinien
+**Phase 6 – Glow-up-Modus**, beginnend mit:
+1. Gewohnheiten, Routinen, Fotos und Aktivitäten als Bausteine sichten (keine parallele Erfassung)
+2. Migration `010_glowup.sql`: Programme (14/30/90 Tage), Teilnahme, Tagesaufgaben
+3. Logik mit Tests: Tagesplan, Fortschritt, Abschluss
+
+### Archiv: Phase 5 Start
+
+Phase 5 begann mit Migration 009 (vor dem UI ausgeführt), dann Logik + Tests, dann UI und Browser-Test mit zwei Testkonten.
 
 ### Archiv: Phase 4 Start
 

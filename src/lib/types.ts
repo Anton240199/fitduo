@@ -125,6 +125,8 @@ export interface Activity {
   run_type?: string | null;
   elevation_m?: number | null;
   avg_hr?: number | null;
+  // ab Migration 009: aus einem gemeinsamen Termin entstanden
+  shared_event_id?: string | null;
 }
 
 export interface ActivityType {
@@ -156,7 +158,7 @@ export interface Exercise {
 }
 
 // ab Migration 006
-export type CalendarKind = 'training' | 'ruhetag' | 'termin';
+export type CalendarKind = 'training' | 'ruhetag' | 'termin' | 'gemeinsam';
 export interface CalendarEvent {
   id: string;
   user_id: string;
@@ -166,6 +168,16 @@ export interface CalendarEvent {
   plan_id: string | null;
   note: string | null;
   created_at: string;
+  // ab Migration 009 (gemeinsamer Aktivitätskalender)
+  activity_type?: string | null;
+  start_time?: string | null;
+  duration_min?: number | null;
+  location?: string | null;
+  invitee?: string | null;
+  invite_status?: 'offen' | 'angenommen' | 'abgelehnt' | null;
+  done_at?: string | null;
+  series_id?: string | null;
+  remind_min?: number | null;
 }
 
 export const MEASURE_FIELDS = [

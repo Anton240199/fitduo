@@ -31,7 +31,13 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
   - **Wochen-Speiseplan** Mo–So mit Frühstück/Mittag/Abend/Snack, Rezept oder freiem Eintrag („Essen gehen“), Portionen, ca. kcal und Eiweiß pro Tag und Person, Entfernen mit Rückgängig. Der Plan des Partners lässt sich einblenden.
   - **Einkaufsliste** (gemeinsam): per Knopfdruck aus dem Wochenplan, Mengen auf die geplanten Portionen umgerechnet und gleiche Zutaten zusammengefasst (g/kg, ml/l, EL, TL, Stück …). Unklare Mengen bleiben als Text stehen. Gewürze/Öl landen unter „Vorrat prüfen“. Beide können ergänzen und abhaken; Erledigte entfernen mit Rückgängig.
   - **Rezept-Matching:** Karten wischen (oder ✕/♥ tippen). Ein Match gibt es nur, wenn beide ♥ gegeben haben; einzelne Swipes sieht der Partner nie.
-- **Wir:** Vergleich der letzten 7/30 Tage, Streaks, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge mit Punktestand, Aktivitäts-Feed (inkl. Meilensteinen freigegebener Gewohnheiten), freigegebene Fotos und Gewohnheiten mit Streak, „Anstupsen“
+- **Wir:** Bereiche Übersicht / Ziele / Challenges / Kalender / Bingo (Zähler zeigen offene Einladungen).
+  - **Übersicht:** „Für dich“ (Einladungen, fällige Erinnerungen), gemeinsamer Streak, Vergleich der letzten 7/30 Tage, Gewichtsveränderung in % (keine absoluten Werte), Wochen-Challenge (Trainings, Minuten oder Kilometer), Aktivitäts-Feed mit **Reaktionen** (❤️ 🔥 👏 💪 🎉, ein Tap, wechseln oder zurücknehmen, sofort sichtbar), freigegebene Fotos und Gewohnheiten, „Anstupsen“
+  - **Gemeinsame Ziele:** Titel, Zielwert, Zeitraum (Woche, Monat, bis Datum), Quelle (Trainings, km, Schritte, Gerichte aus dem Speiseplan, Spaziergänge, Gewohnheiten), optionale Belohnung. Fortschritt automatisch aus den vorhandenen Einträgen, mit Balken, Zeitmarke, Meilensteinen 25/50/75/100 %, Beitrag pro Person, Feier beim Erreichen und Verlauf.
+  - **Gemeinsamer Streak:** Jeder legt bis zu drei eigene Tagesanforderungen fest (Schrittziel, Trinkziel, Aktivität, Check-in, eine eigene Routine oder Gewohnheit). Der Streak wächst an Tagen, an denen beide alles erfüllt haben; der laufende Tag zählt nicht als verpasst, Pausentage (max. 4 pro Monat) unterbrechen nichts. Aktueller und längster Streak, Meilensteine, Verlauf, aufmunternde Neustart-Texte.
+  - **Challenges und Duelle:** persönlich, gemeinsam, Wettbewerb oder Duell, mit Einladung, Annehmen/Ablehnen, Live-Stand, Restzeit, Abbrechen, Ergebnis (auch Unentschieden), Belohnung und Verlauf. Duelle (3/7/14/30 Tage oder eigenes Enddatum) über Schrittziel, Trainingskonstanz, Gewohnheitsquote, Laufen, Trinkziel oder Wochenziele – fair, weil jeder an seinem eigenen Ziel gemessen wird (Ziel erreicht = gleich viele Punkte). Keine Duelle über Gewicht oder Kalorien.
+  - **Gemeinsamer Kalender:** Workout, Spaziergang, Wanderung, Laufen, Tennis, Radfahren, Kochen, Regeneration, Sonstiges, mit Datum, Uhrzeit, Dauer, Ort, Beschreibung, Einladung (Zusagen/Absagen), Verschieben, Wöchentlich wiederholen, Erinnerung in der App. Beim Abschließen entsteht für jeden Teilnehmer eine Aktivität (Kochen: keine), die in gemeinsamen Zielen nur **einmal** zählt; „Zurücknehmen“ entfernt sie wieder. Die Termine erscheinen auch im Trainingskalender.
+  - **Fitness-Bingo:** 4×4 pro Monat, gemeinsam oder persönlich, moderate Standardaufgaben, frei anpassbar (automatisch aus Daten oder per Tipp). Erkennt Reihen, Spalten und Diagonalen mit Animation, volle Karte extra, Verlauf der Vormonate.
 - **Profil:** über den runden Knopf mit deinem Anfangsbuchstaben oben rechts
 
 Helles, warmes Beige-Design mit Oliv als Akzent. Installierbar auf dem iPhone über „Zum Home-Bildschirm“.
@@ -109,7 +115,7 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
-| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
@@ -135,6 +141,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/006_krafttraining.sql`](supabase/migrations/006_krafttraining.sql) | 006 – Muskelgruppen/Equipment/Bewegung/Ort für exercises, Pause und Wiederholungsbereich für plan_exercises, Aufwärmsatz und RPE für sets, calendar_events |
 | [`supabase/migrations/007_laufen_schritte.sql`](supabase/migrations/007_laufen_schritte.sql) | 007 – Laufdetails für activities (duration_sec, run_type, elevation_m, avg_hr), Herkunft für steps, import_tokens, Funktionen create_import_token, revoke_import_token, import_steps |
 | [`supabase/migrations/008_ernaehrung.sql`](supabase/migrations/008_ernaehrung.sql) | 008 – user_recipes, meal_plan, shopping_items, recipe_swipes, Funktion recipe_matches, Storage-Bucket recipe-photos |
+| [`supabase/migrations/009_gemeinsam.sql`](supabase/migrations/009_gemeinsam.sql) | 009 – gemeinsame Termine in calendar_events (Art, Uhrzeit, Dauer, Ort, Einladung, Serie, Erinnerung), activities.shared_event_id, shared_goals, challenges, streak_requirements, streak_pauses, feed_reactions, bingo_cards, bingo_marks; Funktionen respond_calendar_invite, complete_shared_event, reopen_shared_event, together_status, daily_metrics |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -207,6 +214,15 @@ Voraussetzung ist die Erweiterung `pgcrypto` im Schema `extensions` (bei Supabas
 
 Rein additiv (neue Tabellen und ein privater Storage-Bucket mit max. 1 MB pro Foto); im Projekt bereits ausgeführt. Ohne die Migration zeigt der Tab „Rezepte“ weiter alle eingebauten Rezepte, die neuen Bereiche einen Hinweis.
 
+### Migration 009 ausführen (Gemeinsam)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/009_gemeinsam.sql` einfügen → **Run**.
+3. Beim Hinweis zu RLS → **Run and enable RLS** wählen.
+4. Am Ende zeigt das Ergebnis `calendar_cols 9 · policies 26 · functions 5`.
+
+Ergänzt `calendar_events` um neue Spalten (bestehende Termine bleiben unverändert) und legt neue Tabellen und Funktionen an. Statuswechsel bei Challenges und Einladungen prüft die Datenbank selbst (z. B. kann nur der Eingeladene annehmen). Im Projekt bereits ausgeführt. Ohne die Migration zeigen die neuen Bereiche im Tab „Wir“ einen Hinweis; der Rest läuft weiter.
+
 ### Krafttraining: wie gerechnet wird
 
 Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe Dienste:
@@ -232,7 +248,14 @@ Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe
 | Daten | Ich | Partner |
 | --- | --- | --- |
 | Aktivitäten, Pläne, Workouts, eigene Typen/Übungen, Schritte | lesen + schreiben | nur lesen |
-| Trainingskalender (geplante Trainings, Ruhetage, Termine) | lesen + schreiben | nur lesen (für den späteren gemeinsamen Kalender) |
+| Trainingskalender (geplante Trainings, Ruhetage, Termine) | lesen + schreiben | nur lesen |
+| Gemeinsame Termine | Ersteller bearbeitet, verschiebt, löscht | Eingeladene sagen zu/ab und schließen mit ab (nur über Datenbank-Funktionen) |
+| Gemeinsame Ziele, gemeinsame Bingo-Karte | gemeinsam: beide lesen und aktualisieren, löschen nur der Ersteller | gemeinsam |
+| Persönliche Bingo-Karte | lesen + schreiben | nur lesen |
+| Challenges und Duelle | beide lesen; Inhalt nach dem Anlegen unveränderlich, Status nach festen Regeln | beide lesen |
+| Streak-Anforderungen und Pausentage | lesen + schreiben | nur Bezeichnung und „heute erfüllt ja/nein“ – keine Werte |
+| Tageszahlen für Ziele/Duelle (`daily_metrics`) | nur lesen (berechnet) | nur Tageswerte: Schritte, Wasser, aktiv ja/nein, Lauf-km, Anzahl geplanter/erledigter Gewohnheiten – keine Namen |
+| Reaktionen im Feed | lesen + schreiben (eine pro Eintrag) | lesen |
 | Import-Schlüssel für Schritte | nur Hinweis (letzte 4 Zeichen), anlegen/widerrufen über die App | nichts |
 | Gewicht & Körpermaße | lesen + schreiben | nur die Veränderung in % (über `weight_change_percent`) |
 | Fortschrittsfotos | lesen + schreiben | nur Fotos mit Sichtbarkeit „Für Partner“ |
@@ -256,7 +279,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `009_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `010_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ### Schritte
 

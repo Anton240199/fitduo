@@ -18,7 +18,7 @@ export const DISTANCE_TYPES = ['Joggen', 'Radfahren', 'Schwimmen', 'Spazieren/Wa
 
 export const DURATION_PRESETS = [20, 30, 45, 60, 90];
 
-type Slim = Pick<Activity, 'activity_date' | 'duration_min'>;
+type Slim = Pick<Activity, 'activity_date' | 'duration_min'> & { distance_km?: number | string | null };
 
 /** Aktivitäten der letzten n Tage inkl. heute */
 export function inLastDays<T extends Slim>(list: T[], days: number): T[] {
@@ -63,9 +63,10 @@ export function weekStreak(list: Slim[], targetDays: number | null | undefined):
   return n;
 }
 
-export type ChallengeMetric = 'trainings' | 'minuten';
+export type ChallengeMetric = 'trainings' | 'minuten' | 'km';
 
 export function metricValue(list: Slim[], metric: ChallengeMetric): number {
+  if (metric === 'km') return Math.round(list.reduce((s, a) => s + (Number(a.distance_km) || 0), 0) * 10) / 10;
   return metric === 'trainings' ? list.length : totalMinutes(list);
 }
 
