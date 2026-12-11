@@ -122,11 +122,11 @@ function linkHint(s: RoutineStep, health: Health): string | null {
       return sp ? `${sp.name} (${sp.times[s.supplement_slot ?? 0] ?? ''})` : 'Supplement';
     }
     case 'water':
-      return `+${s.water_ml} ml Wasser`;
+      return `+${s.water_ml}\u00a0ml Wasser`;
     case 'checkin':
       return 'öffnet den Check-in';
     default:
-      return s.duration_min ? `${s.duration_min} min` : null;
+      return s.duration_min ? `${s.duration_min}\u00a0min` : null;
   }
 }
 
@@ -258,7 +258,7 @@ function RoutineEditor({ health, draft, onClose }: { health: Health; draft: Draf
       if (s.link === 'habit' && !s.habit_id) return setError(`„${s.title}“: Bitte eine Gewohnheit wählen.`);
       if (s.link === 'supplement' && !s.supplement_id) return setError(`„${s.title}“: Bitte ein Supplement wählen.`);
       const w = Number(s.water_ml);
-      if (s.link === 'water' && (!Number.isInteger(w) || w < 10 || w > 3000)) return setError(`„${s.title}“: Wassermenge 10–3000 ml.`);
+      if (s.link === 'water' && (!Number.isInteger(w) || w < 10 || w > 3000)) return setError(`„${s.title}“: Bitte eine Wassermenge zwischen 10 und 3000\u00a0ml eingeben.`);
     }
     setBusy(true);
     setError(null);
@@ -453,7 +453,7 @@ function RoutineGuide({ health, routine, onClose }: { health: Health; routine: R
         <div className="guide-body">
           <div className="milestone-emoji" aria-hidden="true">{p.complete ? '🎉' : routine.emoji}</div>
           <h2>{p.complete ? `${routine.name} geschafft!` : 'Ende erreicht'}</h2>
-          <p className="muted">{p.complete ? 'Stark – das zählt für deinen Routinen-Streak.' : `${p.total - p.done} Schritt(e) hast du übersprungen. Du kannst sie später noch abhaken.`}</p>
+          <p className="muted">{p.complete ? 'Stark – das zählt für deinen Routinen-Streak.' : p.total - p.done === 1 ? 'Einen Schritt hast du übersprungen. Du kannst ihn später noch abhaken.' : `${p.total - p.done} Schritte hast du übersprungen. Du kannst sie später noch abhaken.`}</p>
           <button className="btn" onClick={onClose}>Fertig</button>
           {!p.complete && <button className="btn secondary" onClick={() => setIndex(Math.max(0, steps.findIndex((s) => !stepDone(s, today, health.ctx))))}>Zu offenen Schritten</button>}
         </div>
@@ -465,7 +465,7 @@ function RoutineGuide({ health, routine, onClose }: { health: Health; routine: R
           {step.duration_min && (
             <div className="guide-timer">
               {left === null ? (
-                <button className="btn secondary" onClick={() => { setNow(Date.now()); setEndAt(Date.now() + step.duration_min! * 60000); }}>⏱ {step.duration_min} min starten</button>
+                <button className="btn secondary" onClick={() => { setNow(Date.now()); setEndAt(Date.now() + step.duration_min! * 60000); }}>⏱ {step.duration_min}&nbsp;min starten</button>
               ) : (
                 <div className={`timer-value${left === 0 ? ' over' : ''}`} aria-live="polite">
                   {left === 0 ? 'Zeit um ✓' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}

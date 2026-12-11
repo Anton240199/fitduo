@@ -132,7 +132,7 @@ export function useHealth(userId: string) {
   }
 
   const patch = (fn: (d: HealthData) => HealthData) => setData(fn);
-  const fail = (e: unknown) => setError(`Konnte nicht speichern: ${errorText(e)}`);
+  const fail = (e: unknown) => setError(`Speichern hat nicht geklappt: ${errorText(e)}`);
 
   // ---------- Wasser ----------
   async function addWater(amount_ml: number, drink: Drink = 'wasser', date = today, routine_step_id: string | null = null) {

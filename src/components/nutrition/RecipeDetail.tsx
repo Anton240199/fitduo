@@ -75,7 +75,7 @@ export default function RecipeDetail({ recipe: r, userId, partner, fit, isFav, p
           <div className="stat-label">kcal pro Portion</div>
         </div>
         <div className="stat">
-          <div className="stat-value">{r.protein_g !== null ? `ca. ${r.protein_g} g` : '–'}</div>
+          <div className="stat-value">{r.protein_g !== null ? `ca. ${r.protein_g}\u00a0g` : '–'}</div>
           <div className="stat-label">Eiweiß pro Portion</div>
         </div>
       </div>

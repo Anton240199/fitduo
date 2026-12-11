@@ -83,7 +83,7 @@ export default function TaskPicker({ userId, areas, chosen, count, onAdd, onRemo
   return (
     <div className="stack">
       <p className="muted small">
-        {count} von {MAX_TASKS} Aufgaben. Lieber wenige, die du wirklich schaffst – ein Tag gilt ab 80 % als geschafft.
+        {count} von {MAX_TASKS} Aufgaben. Lieber wenige, die du wirklich schaffst – ein Tag gilt ab 80&nbsp;% als geschafft.
       </p>
 
       <div className="stack">

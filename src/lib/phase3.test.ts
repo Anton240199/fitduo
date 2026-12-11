@@ -82,7 +82,7 @@ describe('Rekorde nur aus echten Distanzen', () => {
     expect(r.longest?.km).toBe(10);
     expect(r.fastestPace?.pace).toBeCloseTo(300, 0); // 7 km in 35 min
   });
-  it('wertet die Pace erst ab 3 km', () => {
+  it('wertet die Pace erst ab 3\u00a0km', () => {
     const r = runRecords([run('2026-11-01', 1, 240), run('2026-11-02', 5, 1650)]);
     expect(r.fastestPace?.pace).toBe(330);
     expect(r.distances['1k']?.sec).toBe(240);
@@ -96,7 +96,7 @@ describe('Rekorde nur aus echten Distanzen', () => {
     const first = run('2026-11-01', 5, 1650);
     expect(newRunRecords([], first)).toEqual([]);
     const faster = run('2026-11-03', 5, 1600);
-    expect(newRunRecords([first], faster)).toEqual(['Schnellste 5 km', 'Schnellste Pace']);
+    expect(newRunRecords([first], faster)).toEqual(['Schnellste 5\u00a0km', 'Schnellste Pace']);
     const longer = run('2026-11-04', 8, 2800);
     expect(newRunRecords([first, faster], longer)).toEqual(['Längster Lauf']);
     const slow = run('2026-11-05', 5, 1700);
@@ -105,7 +105,7 @@ describe('Rekorde nur aus echten Distanzen', () => {
   it('vergleicht einen bearbeiteten Lauf nicht mit sich selbst', () => {
     const a = run('2026-11-01', 5, 1650);
     const b = run('2026-11-02', 5, 1700);
-    expect(newRunRecords([a, b], { ...b, duration_sec: 1600 })).toContain('Schnellste 5 km');
+    expect(newRunRecords([a, b], { ...b, duration_sec: 1600 })).toContain('Schnellste 5\u00a0km');
   });
   it('nutzt die Minuten, wenn keine genaue Zeit da ist', () => {
     const r = runRecords([run('2026-11-01', 5, null, 28)]);

@@ -74,10 +74,10 @@ const entry = (over: Partial<PlanEntry>): PlanEntry => ({
 
 describe('Mengen lesen', () => {
   it('liest Gewicht und Volumen und rechnet um', () => {
-    expect(parseAmount('80 g')).toEqual({ qty: 80, unit: 'g' });
-    expect(parseAmount('1,5 kg')).toEqual({ qty: 1500, unit: 'g' });
-    expect(parseAmount('150 ml')).toEqual({ qty: 150, unit: 'ml' });
-    expect(parseAmount('0.5 l')).toEqual({ qty: 500, unit: 'ml' });
+    expect(parseAmount('80\u00a0g')).toEqual({ qty: 80, unit: 'g' });
+    expect(parseAmount('1,5\u00a0kg')).toEqual({ qty: 1500, unit: 'g' });
+    expect(parseAmount('150\u00a0ml')).toEqual({ qty: 150, unit: 'ml' });
+    expect(parseAmount('0.5\u00a0l')).toEqual({ qty: 500, unit: 'ml' });
     expect(parseAmount('200g')).toEqual({ qty: 200, unit: 'g' });
   });
   it('liest Löffel, Stück und Brüche', () => {
@@ -91,16 +91,16 @@ describe('Mengen lesen', () => {
   });
   it('gibt bei Zusatztext null zurück (nicht zusammenfassbar)', () => {
     expect(parseAmount('')).toBeNull();
-    expect(parseAmount('1 Dose (400 g)')).toBeNull();
+    expect(parseAmount('1 Dose (400\u00a0g)')).toBeNull();
     expect(parseAmount('1 kleine')).toBeNull();
     expect(parseAmount('je 1 TL')).toBeNull();
     expect(parseAmount('2–3')).toBeNull();
-    expect(parseAmount('60 g (ca. 6 EL)')).toBeNull();
+    expect(parseAmount('60\u00a0g (ca. 6 EL)')).toBeNull();
   });
   it('formatiert Mengen lesbar', () => {
-    expect(formatQuantity({ qty: 1500, unit: 'g' })).toBe('1,5 kg');
-    expect(formatQuantity({ qty: 112.5, unit: 'g' })).toBe('113 g');
-    expect(formatQuantity({ qty: 1000, unit: 'ml' })).toBe('1 l');
+    expect(formatQuantity({ qty: 1500, unit: 'g' })).toBe('1,5\u00a0kg');
+    expect(formatQuantity({ qty: 112.5, unit: 'g' })).toBe('113\u00a0g');
+    expect(formatQuantity({ qty: 1000, unit: 'ml' })).toBe('1\u00a0l');
     expect(formatQuantity({ qty: 0.5, unit: 'tl' })).toBe('½ TL');
     expect(formatQuantity({ qty: 1.5, unit: 'el' })).toBe('1½ EL');
     expect(formatQuantity({ qty: 3, unit: 'stk' })).toBe('3');
@@ -112,24 +112,24 @@ describe('Mengen lesen', () => {
 describe('Einkaufsliste', () => {
   it('fasst gleiche Zutaten über Rezepte zusammen und rechnet Einheiten um', () => {
     const list = buildShoppingList([
-      { name: 'Haferflocken', amount: '80 g', factor: 1 },
-      { name: 'haferflocken', amount: '1 kg', factor: 1 },
-      { name: 'Milch', amount: '150 ml', factor: 2 },
-      { name: 'Milch', amount: '0,8 l', factor: 1 },
+      { name: 'Haferflocken', amount: '80\u00a0g', factor: 1 },
+      { name: 'haferflocken', amount: '1\u00a0kg', factor: 1 },
+      { name: 'Milch', amount: '150\u00a0ml', factor: 2 },
+      { name: 'Milch', amount: '0,8\u00a0l', factor: 1 },
       { name: 'Eier', amount: '2', factor: 1 },
       { name: 'Eier', amount: '3', factor: 1 },
     ]);
-    expect(list.find((e) => e.key === 'haferflocken')?.amount).toBe('1,08 kg');
-    expect(list.find((e) => e.key === 'milch')?.amount).toBe('1,1 l');
+    expect(list.find((e) => e.key === 'haferflocken')?.amount).toBe('1,08\u00a0kg');
+    expect(list.find((e) => e.key === 'milch')?.amount).toBe('1,1\u00a0l');
     expect(list.find((e) => e.key === 'eier')?.amount).toBe('5');
   });
   it('behält nicht lesbare Mengen als Text und skaliert sie sichtbar', () => {
     const list = buildShoppingList([
-      { name: 'stückige Tomaten', amount: '1 Dose (400 g)', factor: 2 },
-      { name: 'stückige Tomaten', amount: '200 g', factor: 1 },
+      { name: 'stückige Tomaten', amount: '1 Dose (400\u00a0g)', factor: 2 },
+      { name: 'stückige Tomaten', amount: '200\u00a0g', factor: 1 },
       { name: 'Zucchini', amount: '1 kleine', factor: 1.5 },
     ]);
-    expect(list.find((e) => e.key === 'stückige tomaten')?.amount).toBe('200 g + 2 × 1 Dose (400 g)');
+    expect(list.find((e) => e.key === 'stückige tomaten')?.amount).toBe('200\u00a0g + 2 × 1 Dose (400\u00a0g)');
     expect(list.find((e) => e.key === 'zucchini')?.amount).toBe('1 kleine (×1,5)');
   });
   it('ignoriert Klammerzusätze beim Vergleich und sortiert Vorrat ans Ende', () => {
@@ -153,14 +153,14 @@ describe('Einkaufsliste', () => {
   });
   it('skaliert nach geplanten Portionen', () => {
     const recipes = new Map<string, AnyRecipe>([
-      ['oats', fromBuiltin(builtin('oats', { ingredients: [{ amount: '80 g', name: 'Haferflocken' }] }))],
-      ['u:1', fromUser(own('1', 'me', { servings: 4, ingredients: [{ amount: '400 g', name: 'Haferflocken' }] }))],
+      ['oats', fromBuiltin(builtin('oats', { ingredients: [{ amount: '80\u00a0g', name: 'Haferflocken' }] }))],
+      ['u:1', fromUser(own('1', 'me', { servings: 4, ingredients: [{ amount: '400\u00a0g', name: 'Haferflocken' }] }))],
     ]);
     const lines = planShoppingLines(
       [entry({ recipe_id: 'oats', servings: 4 }), entry({ user_recipe_id: '1', servings: 2 }), entry({ title: 'Essen gehen' })],
       recipes,
     );
-    expect(buildShoppingList(lines)[0].amount).toBe('360 g'); // 160 g + 200 g
+    expect(buildShoppingList(lines)[0].amount).toBe('360\u00a0g'); // 160 g + 200 g
   });
 });
 
@@ -182,6 +182,8 @@ describe('Rezepte und Speiseplan', () => {
   });
   it('zerlegt Freitext-Zutaten', () => {
     expect(parseIngredientLine('200 g Mehl')).toEqual({ amount: '200 g', name: 'Mehl' });
+    // Kopierter Text mit geschütztem Leerzeichen wird genauso erkannt
+    expect(parseIngredientLine('200\u00a0g Mehl')).toEqual({ amount: '200 g', name: 'Mehl' });
     expect(parseIngredientLine('2 EL Olivenöl')).toEqual({ amount: '2 EL', name: 'Olivenöl' });
     expect(parseIngredientLine('3 Eier')).toEqual({ amount: '3', name: 'Eier' });
     expect(parseIngredientLine('½ TL Salz')).toEqual({ amount: '½ TL', name: 'Salz' });

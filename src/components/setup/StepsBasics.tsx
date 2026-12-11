@@ -105,9 +105,9 @@ export function ProfilStep({ profile, userId, updateProfile, register, weight, o
             <input inputMode="numeric" value={birthYear} onChange={(e) => setBirthYear(e.target.value)} placeholder="z. B. 1995" aria-invalid={yearBad} />
           </label>
         </div>
-        {(heightBad || yearBad) && <p className="error small">Bitte prüfe {heightBad ? 'die Größe (120–230 cm)' : ''}{heightBad && yearBad ? ' und ' : ''}{yearBad ? `das Geburtsjahr (1920–${thisYear - 14})` : ''}.</p>}
+        {(heightBad || yearBad) && <p className="error small">Bitte prüfe {heightBad ? 'die Größe (120–230\u00a0cm)' : ''}{heightBad && yearBad ? ' und ' : ''}{yearBad ? `das Geburtsjahr (1920–${thisYear - 14})` : ''}.</p>}
         <Stepper label="Aktuelles Gewicht" unit="kg" value={kg} onChange={setKg} step={0.5} min={30} max={300} placeholder="72,5" decimal />
-        {kgBad && <p className="error small">Bitte ein Gewicht zwischen 30 und 300 kg eingeben.</p>}
+        {kgBad && <p className="error small">Bitte ein Gewicht zwischen 30 und 300&nbsp;kg eingeben.</p>}
         <p className="muted small">Wird als Startpunkt in deinem Verlauf gespeichert. Nur du siehst es.</p>
         <ChipPick
           label="Geschlecht (nur für den Kalorien-Richtwert)"
@@ -238,7 +238,7 @@ export function ErnaehrungStep({ profile, updateProfile, register, weight, goTo 
           </div>
         )}
         <Stepper label="Kalorienziel pro Tag" unit="kcal" value={kcal} onChange={setKcal} step={50} min={1200} max={5000} placeholder="2.200" />
-        {kcalLow && <p className="setup-hint" role="status">💡 Unter 1.200 kcal am Tag ist auf Dauer zu wenig. Sprich so ein Ziel bitte mit einer Ärztin oder einem Arzt ab.</p>}
+        {kcalLow && <p className="setup-hint" role="status">💡 Unter 1.200&nbsp;kcal am Tag ist auf Dauer zu wenig. Sprich so ein Ziel bitte mit einer Ärztin oder einem Arzt ab.</p>}
       </div>
 
       <div className="card stack">
@@ -265,7 +265,7 @@ export function ErnaehrungStep({ profile, updateProfile, register, weight, goTo 
                 Richtwert übernehmen: {fmt.g(g.carbs.value)} Kohlenhydrate, {fmt.g(g.fat.value)} Fett
               </button>
             )}
-            {g.carbs && <p className="muted small">Fett etwa 30 % der Kalorien, der Rest nach Eiweiß als Kohlenhydrate.</p>}
+            {g.carbs && <p className="muted small">Fett etwa 30&nbsp;% der Kalorien, der Rest nach Eiweiß als Kohlenhydrate.</p>}
             <div className="grid-2">
               <label className="setup-field">
                 Kohlenhydrate (g)
@@ -514,12 +514,12 @@ export function TrainingStep({ profile, userId, updateProfile, register }: StepP
               setRepMax(String(sug.repMax));
             }}
           >
-            Vorschlag übernehmen: {sug.repMin}–{sug.repMax} Wdh., {fmt.rest(sug.rest)} Pause
+            Vorschlag übernehmen: {sug.repMin}–{sug.repMax}&nbsp;Wdh., {fmt.rest(sug.rest)} Pause
           </button>
         )}
         <ChipPick
           label="Gewichtsschritte"
-          options={WEIGHT_STEPS.map((w) => ({ value: w, label: `${String(w).replace('.', ',')} kg` }))}
+          options={WEIGHT_STEPS.map((w) => ({ value: w, label: `${String(w).replace('.', ',')}\u00a0kg` }))}
           selected={wstep ? [wstep] : []}
           onToggle={(w) => setWstep(w)}
         />

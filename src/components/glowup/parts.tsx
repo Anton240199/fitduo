@@ -19,6 +19,7 @@ import {
   type Reflection,
   type Task,
 } from '../../lib/glowup';
+import { count } from '../../lib/text';
 
 const R = 24;
 const C = 2 * Math.PI * R;
@@ -117,7 +118,7 @@ export function ProgramCalendar({ tl, pauses, tasks, done, today }: { tl: Progra
                 key={c.date}
                 role="gridcell"
                 className={`gcal-cell ${c.state}${c.today ? ' today' : ''}`}
-                aria-label={c.state === 'aussen' ? undefined : `${formatDateB(c.date, { day: 'numeric', month: 'long' })}: ${CELL_LABEL[c.state]}${c.pct && c.state !== 'zukunft' ? `, ${c.pct} %` : ''}`}
+                aria-label={c.state === 'aussen' ? undefined : `${formatDateB(c.date, { day: 'numeric', month: 'long' })}: ${CELL_LABEL[c.state]}${c.pct && c.state !== 'zukunft' ? `, ${c.pct}\u00a0%` : ''}`}
               >
                 {c.state === 'aussen' ? '' : c.state === 'pause' ? '⏸' : Number(c.date.slice(8))}
               </span>
@@ -127,7 +128,7 @@ export function ProgramCalendar({ tl, pauses, tasks, done, today }: { tl: Progra
       </div>
       <div className="gcal-legend muted small">
         <span><i className="gcal-dot voll" /> alles</span>
-        <span><i className="gcal-dot gut" /> geschafft (≥ 80 %)</span>
+        <span><i className="gcal-dot gut" /> geschafft (≥ 80&nbsp;%)</span>
         <span><i className="gcal-dot teil" /> teilweise</span>
         <span><i className="gcal-dot pause" /> Pause</span>
       </div>
@@ -279,7 +280,7 @@ export function PhotoPickSheet({ title, photos, urls, selected, onPick, onClose 
   return (
     <Sheet title={title} onClose={onClose} busy={busy}>
       <div className="stack">
-        <p className="muted small">Aus deinen Fortschrittsfotos. Sie bleiben privat, außer du hast sie dort für deinen Partner freigegeben.</p>
+        <p className="muted small">Aus deinen Fortschrittsfotos. Sie bleiben privat, außer du hast sie dort freigegeben.</p>
         <div className="photo-pick-grid">
           {photos.map((p) => (
             <button key={p.id} className={`photo-pick${selected === p.id ? ' on' : ''}`} aria-pressed={selected === p.id} disabled={busy} onClick={() => pick(p.id)}>
@@ -319,7 +320,7 @@ export function SummaryView({ program, tl, tasks, done, reflections, today, user
       <p className="muted small">
         {formatDateB(tl.days[0] ?? program.start_date)} – {formatDateB(last)}
         {program.status === 'beendet' ? ' · vorzeitig beendet' : ''}
-        {tl.pausedDays ? ` · ${tl.pausedDays} Pausentage` : ''}
+        {tl.pausedDays ? ` · ${count(tl.pausedDays, 'Pausentag', 'Pausentage')}` : ''}
       </p>
       <div className="stats three">
         <div className="stat">
@@ -347,7 +348,7 @@ export function SummaryView({ program, tl, tasks, done, reflections, today, user
             <div key={a.area}>
               <div className="row between small">
                 <span>{areaInfo(a.area).emoji} {areaInfo(a.area).label}</span>
-                <span>{a.rate} %</span>
+                <span>{a.rate}&nbsp;%</span>
               </div>
               <div className="bar"><span style={{ width: `${a.rate}%` }} /></div>
             </div>

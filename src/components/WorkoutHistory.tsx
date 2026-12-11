@@ -72,8 +72,8 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
               <div>
                 <div className="card-title">{w.plan_name ?? 'Workout'}</div>
                 <div className="muted small">
-                  {formatDate(w.started_at)} · {sets.length} Sätze{mins ? ` · ${mins} Min.` : ''}
-                  {volume > 0 ? ` · ${formatNumber(Math.round(volume))} kg` : ''}
+                  {formatDate(w.started_at)} · {sets.length} Sätze{mins ? ` · ${mins}\u00a0Min.` : ''}
+                  {volume > 0 ? ` · ${formatNumber(Math.round(volume))}\u00a0kg` : ''}
                 </div>
               </div>
               <span className="chevron">{isOpen ? '▴' : '▾'}</span>

@@ -148,7 +148,7 @@ export default function NotificationBell({ onOpen, onSettings, shifted }: Props)
               ))}
             </ul>
           )}
-          <button className="btn secondary" onClick={() => { setOpen(false); onSettings(); }}>Einstellungen für Benachrichtigungen</button>
+          <button className="btn secondary" onClick={() => { setOpen(false); onSettings(); }}>Einstellungen für Mitteilungen</button>
         </Sheet>
       )}
 

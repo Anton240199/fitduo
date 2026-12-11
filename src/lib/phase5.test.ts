@@ -116,7 +116,7 @@ describe('Gemeinsamer Streak', () => {
 });
 
 describe('Duell: normalisierte Zielerreichung', () => {
-  it('Schrittziel erreicht = 100 % für beide, egal wie hoch das Ziel ist', () => {
+  it('Schrittziel erreicht = 100\u00a0% für beide, egal wie hoch das Ziel ist', () => {
     const me = [metric(A, 'd1', { steps: 12000, steps_goal: 10000 }), metric(A, 'd2', { steps: 10000, steps_goal: 10000 })];
     const partner = [metric(B, 'd1', { steps: 6000, steps_goal: 6000 }), metric(B, 'd2', { steps: 7000, steps_goal: 6000 })];
     expect(duelScore('schritte', me)).toBe(100);

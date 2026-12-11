@@ -282,7 +282,7 @@ export function SummaryStep({ profile, userId, state, register, goTo, weight }: 
     {
       id: 'training',
       lines: [
-        ['Tage', dash(p.training_weekdays?.length ? p.training_weekdays.map((d) => WEEKDAYS[d - 1]).join(', ') : p.training_days_per_week && `${p.training_days_per_week} pro Woche`)],
+        ['Tage', dash(p.training_weekdays?.length ? p.training_weekdays.map((d) => WEEKDAYS[d - 1]).join(', ') : p.training_days_per_week && `${p.training_days_per_week}× pro Woche`)],
         ['Ort', dash(p.training_place && PLACE_LABELS[p.training_place])],
         ['Wdh. / Pause', dash(p.rep_min_default && p.rep_max_default && `${p.rep_min_default}–${p.rep_max_default}${p.rest_seconds_default ? ` · ${fmt.rest(p.rest_seconds_default)}` : ''}`)],
       ],

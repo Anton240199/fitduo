@@ -91,9 +91,9 @@ export interface RecordDistance {
 }
 
 export const RECORD_DISTANCES: RecordDistance[] = [
-  { key: '1k', km: 1, label: '1 km' },
-  { key: '5k', km: 5, label: '5 km' },
-  { key: '10k', km: 10, label: '10 km' },
+  { key: '1k', km: 1, label: '1\u00a0km' },
+  { key: '5k', km: 5, label: '5\u00a0km' },
+  { key: '10k', km: 10, label: '10\u00a0km' },
   { key: 'hm', km: 21.0975, label: 'Halbmarathon' },
   { key: 'm', km: 42.195, label: 'Marathon' },
 ];

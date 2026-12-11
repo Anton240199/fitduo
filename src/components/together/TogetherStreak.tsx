@@ -314,7 +314,7 @@ function RequirementsSheet({
   return (
     <Sheet title="Gemeinsamer Streak" onClose={onClose} busy={busy}>
       <div className="card-title">Deine Tagesanforderungen ({mine.length}/3)</div>
-      <p className="muted small">Dein Partner sieht nur die Bezeichnung und ob sie heute erfüllt ist – keine Werte.</p>
+      <p className="muted small">Die andere Person sieht nur die Bezeichnung und ob sie heute erfüllt ist – keine Werte.</p>
       <ul className="plain">
         {mine.map((r) => (
           <li key={r.id} className="row between">

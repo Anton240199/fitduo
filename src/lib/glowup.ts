@@ -111,23 +111,23 @@ export interface Suggestion {
 
 export const SUGGESTIONS: Suggestion[] = [
   { area: 'fitness', title: 'Training oder Aktivität', emoji: '💪', kind: 'aktivitaet', days: [1, 3, 5] },
-  { area: 'fitness', title: '10 Min Mobility', emoji: '🤸', kind: 'eigen', days: [2, 4, 6] },
+  { area: 'fitness', title: '10\u00a0Minuten Mobility', emoji: '🤸', kind: 'eigen', days: [2, 4, 6] },
   { area: 'bewegung', title: 'Schrittziel erreichen', emoji: '👟', kind: 'schritte', days: ALL_DAYS },
-  { area: 'bewegung', title: '10 Min an die frische Luft', emoji: '🌳', kind: 'eigen', days: ALL_DAYS },
+  { area: 'bewegung', title: '10\u00a0Minuten an die frische Luft', emoji: '🌳', kind: 'eigen', days: ALL_DAYS },
   { area: 'ernaehrung', title: 'Trinkziel erreichen', emoji: '💧', kind: 'wasser', days: ALL_DAYS },
   { area: 'ernaehrung', title: 'Gemüse zu jeder Hauptmahlzeit', emoji: '🥦', kind: 'eigen', days: ALL_DAYS },
   { area: 'ernaehrung', title: 'Selbst gekocht', emoji: '🍳', kind: 'eigen', days: [1, 3, 5, 7] },
-  { area: 'schlaf', title: 'Vor 23 Uhr im Bett', emoji: '😴', kind: 'eigen', days: [7, 1, 2, 3, 4] },
-  { area: 'schlaf', title: '30 Min vor dem Schlafen kein Handy', emoji: '📵', kind: 'eigen', days: ALL_DAYS },
+  { area: 'schlaf', title: 'Vor 23\u00a0Uhr im Bett', emoji: '😴', kind: 'eigen', days: [7, 1, 2, 3, 4] },
+  { area: 'schlaf', title: '30\u00a0Minuten vor dem Schlafen kein Handy', emoji: '📵', kind: 'eigen', days: ALL_DAYS },
   { area: 'hautpflege', title: 'Morgens pflegen und Sonnenschutz', emoji: '🧴', kind: 'eigen', days: ALL_DAYS },
   { area: 'hautpflege', title: 'Abends abschminken und pflegen', emoji: '🌙', kind: 'eigen', days: ALL_DAYS },
   { area: 'lesen', title: '10 Seiten lesen', emoji: '📖', kind: 'eigen', days: ALL_DAYS },
-  { area: 'regeneration', title: '10 Min dehnen', emoji: '🧘', kind: 'eigen', days: ALL_DAYS },
+  { area: 'regeneration', title: '10\u00a0Minuten dehnen', emoji: '🧘', kind: 'eigen', days: ALL_DAYS },
   { area: 'regeneration', title: 'Ruhetag bewusst genießen', emoji: '🛋️', kind: 'eigen', days: [7] },
-  { area: 'entwicklung', title: '15 Min Neues lernen', emoji: '🌱', kind: 'eigen', days: [1, 2, 3, 4, 5] },
+  { area: 'entwicklung', title: '15\u00a0Minuten Neues lernen', emoji: '🌱', kind: 'eigen', days: [1, 2, 3, 4, 5] },
   { area: 'entwicklung', title: '3 Dinge notieren, die gut waren', emoji: '✍️', kind: 'eigen', days: ALL_DAYS },
   { area: 'wohlbefinden', title: 'Check-in ausfüllen', emoji: '📝', kind: 'checkin', days: ALL_DAYS },
-  { area: 'wohlbefinden', title: '5 Min Achtsamkeit', emoji: '💛', kind: 'eigen', days: ALL_DAYS },
+  { area: 'wohlbefinden', title: '5\u00a0Minuten Achtsamkeit', emoji: '💛', kind: 'eigen', days: ALL_DAYS },
 ];
 
 export const suggestionsFor = (areas: Area[]) => SUGGESTIONS.filter((s) => areas.includes(s.area));

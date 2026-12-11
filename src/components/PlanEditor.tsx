@@ -187,7 +187,7 @@ export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
               <select value={r.rest} onChange={(e) => update(r.key, { rest: Number(e.target.value) })}>
                 {REST_CHOICES.map((s) => (
                   <option key={s} value={s}>
-                    {formatClock(s)} min
+                    {formatClock(s)}&nbsp;min
                   </option>
                 ))}
               </select>

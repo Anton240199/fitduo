@@ -251,8 +251,8 @@ function EventLine({ e }: { e: CalendarEvent }) {
       <strong>{t.emoji} {e.title || t.label}</strong>
       <span className="muted small">
         {formatDateB(e.event_date, { weekday: 'short', day: 'numeric', month: 'short' })}
-        {time(e.start_time) ? `, ${time(e.start_time)} Uhr` : ''}
-        {e.duration_min ? ` · ${e.duration_min} Min` : ''}
+        {time(e.start_time) ? `, ${time(e.start_time)}\u00a0Uhr` : ''}
+        {e.duration_min ? ` · ${e.duration_min}\u00a0min` : ''}
         {e.location ? ` · 📍 ${e.location}` : ''}
         {e.series_id ? ' · 🔁' : ''}
         {e.remind_min !== null && e.remind_min !== undefined ? ' · 🔔' : ''}
@@ -366,7 +366,7 @@ function EventSheet({ userId, partner, event, onClose }: { userId: string; partn
           ))}
         </select>
       </label>
-      <p className="muted small">Erinnerungen erscheinen in der App (Tab „Wir“). Push-Benachrichtigungen folgen in einer späteren Phase.</p>
+      <p className="muted small">Erinnerungen erscheinen in der App unter der Glocke und – wenn du sie aktiviert hast – als Push-Mitteilung.</p>
       {error && <p className="error">{error}</p>}
       <button className="btn" disabled={busy} onClick={save}>{busy ? 'Speichert …' : event ? 'Änderung speichern' : invite ? 'Planen und einladen' : 'Planen'}</button>
     </Sheet>
@@ -385,7 +385,7 @@ function CompleteSheet({ event, onClose }: { event: CalendarEvent; onClose: (ok:
     const d = Number(duration);
     if (!(Number.isInteger(d) && d >= 1 && d <= 600)) return setError('Dauer bitte in ganzen Minuten (1–600).');
     const k = km.trim() ? Number(km.replace(',', '.')) : null;
-    if (k !== null && !(k >= 0 && k <= 1000)) return setError('Distanz bitte zwischen 0 und 1000 km.');
+    if (k !== null && !(k >= 0 && k <= 1000)) return setError('Distanz bitte zwischen 0 und 1000\u00a0km.');
     setBusy(true);
     const { error } = await supabase.rpc('complete_shared_event', { p_id: event.id, p_duration: d, p_distance: k });
     setBusy(false);
@@ -402,7 +402,7 @@ function CompleteSheet({ event, onClose }: { event: CalendarEvent; onClose: (ok:
       </p>
       {event.activity_type !== 'kochen' && (
         <label>
-          Dauer (Min)
+          Dauer (min)
           <input inputMode="numeric" value={duration} onChange={(e) => setDuration(e.target.value)} />
         </label>
       )}

@@ -138,7 +138,7 @@ export default function QuickActivity({ userId, onClose }: Props) {
                       setCustomDuration('');
                     }}
                   >
-                    {m} min
+                    {m}&nbsp;min
                   </button>
                 ))}
                 <input

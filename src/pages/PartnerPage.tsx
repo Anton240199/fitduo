@@ -234,9 +234,9 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
     ];
   });
   rows.push(
-    { label: 'Streak Tage', me: String(dayStreak(mine)), partner: String(dayStreak(theirs)) },
+    { label: 'Streak (Tage)', me: String(dayStreak(mine)), partner: String(dayStreak(theirs)) },
     {
-      label: 'Streak Wochen',
+      label: 'Streak (Wochen)',
       me: profile.training_days_per_week ? String(weekStreak(mine, profile.training_days_per_week)) : '–',
       partner: partner.training_days_per_week ? String(weekStreak(theirs, partner.training_days_per_week)) : '–',
     },
@@ -300,7 +300,7 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
                 <p key={e.id} className="small">
                   🔔 {SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} {e.title || SHARED_TYPES[e.activity_type as SharedActivityType]?.label}{' '}
                   {e.event_date === today ? 'heute' : 'morgen'}
-                  {e.start_time ? ` um ${e.start_time.slice(0, 5)} Uhr` : ''}
+                  {e.start_time ? ` um ${e.start_time.slice(0, 5)}\u00a0Uhr` : ''}
                   {e.location ? ` · ${e.location}` : ''}
                 </p>
               ))}
@@ -426,7 +426,7 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
                         <span>
                           {item.a.shared_event_id ? '👫 ' : ''}
                           <strong>{who(item.owner)}:</strong> {item.a.type}, {formatMinutes(item.a.duration_min)}
-                          {item.a.distance_km ? `, ${formatNumber(Number(item.a.distance_km))} km` : ''}
+                          {item.a.distance_km ? `, ${formatNumber(Number(item.a.distance_km))}\u00a0km` : ''}
                         </span>
                       ) : (
                         <span>

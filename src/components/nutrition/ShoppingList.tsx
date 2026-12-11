@@ -122,7 +122,7 @@ export default function ShoppingList({ userId, partner }: { userId: string; part
           add();
         }}
       >
-        <input value={text} maxLength={160} onChange={(e) => setText(e.target.value)} placeholder="z. B. 500 g Magerquark" aria-label="Neuer Eintrag" />
+        <input value={text} maxLength={160} onChange={(e) => setText(e.target.value)} placeholder={'z. B. 500\u00a0g Magerquark'} aria-label="Neuer Eintrag" />
         <button className="btn small" type="submit" disabled={!text.trim()}>Hinzufügen</button>
       </form>
       <div className="row between">

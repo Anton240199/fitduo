@@ -27,7 +27,7 @@ export const numToInput = (n: number | null | undefined) =>
   n === null || n === undefined ? '' : String(n).replace('.', ',');
 
 export const setLabel = (weight: number | null, reps: number) =>
-  weight === null ? `${reps} Wdh.` : `${formatNumber(weight)} kg × ${reps}`;
+  weight === null ? `${reps}\u00a0Wdh.` : `${formatNumber(weight)}\u00a0kg × ${reps}`;
 
 // ---------- Kalendertage (Format YYYY-MM-DD) ----------
 
@@ -58,23 +58,23 @@ export const formatShortDate = (s: string) =>
 export function relativeTime(iso: string): string {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
   if (diff < 60) return 'gerade eben';
-  if (diff < 3600) return `vor ${Math.floor(diff / 60)} Min.`;
-  if (diff < 86400) return `vor ${Math.floor(diff / 3600)} Std.`;
+  if (diff < 3600) return `vor ${Math.floor(diff / 60)}\u00a0Min.`;
+  if (diff < 86400) return `vor ${Math.floor(diff / 3600)}\u00a0Std.`;
   const days = Math.floor(diff / 86400);
   return days === 1 ? 'gestern' : `vor ${days} Tagen`;
 }
 
 export function formatMinutes(min: number): string {
-  if (min < 60) return `${min} min`;
+  if (min < 60) return `${min}\u00a0min`;
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
+  return m ? `${h}\u00a0h ${m}\u00a0min` : `${h}\u00a0h`;
 }
 
 export function formatPercent(p: number | null | undefined): string {
   if (p === null || p === undefined) return '–';
   const s = p.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `${p > 0 ? '+' : ''}${s} %`;
+  return `${p > 0 ? '+' : ''}${s}\u00a0%`;
 }
 
 // Weiche Trennstellen für lange Wörter in schmalen Umschaltern (320 px)

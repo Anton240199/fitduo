@@ -39,7 +39,7 @@ export const SUGGESTIONS: { name: string; emoji: string; type: HabitType }[] = [
   { name: 'Genug Wasser trinken', emoji: '💧', type: 'do' },
   { name: '10.000 Schritte', emoji: '👟', type: 'do' },
   { name: 'Früh schlafen gehen', emoji: '😴', type: 'do' },
-  { name: 'Kein Handy nach 22 Uhr', emoji: '📵', type: 'avoid' },
+  { name: 'Kein Handy nach 22\u00a0Uhr', emoji: '📵', type: 'avoid' },
   { name: 'Dehnen', emoji: '🧘', type: 'do' },
 ];
 

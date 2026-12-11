@@ -45,10 +45,10 @@ export interface Challenge {
 
 const MODE_LABEL: Record<Mode, string> = { persoenlich: 'Persönlich', gemeinsam: 'Gemeinsam', wettbewerb: 'Wettbewerb', duell: 'Duell' };
 const MODE_HINT: Record<Mode, string> = {
-  persoenlich: 'Nur für dich – dein Partner sieht sie und kann anfeuern.',
-  gemeinsam: 'Ihr sammelt zusammen auf ein Ziel. Dein Partner muss annehmen.',
-  wettbewerb: 'Wer bis zum Ende mehr schafft, gewinnt. Dein Partner muss annehmen.',
-  duell: 'Fair über Zielerreichung: Wer sein eigenes Ziel erreicht, bekommt volle Punkte. Dein Partner muss annehmen.',
+  persoenlich: 'Nur für dich – ihr seht sie aber beide, damit du angefeuert werden kannst.',
+  gemeinsam: 'Ihr sammelt zusammen auf ein Ziel. Es startet, sobald die Einladung angenommen ist.',
+  wettbewerb: 'Wer bis zum Ende mehr schafft, gewinnt. Es startet, sobald die Einladung angenommen ist.',
+  duell: 'Fair über Zielerreichung: Wer sein eigenes Ziel erreicht, bekommt volle Punkte. Es startet, sobald die Einladung angenommen ist.',
 };
 
 interface Props {
@@ -258,7 +258,7 @@ export default function Challenges({ userId, profile, partner, onChanged }: Prop
                     </div>
                     <div className="muted small">
                       {formatAmount(c.mode === 'persoenlich' ? s.totals.perUser[c.user_id] ?? 0 : s.totals.total, c.metric)} von {formatAmount(c.target ?? 0, c.metric)}{' '}
-                      {GOAL_SOURCES[c.metric as GoalSource].unit} · {Math.floor(s.status.pct)} %
+                      {GOAL_SOURCES[c.metric as GoalSource].unit} · {Math.floor(s.status.pct)}&nbsp;%
                     </div>
                   </>
                 )}
@@ -268,7 +268,7 @@ export default function Challenges({ userId, profile, partner, onChanged }: Prop
             {(c.user_id === userId || c.opponent === userId) &&
               (confirmCancel === c.id ? (
                 <div className="row">
-                  <button className="btn secondary small" onClick={() => setConfirmCancel(null)}>Weiter machen</button>
+                  <button className="btn secondary small" onClick={() => setConfirmCancel(null)}>Weitermachen</button>
                   <button className="btn danger small" onClick={() => setStatus(c, 'abgebrochen')}>Wirklich abbrechen</button>
                 </div>
               ) : (
@@ -341,7 +341,7 @@ function DuelBars({ c, scores, names, me }: { c: Challenge; scores: Record<strin
           <div key={u}>
             <div className="card-head small">
               <span>{names[u]}</span>
-              <span>{v === null ? 'keine Daten' : `${v.toLocaleString('de-DE')} %`}</span>
+              <span>{v === null ? 'keine Daten' : `${v.toLocaleString('de-DE')}\u00a0%`}</span>
             </div>
             <div className="bar"><span style={{ width: `${v ?? 0}%` }} /></div>
           </div>
@@ -365,7 +365,7 @@ function InviteCard({ c, from, onAccept, onDecline }: { c: Challenge; from: stri
       <div className="muted small">{formatDateB(c.start_date)} – {formatDateB(c.end_date)} ({daysBetween(c.start_date, c.end_date) + 1} Tage)</div>
       <div className="rules">
         <div className="small"><strong>Regeln:</strong> {c.mode === 'duell' ? DUEL_METRICS[c.metric as DuelMetric].rule : `${GOAL_SOURCES[c.metric as GoalSource].label}: ${c.mode === 'gemeinsam' ? 'ihr sammelt zusammen' : 'wer mehr schafft, gewinnt'}${c.target ? ` – Ziel ${formatAmount(c.target, c.metric)} ${GOAL_SOURCES[c.metric as GoalSource].unit}` : ''}.`}</div>
-        {c.mode === 'duell' && <div className="small muted">Ziel erreicht = 100 % – für beide gleich viele Punkte. Gleiche Prozent = Unentschieden.</div>}
+        {c.mode === 'duell' && <div className="small muted">Ziel erreicht = 100&nbsp;% – für beide gleich viele Punkte. Gleiche Prozent = Unentschieden.</div>}
         {c.reward && <div className="small">🎁 {c.reward}</div>}
       </div>
       {needsTarget && (
@@ -381,7 +381,7 @@ function InviteCard({ c, from, onAccept, onDecline }: { c: Challenge; from: stri
           className="btn"
           onClick={() => {
             const t = Number(km.replace(',', '.'));
-            if (needsTarget && !(t > 0 && t <= 1000)) return setErr('Bitte ein Laufziel zwischen 0 und 1000 km angeben.');
+            if (needsTarget && !(t > 0 && t <= 1000)) return setErr('Bitte ein Laufziel zwischen 0 und 1000\u00a0km angeben.');
             onAccept(needsTarget ? { target_opponent: t } : {});
           }}
         >
@@ -486,7 +486,7 @@ function ChallengeSheet({ userId, partner, onClose }: { userId: string; partner:
       <p className="muted small">Zeitraum: {formatDateB(start)} – {formatDateB(endDate)}</p>
       <label>
         Titel (optional)
-        <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={isDuel ? `Duell: ${label ?? ''}` : 'z. B. 50 km im Dezember'} />
+        <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={isDuel ? `Duell: ${label ?? ''}` : 'z. B. 50\u00a0km im Dezember'} />
       </label>
       {mode !== 'persoenlich' && (
         <label>

@@ -125,7 +125,7 @@ export default function SharedGoals({ userId, profile, partner }: Props) {
         <div className="card stack empty-state">
           <div className="empty-emoji">🎯</div>
           <div className="card-title">Noch kein gemeinsames Ziel</div>
-          <p className="muted">Zum Beispiel „100 km im Januar“ oder „20 Spaziergänge bis Ostern“. Der Fortschritt kommt automatisch aus euren Einträgen.</p>
+          <p className="muted">Zum Beispiel „100&nbsp;km im Januar“ oder „20 Spaziergänge bis Ostern“. Der Fortschritt kommt automatisch aus euren Einträgen.</p>
         </div>
       )}
 
@@ -142,7 +142,7 @@ export default function SharedGoals({ userId, profile, partner }: Props) {
                   {p ? ` · ${p.status.daysLeft === 1 ? 'letzter Tag' : `noch ${p.status.daysLeft} Tage`}` : ''}
                 </div>
               </div>
-              <strong className="goal-pct">{p ? `${Math.floor(p.status.pct)} %` : '…'}</strong>
+              <strong className="goal-pct">{p ? `${Math.floor(p.status.pct)}\u00a0%` : '…'}</strong>
             </div>
             <div className="goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p ? Math.floor(p.status.pct) : 0} aria-label={`Fortschritt ${g.title}`}>
               <span className="goal-fill" style={{ width: `${p?.status.pct ?? 0}%` }} />
@@ -268,7 +268,7 @@ function GoalSheet({ userId, onClose }: { userId: string; onClose: (saved: boole
       </label>
       <label>
         Titel (optional)
-        <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Gemeinsam 100 km" />
+        <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={'z. B. Gemeinsam 100\u00a0km'} />
       </label>
       <div className="segmented">
         <button aria-pressed={period === 'woche'} className={period === 'woche' ? 'active' : ''} onClick={() => setPeriod('woche')}>Diese Woche</button>

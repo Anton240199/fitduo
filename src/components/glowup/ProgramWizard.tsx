@@ -232,7 +232,7 @@ export default function ProgramWizard({ userId, today, onClose, onCreated }: Pro
               <strong>{emoji} {title.trim() || defaultTitle(length)}</strong>
               <span>{length} Tage ab {formatDateB(start, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
               <span>{areas.map((a) => areaInfo(a).label).join(', ')}</span>
-              <span>{drafts.length} {drafts.length === 1 ? 'Aufgabe' : 'Aufgaben'} · ein Tag gilt ab 80 % als geschafft</span>
+              <span>{drafts.length} {drafts.length === 1 ? 'Aufgabe' : 'Aufgaben'} · ein Tag gilt ab 80&nbsp;% als geschafft</span>
             </div>
           </>
         )}

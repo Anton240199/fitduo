@@ -65,7 +65,7 @@ interface PrHit {
 }
 
 const RPE_CHOICES = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
-const rpeHint = (r: number) => (r >= 10 ? 'nichts mehr drin' : `≈ ${formatNumber(10 - r)} Wdh. Reserve`);
+const rpeHint = (r: number) => (r >= 10 ? 'nichts mehr drin' : `≈ ${formatNumber(10 - r)}\u00a0Wdh. Reserve`);
 
 type HistSet = WorkoutSet & { workouts: { started_at: string; finished_at: string | null } | null };
 
@@ -530,7 +530,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
             </div>
             <div className="muted small last">
               {ex.last.length ? `Letztes Mal: ${ex.last.map((l) => setLabel(l.weight, l.reps)).join(' · ')}` : 'Noch keine Werte vom letzten Mal'}
-              {' · '}Ziel {ex.repMin === ex.repMax ? ex.repMin : `${ex.repMin}–${ex.repMax}`} Wdh. · Pause {formatClock(ex.rest)}
+              {' · '}Ziel {ex.repMin === ex.repMax ? ex.repMin : `${ex.repMin}–${ex.repMax}`}&nbsp;Wdh. · Pause {formatClock(ex.rest)}
             </div>
 
             <div className={`suggest suggest-${sg.kind}`}>
@@ -538,7 +538,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
                 <strong>
                   {sg.kind === 'start'
                     ? 'Startgewicht wählen'
-                    : `Vorschlag: ${sg.weight === null ? '' : `${formatNumber(sg.weight)} kg × `}${sg.reps} Wdh.`}
+                    : `Vorschlag: ${sg.weight === null ? '' : `${formatNumber(sg.weight)}\u00a0kg × `}${sg.reps}\u00a0Wdh.`}
                 </strong>
                 <span className="small">{sg.reason}</span>
               </div>

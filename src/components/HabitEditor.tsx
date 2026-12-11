@@ -87,7 +87,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
 
         {!habit && suggestions.length > 0 && (
           <div className="stack tight">
-            <div className="label">Schnell anlegen – ein Tap genügt</div>
+            <div className="label">Schnell anlegen – ein Fingertipp genügt</div>
             <div className="chips">
               {suggestions.map((x) => (
                 <button
@@ -146,7 +146,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
           <div className="segmented">
             <button type="button" aria-pressed={rhythm === 'daily'} className={rhythm === 'daily' ? 'active' : ''} onClick={() => setRhythm('daily')}>Täglich</button>
             <button type="button" aria-pressed={rhythm === 'days'} className={rhythm === 'days' ? 'active' : ''} onClick={() => setRhythm('days')}>Wochentage</button>
-            <button type="button" aria-pressed={rhythm === 'weekly'} className={rhythm === 'weekly' ? 'active' : ''} onClick={() => setRhythm('weekly')}>X pro Woche</button>
+            <button type="button" aria-pressed={rhythm === 'weekly'} className={rhythm === 'weekly' ? 'active' : ''} onClick={() => setRhythm('weekly')}>X-mal pro Woche</button>
           </div>
           {rhythm === 'days' && (
             <div className="day-pick">

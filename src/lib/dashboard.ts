@@ -12,7 +12,7 @@ export const WIDGETS = [
   { id: 'naechstes', title: 'Als Nächstes', emoji: '👉', defaultVisible: true },
   { id: 'workout', title: 'Nächstes Workout', emoji: '🏋️', defaultVisible: true },
   { id: 'partner', title: 'Partner-Ringe', emoji: '👫', defaultVisible: true },
-  { id: 'insights', title: 'Smart Insights', emoji: '💡', defaultVisible: true },
+  { id: 'insights', title: 'Für dich entdeckt', emoji: '💡', defaultVisible: true },
   { id: 'gewohnheiten', title: 'Gewohnheiten', emoji: '✅', defaultVisible: true },
   { id: 'routinen', title: 'Routinen', emoji: '☀️', defaultVisible: true },
   { id: 'checkin', title: 'Check-in', emoji: '📝', defaultVisible: true },

@@ -77,7 +77,7 @@ test('Rezept einplanen und Einkaufsliste erstellen', async () => {
   await page.keyboard.press('Escape');
   await page.goto('./?tab=rezepte&bereich=woche');
   await page.getByRole('button', { name: 'Einkaufsliste erstellen' }).click();
-  await expect(page.getByText(/\d+ Zutaten auf der Einkaufsliste/)).toBeVisible();
+  await expect(page.getByText(/\d+\sZutaten auf der Einkaufsliste/)).toBeVisible();
   await expectCleanText(page);
 });
 

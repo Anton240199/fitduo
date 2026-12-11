@@ -26,7 +26,7 @@ const SECTIONS: { id: Section; label: string }[] = [
 
 const CATEGORIES = Object.keys(MEAL_LABELS) as MealCategory[];
 const TAGS = Object.keys(TAG_LABELS) as RecipeTag[];
-const pct = (c: MealCategory) => `${Math.round(MEAL_SHARE[c] * 100)} %`; // geschütztes Leerzeichen: kein Umbruch vor "%"
+const pct = (c: MealCategory) => `${Math.round(MEAL_SHARE[c] * 100)}\u00a0%`; // geschütztes Leerzeichen: kein Umbruch vor "%"
 
 export default function RecipesPage({ profile, partner, userId }: Props) {
   const data = useRecipes(userId);
@@ -272,9 +272,9 @@ function RecipeBrowser({
       {goals ? (
         <p className="muted small">
           Markiert sind Gerichte, die anteilig zu deinem Tagesziel
-          {profile.protein_goal ? ` von ${profile.protein_goal} g Eiweiß` : ''}
+          {profile.protein_goal ? ` von ${profile.protein_goal}\u00a0g Eiweiß` : ''}
           {profile.protein_goal && profile.calorie_goal ? ' und' : ''}
-          {profile.calorie_goal ? ` ${profile.calorie_goal} kcal` : ''} passen (Frühstück {pct('fruehstueck')}, Mittag {pct('mittag')}, Abend {pct('abend')}, Snack {pct('snack')} des Tages).
+          {profile.calorie_goal ? ` ${profile.calorie_goal}\u00a0kcal` : ''} passen (Frühstück {pct('fruehstueck')}, Mittag {pct('mittag')}, Abend {pct('abend')}, Snack {pct('snack')} des Tages).
         </p>
       ) : (
         <p className="muted small">Tipp: Trag im Profil ein Kalorien- oder Eiweißziel ein, dann markieren wir passende Gerichte.</p>

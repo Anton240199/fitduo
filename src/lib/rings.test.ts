@@ -96,7 +96,7 @@ describe('Ringstatus', () => {
 
   it('Wasser mit Dezimalkomma', () => {
     const r = wasserRing(1250, 2000);
-    expect(r.text).toBe('1,3 l / 2 l');
+    expect(r.text).toBe('1,3\u00a0l / 2\u00a0l');
     expect(r.aria).toContain('1,3 Liter von 2 Liter, 63 Prozent');
   });
 });
@@ -252,10 +252,10 @@ describe('Tag, Streak und Woche', () => {
 });
 
 describe('Als Nächstes', () => {
-  it('mittags zuerst Wasser mit +250 ml', () => {
+  it('mittags zuerst Wasser mit +250\u00a0ml', () => {
     const rings = [wasserRing(800, 2000), bewegungRing(2000, 8000)];
     const n = nextStep(rings, 14)!;
-    expect(n.title).toBe('Noch 1,2 l Wasser');
+    expect(n.title).toBe('Noch 1,2\u00a0l Wasser');
     expect(n.action).toBe('wasser250');
   });
   it('alles zu → nichts', () => {

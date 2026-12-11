@@ -26,7 +26,7 @@ export function CheckinWidget({ health }: { health: Health }) {
         </>
       ) : (
         <>
-          <p className="muted small">Wie geht’s dir heute? Fünf Taps, fertig.</p>
+          <p className="muted small">Wie geht’s dir heute? Fünfmal tippen, fertig.</p>
           <button className="btn" onClick={() => setEdit(today)}>Check-in starten</button>
         </>
       )}
@@ -47,7 +47,7 @@ export function CheckinChips({ c }: { c: Checkin }) {
         </span>
       ))}
       {c.sleep_hours != null && (
-        <span className="checkin-chip"><span aria-hidden="true">🛏️</span> <b>{numToInput(c.sleep_hours)} h</b></span>
+        <span className="checkin-chip"><span aria-hidden="true">🛏️</span> <b>{numToInput(c.sleep_hours)}&nbsp;h</b></span>
       )}
     </div>
   );

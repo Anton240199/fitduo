@@ -45,8 +45,8 @@ describe('Benachrichtigungen', () => {
     expect(deviceLabel('Mozilla/5.0 (Windows NT 10.0) Chrome/131 Safari/537.36 Edg/131')).toBe('Windows · Edge');
     const now = Date.parse('2026-12-11T12:00:00Z');
     expect(timeAgo('2026-12-11T11:59:40Z', now)).toBe('gerade eben');
-    expect(timeAgo('2026-12-11T11:15:00Z', now)).toBe('vor 45 Min.');
-    expect(timeAgo('2026-12-11T09:00:00Z', now)).toBe('vor 3 Std.');
+    expect(timeAgo('2026-12-11T11:15:00Z', now)).toBe('vor 45\u00a0Min.');
+    expect(timeAgo('2026-12-11T09:00:00Z', now)).toBe('vor 3\u00a0Std.');
     expect(timeAgo('2026-12-10T10:00:00Z', now)).toBe('gestern');
     expect(timeAgo('2026-12-07T10:00:00Z', now)).toBe('vor 4 Tagen');
     expect(timeAgo('2026-11-20T10:00:00Z', now)).toBe('20. Nov.');

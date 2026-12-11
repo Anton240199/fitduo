@@ -223,19 +223,19 @@ export default function TrainingAnalysis({ userId }: { userId: string }) {
             {best.maxWeight !== null && (
               <>
                 <dt>Schwerstes Gewicht</dt>
-                <dd>{formatNumber(best.maxWeight)} kg</dd>
+                <dd>{formatNumber(best.maxWeight)}&nbsp;kg</dd>
               </>
             )}
             {best.maxE1rm !== null && (
               <>
                 <dt>Bestes geschätztes 1RM</dt>
-                <dd>{formatNumber(best.maxE1rm)} kg</dd>
+                <dd>{formatNumber(best.maxE1rm)}&nbsp;kg</dd>
               </>
             )}
             {best.maxSetVolume !== null && (
               <>
                 <dt>Bester Satz (kg × Wdh.)</dt>
-                <dd>{formatNumber(best.maxSetVolume)} kg</dd>
+                <dd>{formatNumber(best.maxSetVolume)}&nbsp;kg</dd>
               </>
             )}
             <dt>Arbeitssätze gesamt</dt>

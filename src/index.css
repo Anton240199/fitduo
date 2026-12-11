@@ -1482,6 +1482,8 @@ button[aria-busy='true'] { pointer-events: none; opacity: 0.7; }
 .stat-value, .num, .goal-pct, .tile-value, .ring-value, td, .run-side { font-variant-numeric: tabular-nums; }
 /* Lange Wörter und Namen umbrechen statt überlaufen */
 .card, .card-title, h1, h2, h3, .notice-text { overflow-wrap: break-word; }
+/* Fließtext: deutsche Silbentrennung (lang="de"), bevor ein Wort hart umbricht */
+p, li, .card-title, h1, h2, h3, .label, .notice-text, .muted { -webkit-hyphens: auto; hyphens: auto; }
 /* Segmentierte Umschalter: deutsche Silbentrennung statt Abschneiden/Umbruch mitten im Wort */
 .segmented button { padding: var(--sp-1) var(--sp-1); line-height: 1.15; -webkit-hyphens: auto; hyphens: manual; overflow-wrap: normal; }
 @media (max-width: 359px) {

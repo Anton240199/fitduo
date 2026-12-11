@@ -123,7 +123,7 @@ export interface ProgressionInput {
   before?: SetLike[]; // Arbeitssätze der Einheit davor
 }
 
-const fmtKg = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits: 2 })} kg`;
+const fmtKg = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits: 2 })}\u00a0kg`;
 
 export function suggestProgression({ repMin, repMax, step, last, before = [] }: ProgressionInput): Suggestion {
   const work = last.filter(isWorking);
@@ -165,7 +165,7 @@ export function suggestProgression({ repMin, repMax, step, last, before = [] }: 
       kind: 'steigern',
       weight: round(top + step, 0.25),
       reps: repMin,
-      reason: `Letztes Mal alle ${atTop.length} Sätze mit ${fmtKg(top)} auf ${repMax}+ Wiederholungen. Nächste Stufe: +${fmtKg(step)}.`,
+      reason: `Letztes Mal ${atTop.length === 1 ? 'den Satz' : `alle ${atTop.length} Sätze`} mit ${fmtKg(top)} auf ${repMax}+ Wiederholungen. Nächste Stufe: +${fmtKg(step)}.`,
     };
   }
   if (allReached) {
@@ -186,7 +186,7 @@ export function suggestProgression({ repMin, repMax, step, last, before = [] }: 
       kind: 'reduzieren',
       weight: round(lower, 0.25),
       reps: repMin,
-      reason: `Zweimal in Folge unter ${repMin} Wiederholungen mit ${fmtKg(top)}. Etwa 10 % leichter und wieder aufbauen.`,
+      reason: `Zweimal in Folge unter ${repMin} Wiederholungen mit ${fmtKg(top)}. Etwa 10\u00a0% leichter und wieder aufbauen.`,
     };
   }
 

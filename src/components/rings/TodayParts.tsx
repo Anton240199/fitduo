@@ -3,6 +3,7 @@ import { closedCount, isClosed, plannedCount, type NextStep, type Ring, type Wee
 import { WEEKDAYS, formatDateB } from '../../lib/habits';
 import { formatDay } from '../../lib/format';
 import type { Activity } from '../../lib/types';
+import { plural } from '../../lib/text';
 
 const TONES: Tone[] = [1, 2, 3];
 const DAY_NAMES = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -56,7 +57,7 @@ export function NextUp({ next, allClosed, onAction }: { next: NextStep | null; a
     return (
       <section className="card next-up done">
         <div className="card-title">Alles geschafft für heute 🎉</div>
-        <p className="muted small">Alle Ringe sind zu. Morgen geht's weiter.</p>
+        <p className="muted small">Alle Ringe sind zu. Morgen geht’s weiter.</p>
       </section>
     );
   }
@@ -120,10 +121,10 @@ export function PartnerRings({ name, rings, last, onOpen }: { name: string; ring
       <span className="partner-text">
         <span className="card-title"><span aria-hidden="true">👫 </span>{name}</span>
         <span className="muted small tnum">
-          {rings ? (planned ? `${closed} von ${planned} Ringen geschlossen` : 'heute nichts geplant') : 'Ringe gerade nicht verfügbar'}
+          {rings ? (planned ? `${closed} von ${planned} ${plural(planned, 'Ring', 'Ringen')} geschlossen` : 'heute nichts geplant') : 'Ringe gerade nicht verfügbar'}
           {rings && planned > 0 && closed === planned && rings.every((r) => isClosed(r.status) || r.status === 'nicht_geplant') ? ' 🎉' : ''}
         </span>
-        {last && <span className="muted small">Zuletzt: {last.type} · {formatDay(last.activity_date)}{last.duration_min ? ` · ${last.duration_min} min` : ''}</span>}
+        {last && <span className="muted small">Zuletzt: {last.type} · {formatDay(last.activity_date)}{last.duration_min ? ` · ${last.duration_min}\u00a0min` : ''}</span>}
       </span>
     </button>
   );

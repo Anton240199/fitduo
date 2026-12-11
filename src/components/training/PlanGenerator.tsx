@@ -12,7 +12,7 @@ interface Props {
 }
 
 const LEVELS: { v: Level; label: string }[] = [
-  { v: 1, label: 'Einsteiger' },
+  { v: 1, label: 'Anfänger' },
   { v: 2, label: 'Fortgeschritten' },
   { v: 3, label: 'Erfahren' },
 ];

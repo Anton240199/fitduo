@@ -81,9 +81,9 @@ describe('Richtwerte', () => {
     expect(guidelines({ ...base, goal: 'fitness' }).protein.value).toBe(110);
     const heavy = guidelines({ ...base, weightKg: 140, goal: 'abnehmen' });
     expect(heavy.protein.value).toBe(145); // 81 kg × 1,8
-    expect(heavy.protein.why).toContain('81 kg');
+    expect(heavy.protein.why).toContain('81\u00a0kg');
   });
-  it('Wasser 35 ml/kg auf 250 ml gerundet und begrenzt', () => {
+  it('Wasser 35 ml/kg auf 250\u00a0ml gerundet und begrenzt', () => {
     expect(guidelines({ ...base, weightKg: 80 }).water.value).toBe(2750);
     expect(guidelines({ ...base, weightKg: 40 }).water.value).toBe(1500);
     expect(guidelines({ ...base, weightKg: 200 }).water.value).toBe(4000);
@@ -110,7 +110,7 @@ describe('Zieldatum', () => {
     expect(h).toContain('trotzdem');
   });
   it('zu schnelles Zunehmen, Datum in der Vergangenheit, widersprüchliches Ziel', () => {
-    expect(paceHint(70, 76, '2027-01-08', 'muskelaufbau', TODAY)).toContain('0,5 kg');
+    expect(paceHint(70, 76, '2027-01-08', 'muskelaufbau', TODAY)).toContain('0,5\u00a0kg');
     expect(paceHint(70, 65, '2026-12-01', 'abnehmen', TODAY)).toContain('nicht in der Zukunft');
     expect(paceHint(70, 75, '2027-06-01', 'abnehmen', TODAY)).toContain('über deinem');
   });

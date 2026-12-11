@@ -53,7 +53,7 @@ export default function AuswertungSection({ profile }: { profile: Profile }) {
 
       <section className="card stack">
         <div className="card-head">
-          <div className="card-title">💡 Smart Insights</div>
+          <div className="card-title">💡 Für dich entdeckt</div>
           {hiddenCount > 0 && (
             <button className="btn-link" onClick={() => restore()}>
               {hiddenCount} ausgeblendet – zeigen
@@ -64,7 +64,7 @@ export default function AuswertungSection({ profile }: { profile: Profile }) {
           <InsightList items={visible} onDismiss={hide} />
         ) : (
           <p className="muted small">
-            Noch keine Auffälligkeiten. Insights erscheinen, sobald genug Daten da sind – z. B. eine Woche Schritte, ein paar Check-ins oder ein neuer Rekord.
+            Noch keine Auffälligkeiten. Hinweise erscheinen, sobald genug Daten da sind – z. B. eine Woche Schritte, ein paar Check-ins oder ein neuer Rekord.
           </p>
         )}
         <p className="muted small">Berechnet aus deinen Einträgen. Zusammenhänge sind Beobachtungen, keine Ursachen und keine medizinische Bewertung.</p>

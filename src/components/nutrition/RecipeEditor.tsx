@@ -82,7 +82,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
     const p = optInt(protein, 0, 500);
     if (t === 'bad') return setError('Zeit bitte als ganze Minuten (1–1440).');
     if (k === 'bad') return setError('Kalorien bitte als ganze Zahl (1–5000) pro Portion.');
-    if (p === 'bad') return setError('Eiweiß bitte als ganze Zahl (0–500 g) pro Portion.');
+    if (p === 'bad') return setError('Eiweiß bitte als ganze Zahl (0–500\u00a0g) pro Portion.');
     const ing = ingredients.split('\n').map(parseIngredientLine).filter((x) => x !== null);
     const st = steps.split('\n').map((s) => s.trim()).filter(Boolean);
     if (ing.length > 40) return setError('Höchstens 40 Zutaten.');
@@ -183,7 +183,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
                 📷 Foto wählen
                 <input type="file" accept="image/*" onChange={(e) => pickPhoto(e.target.files?.[0])} />
               </label>
-              <p className="muted small">Wird vor dem Hochladen verkleinert (max. 1200 px, ca. 300 KB). Dein Partner kann es sehen.</p>
+              <p className="muted small">Wird vor dem Hochladen verkleinert (max. 1200 px, ca. 300 KB). Ihr könnt es beide sehen.</p>
             </>
           )}
         </div>
@@ -210,9 +210,9 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
         </div>
         <label>
           Zutaten – eine pro Zeile
-          <textarea rows={6} value={ingredients} onChange={(e) => setIngredients(e.target.value)} placeholder={'200 g Linsen\n1 Zwiebel\n2 EL Olivenöl\nSalz, Pfeffer'} />
+          <textarea rows={6} value={ingredients} onChange={(e) => setIngredients(e.target.value)} placeholder={'200\u00a0g Linsen\n1 Zwiebel\n2 EL Olivenöl\nSalz, Pfeffer'} />
         </label>
-        <p className="muted small">Mengen wie „200 g“, „1,5 kg“, „2 EL“ oder „3“ werden auf der Einkaufsliste zusammengerechnet.</p>
+        <p className="muted small">Mengen wie „200&nbsp;g“, „1,5&nbsp;kg“, „2 EL“ oder „3“ werden auf der Einkaufsliste zusammengerechnet.</p>
         <label>
           Zubereitung – ein Schritt pro Zeile
           <textarea rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} placeholder="optional" />
@@ -222,7 +222,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
       <div className="card stack">
         <div className="row">
           <label>
-            Zeit (Min)
+            Zeit (min)
             <input inputMode="numeric" value={time} onChange={(e) => setTime(e.target.value)} placeholder="optional" />
           </label>
           <label>

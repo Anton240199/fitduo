@@ -82,7 +82,7 @@ export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS }: Pro
 
   async function addCustom() {
     const n = Math.round(Number(custom.replace(',', '.')));
-    if (!Number.isFinite(n) || n < 10 || n > 3000) return health.setError('Bitte eine Menge zwischen 10 und 3000 ml eingeben.');
+    if (!Number.isFinite(n) || n < 10 || n > 3000) return health.setError('Bitte eine Menge zwischen 10 und 3000\u00a0ml eingeben.');
     setCustom('');
     await health.addWater(n, drink);
   }
@@ -100,7 +100,7 @@ export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS }: Pro
         </div>
         <div className="water-text" aria-live="polite">
           <div className="water-total">{formatMl(total)}</div>
-          <div className="muted small">von {formatMl(goal)} · {Math.min(100, Math.round(pct * 100))} %</div>
+          <div className="muted small">von {formatMl(goal)} · {Math.min(100, Math.round(pct * 100))}&nbsp;%</div>
           {total >= goal && <div className="success small">Tagesziel erreicht 🎉</div>}
         </div>
       </div>
@@ -157,7 +157,7 @@ function WaterSheet({ health, goal, onGoal, onClose, quick = QUICK_AMOUNTS }: Pr
 
   async function saveGoal() {
     const n = Math.round(Number(goalInput));
-    if (!Number.isFinite(n) || n < 500 || n > 8000) return setGoalMsg('Bitte ein Ziel zwischen 500 und 8000 ml.');
+    if (!Number.isFinite(n) || n < 500 || n > 8000) return setGoalMsg('Bitte ein Ziel zwischen 500 und 8000\u00a0ml.');
     const err = await onGoal(n);
     setGoalMsg(err ?? 'Gespeichert.');
   }
@@ -244,7 +244,7 @@ function WaterEdit({ health, log, onClose }: { health: Health; log: WaterLog; on
 
   async function save() {
     const n = Math.round(Number(amount));
-    if (!Number.isFinite(n) || n < 10 || n > 3000) return setError('Bitte 10 bis 3000 ml.');
+    if (!Number.isFinite(n) || n < 10 || n > 3000) return setError('Bitte 10 bis 3000\u00a0ml.');
     await health.updateWater(log.id, { amount_ml: n, drink });
     onClose();
   }

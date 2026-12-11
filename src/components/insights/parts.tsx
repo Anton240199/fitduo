@@ -64,11 +64,11 @@ export function WeekReportView({ r }: { r: WeekReport }) {
     { value: r.trainings.planned ? `${r.trainings.done}/${r.trainings.planned}` : String(r.trainings.done), label: r.trainings.planned ? (r.trainings.plannedFrom === 'kalender' ? 'Trainings (Kalender)' : 'Trainings (Ziel)') : 'Trainings' },
   ];
   if (r.minutes) tiles.push({ value: formatMinutes(r.minutes), label: 'aktive Zeit' });
-  if (r.runKm) tiles.push({ value: `${fmt1(r.runKm)} km`, label: `${r.runs} ${r.runs === 1 ? 'Lauf' : 'Läufe'}` });
+  if (r.runKm) tiles.push({ value: `${fmt1(r.runKm)}\u00a0km`, label: `${r.runs} ${r.runs === 1 ? 'Lauf' : 'Läufe'}` });
   if (r.steps.avg !== null) tiles.push({ value: fmtInt(r.steps.avg), label: `Ø Schritte · Ziel ${r.steps.goalDays}×` });
   if (r.water.days) tiles.push({ value: `${r.water.goalDays}×`, label: 'Trinkziel erreicht' });
-  if (r.habits.pct !== null) tiles.push({ value: `${r.habits.pct} %`, label: `Gewohnheiten (${r.habits.done}/${r.habits.planned})` });
-  if (r.routines.pct !== null) tiles.push({ value: `${r.routines.pct} %`, label: `Routinen (${r.routines.done}/${r.routines.planned})` });
+  if (r.habits.pct !== null) tiles.push({ value: `${r.habits.pct}\u00a0%`, label: `Gewohnheiten (${r.habits.done}/${r.habits.planned})` });
+  if (r.routines.pct !== null) tiles.push({ value: `${r.routines.pct}\u00a0%`, label: `Routinen (${r.routines.done}/${r.routines.planned})` });
   if (r.prs.length) tiles.push({ value: String(r.prs.length), label: r.prs.length === 1 ? 'Rekord' : 'Rekorde' });
 
   return (
@@ -121,7 +121,7 @@ export function WeekReportView({ r }: { r: WeekReport }) {
             <div key={g.title}>
               <div className="row between small">
                 <span>{g.reached ? '🎉 ' : ''}{g.title}</span>
-                <span>{fmt1(g.pct)} %</span>
+                <span>{fmt1(g.pct)}&nbsp;%</span>
               </div>
               <div className="bar"><span style={{ width: `${Math.min(100, g.pct)}%` }} /></div>
             </div>

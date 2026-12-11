@@ -121,7 +121,7 @@ export default function BodySection({ profile }: { profile: Profile }) {
           {weights.length === 0 ? (
             <p className="muted small">Noch kein Gewicht eingetragen.</p>
           ) : weights.length === 1 ? (
-            <p className="muted small">Ab dem zweiten Eintrag erscheint hier deine Kurve. Start: {formatNumber(weights[0].value)} kg.</p>
+            <p className="muted small">Ab dem zweiten Eintrag erscheint hier deine Kurve. Start: {formatNumber(weights[0].value)}&nbsp;kg.</p>
           ) : (
             <WeightChart points={weights} target={profile.target_weight} />
           )}
@@ -171,7 +171,7 @@ export default function BodySection({ profile }: { profile: Profile }) {
                   <span className="muted small">
                     {' '}
                     {[
-                      m.weight !== null ? `${formatNumber(Number(m.weight))} kg` : null,
+                      m.weight !== null ? `${formatNumber(Number(m.weight))}\u00a0kg` : null,
                       ...MEASURE_FIELDS.filter((f) => m[f.key] !== null).map((f) => `${f.label} ${formatNumber(Number(m[f.key]))}`),
                     ]
                       .filter(Boolean)

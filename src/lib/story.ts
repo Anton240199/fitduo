@@ -23,6 +23,7 @@ import {
 } from './insights';
 import { isRun } from './running';
 import { WALK_TYPE } from './together';
+import { plural } from './text';
 
 export type StoryMode = 'persoenlich' | 'gemeinsam';
 
@@ -107,7 +108,7 @@ export function monthStory(ds: Dataset, month: string, mode: StoryMode, names: S
   // Willkommen
   const summary: string[] = [];
   if (trainings) summary.push(`${trainings} ${trainings === 1 ? 'Training' : 'Trainings'}`);
-  if (km) summary.push(`${fmt1(km)} km gelaufen`);
+  if (km) summary.push(`${fmt1(km)}\u00a0km gelaufen`);
   if (stepsTotal) summary.push(`${fmtInt(stepsTotal)} Schritte`);
   if (!summary.length && !acts.length) return [];
   pages.push({
@@ -137,8 +138,8 @@ export function monthStory(ds: Dataset, month: string, mode: StoryMode, names: S
   if (runs.length) {
     const longestRun = [...runs].sort((a, b) => num(b.distance_km) - num(a.distance_km))[0];
     const lines = [`${runs.length} ${runs.length === 1 ? 'Lauf' : 'Läufe'}`];
-    if (num(longestRun.distance_km) > 0) lines.push(`Längster Lauf: ${fmt1(num(longestRun.distance_km))} km am ${formatDateB(longestRun.activity_date)}`);
-    if (km > 0) pages.push({ id: 'laufen', emoji: '🏃', title: 'Laufkilometer', big: `${fmt1(km)} km`, lines });
+    if (num(longestRun.distance_km) > 0) lines.push(`Längster Lauf: ${fmt1(num(longestRun.distance_km))}\u00a0km am ${formatDateB(longestRun.activity_date)}`);
+    if (km > 0) pages.push({ id: 'laufen', emoji: '🏃', title: 'Laufkilometer', big: `${fmt1(km)}\u00a0km`, lines });
   }
 
   const stepDays = steps.reduce((s, x) => s + x.days, 0);
@@ -161,8 +162,8 @@ export function monthStory(ds: Dataset, month: string, mode: StoryMode, names: S
       emoji: '🏋️',
       title: 'Stärkste Übung',
       big: strongest.exercise,
-      sub: `geschätztes 1RM: ${fmt1(strongest.e1rm)} kg`,
-      lines: strongest.gain && strongest.gain > 0 ? [`+${fmt1(strongest.gain)} kg gegenüber vorher`] : undefined,
+      sub: `geschätztes 1RM: ${fmt1(strongest.e1rm)}\u00a0kg`,
+      lines: strongest.gain && strongest.gain > 0 ? [`+${fmt1(strongest.gain)}\u00a0kg gegenüber vorher`] : undefined,
     });
   }
 
@@ -202,7 +203,7 @@ export function monthStory(ds: Dataset, month: string, mode: StoryMode, names: S
       emoji: '🌙',
       title: 'Routinen',
       big: `${routines.done}×`,
-      sub: `komplett, an ${routines.pct} % der geplanten Tage`,
+      sub: `komplett, an ${routines.pct}\u00a0% der geplanten Tage`,
       lines: top ? [`Am häufigsten: ${top.routine.emoji} ${top.routine.name} (${top.done}×)`] : undefined,
     });
   }
@@ -242,7 +243,7 @@ export function monthStory(ds: Dataset, month: string, mode: StoryMode, names: S
     id: 'ausblick',
     emoji: '🌅',
     title: `Ausblick auf ${monthName(next)}`,
-    big: plannedNext ? `${plannedNext} Trainings geplant` : trainings ? `${trainings}+ Trainings?` : 'Neuer Monat',
+    big: plannedNext ? `${plannedNext} ${plural(plannedNext, 'Training', 'Trainings')} geplant` : trainings ? `${trainings}+ Trainings?` : 'Neuer Monat',
     sub: plannedNext
       ? 'Sie stehen schon im Kalender.'
       : trainings

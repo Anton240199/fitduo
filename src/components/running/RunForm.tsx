@@ -66,7 +66,7 @@ export default function RunForm({ userId, initial, type, onSaved, onBusy }: Prop
   async function save() {
     setError(null);
     if (!sec) return setError('Bitte die Zeit angeben, z. B. 28:30 (Minuten:Sekunden) oder 1:05:00.');
-    if (km.trim() && (dist === null || dist <= 0 || dist > 300)) return setError('Bitte eine Distanz zwischen 0,01 und 300 km angeben.');
+    if (km.trim() && (dist === null || dist <= 0 || dist > 300)) return setError('Bitte eine Distanz zwischen 0,01 und 300\u00a0km angeben.');
     if (!km.trim()) return setError('Bitte die Distanz angeben – ohne sie gibt es keine Pace und keine Rekorde.');
     const elevation = intOrNull(elev, 0, 10000, 'Höhenmeter');
     if (elevation === 'bad') return;

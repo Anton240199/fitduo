@@ -3,6 +3,7 @@ import Sheet from '../Sheet';
 import { errorText, supabase } from '../../lib/supabase';
 import { addDaysB, berlinToday, formatDateB, isoWeekday, mondayOf, WEEKDAYS } from '../../lib/habits';
 import { MEAL_SHORT, MEALS, refColumns, type AnyRecipe } from '../../lib/nutrition';
+import { count } from '../../lib/text';
 import type { MealCategory } from '../../lib/types';
 import type { GoalFit } from '../../lib/recipes';
 
@@ -104,10 +105,10 @@ export function AddToPlanSheet({ userId, recipe, onClose }: { userId: string; re
 
 export function recipeMeta(r: AnyRecipe): string {
   const parts: string[] = [];
-  if (r.time_min) parts.push(`${r.time_min}\u00A0Min`);
+  if (r.time_min) parts.push(`${r.time_min}\u00A0min`);
   if (r.kcal !== null) parts.push(`ca.\u00A0${r.kcal}\u00A0kcal`);
   if (r.protein_g !== null) parts.push(`ca.\u00A0${r.protein_g}\u00A0g\u00A0Eiweiß`);
-  return parts.join(' · ') || `${r.servings} Portionen`;
+  return parts.join(' · ') || count(r.servings, 'Portion', 'Portionen');
 }
 
 export function FitBadges({ fit }: { fit?: GoalFit }) {

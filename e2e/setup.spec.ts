@@ -7,7 +7,7 @@ import { SETUP_RESET, rest, session } from './global-setup';
 // B: Sprung aus einem "Einrichten"-Chip, erneuter Start aus dem Profil, Durchlauf bis zum Ende.
 
 const stepText = (page: Page, n: number) => page.getByText(`Schritt ${n} von 12`, { exact: true });
-const next = (page: Page) => page.locator('.setup-foot').getByRole('button', { name: /^(Weiter|Zur Zusammenfassung|Los geht's)$/ });
+const next = (page: Page) => page.locator('.setup-foot').getByRole('button', { name: /^(Weiter|Zur Zusammenfassung|Los geht’s)$/ });
 
 test('Neuer Nutzer: kompletter Durchlauf mit Abbruch, Fortsetzen und Überspringen', async ({ page }) => {
   test.setTimeout(150_000);
@@ -38,16 +38,16 @@ test('Neuer Nutzer: kompletter Durchlauf mit Abbruch, Fortsetzen und Überspring
   await expect(stepText(page, 2)).toBeVisible();
   await page.getByRole('button', { name: '3 Trainingstage pro Woche' }).click();
   await page.getByRole('button', { name: 'So ist der Wert entstanden' }).click();
-  await expect(page.getByText(/Grundumsatz \(Mifflin-St Jeor\): 1\.770 kcal/)).toBeVisible();
-  await page.getByRole('button', { name: /^Übernehmen.*Kalorien 3\.000 kcal$/ }).click();
-  await page.getByRole('button', { name: /^Übernehmen.*Eiweiß 145 g$/ }).click();
+  await expect(page.getByText(/Grundumsatz \(Mifflin-St Jeor\): 1\.770\skcal/)).toBeVisible();
+  await page.getByRole('button', { name: /^Übernehmen.*Kalorien 3\.000\skcal$/ }).click();
+  await page.getByRole('button', { name: /^Übernehmen.*Eiweiß 145\sg$/ }).click();
   await expect(page.getByLabel('Kalorienziel pro Tag', { exact: true })).toHaveValue('3000');
   await expect(page.getByText('Richtwert zur Orientierung, keine medizinische Empfehlung.').first()).toBeVisible();
   await next(page).click();
 
   // 3. Trinken: übernehmen, dann abbrechen ("Später fortsetzen")
   await expect(stepText(page, 3)).toBeVisible();
-  await page.getByRole('button', { name: /^Übernehmen.*Trinkziel 2,75 l$/ }).click();
+  await page.getByRole('button', { name: /^Übernehmen.*Trinkziel 2,75\sl$/ }).click();
   await page.getByRole('button', { name: 'Später fortsetzen' }).click();
 
   // Startseite zeigt den Stand und setzt fort
@@ -116,7 +116,7 @@ test('Neuer Nutzer: kompletter Durchlauf mit Abbruch, Fortsetzen und Überspring
   await expectNoHorizontalScroll(page);
 
   await next(page).click();
-  await expect(page.getByRole('heading', { name: "Los geht's!" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Los geht’s!" })).toBeVisible();
   await expect(page.locator('nav.tabbar')).toBeVisible({ timeout: 5000 });
 
   // Alles erledigt: keine Karte mehr, Ringe nutzen die neuen Ziele

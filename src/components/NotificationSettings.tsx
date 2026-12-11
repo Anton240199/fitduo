@@ -47,7 +47,7 @@ export default function NotificationSettings({ userId, pushLabel = 'Push auf die
   if (!settings) {
     return (
       <div className="card stack" aria-busy="true">
-        <div className="card-title">🔔 Benachrichtigungen</div>
+        <div className="card-title">🔔 Mitteilungen</div>
         <span className="skeleton-line" />
         <span className="skeleton-line short" />
       </div>
@@ -126,7 +126,7 @@ export default function NotificationSettings({ userId, pushLabel = 'Push auf die
 
   return (
     <div className="card stack" id="benachrichtigungen">
-      <div className="card-title">🔔 Benachrichtigungen</div>
+      <div className="card-title">🔔 Mitteilungen</div>
 
       <div className="stack tight">
         <div className="switch-title">Push auf diesem Gerät</div>

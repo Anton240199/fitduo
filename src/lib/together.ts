@@ -207,12 +207,12 @@ export function streakRestartText(longest: number): string {
 export type DuelMetric = 'schritte' | 'training' | 'gewohnheiten' | 'laufen' | 'wasser' | 'wochenziele';
 
 export const DUEL_METRICS: Record<DuelMetric, { label: string; rule: string; emoji: string }> = {
-  schritte: { label: 'Schrittziel', emoji: '👟', rule: 'Pro Tag zählt der Anteil am eigenen Schrittziel (max. 100 %). Wertung = Durchschnitt aller Tage.' },
-  training: { label: 'Trainingskonstanz', emoji: '💪', rule: 'Tage mit Aktivität im Verhältnis zu den eigenen Trainingstagen pro Woche (max. 100 %).' },
-  gewohnheiten: { label: 'Gewohnheitsquote', emoji: '✅', rule: 'Erledigte geplante Tages-Gewohnheiten geteilt durch geplante (max. 100 %).' },
-  laufen: { label: 'Laufen', emoji: '🏃', rule: 'Gelaufene Kilometer im Verhältnis zum eigenen Laufziel für den Zeitraum (max. 100 %).' },
-  wasser: { label: 'Trinkziel', emoji: '💧', rule: 'Pro Tag zählt der Anteil am eigenen Trinkziel (max. 100 %). Wertung = Durchschnitt aller Tage.' },
-  wochenziele: { label: 'Wochenziele', emoji: '📅', rule: 'Erledigte „X-mal pro Woche“-Gewohnheiten im Verhältnis zum anteiligen Wochenziel (max. 100 %).' },
+  schritte: { label: 'Schrittziel', emoji: '👟', rule: 'Pro Tag zählt der Anteil am eigenen Schrittziel (max. 100\u00a0%). Wertung = Durchschnitt aller Tage.' },
+  training: { label: 'Trainingskonstanz', emoji: '💪', rule: 'Tage mit Aktivität im Verhältnis zu den eigenen Trainingstagen pro Woche (max. 100\u00a0%).' },
+  gewohnheiten: { label: 'Gewohnheitsquote', emoji: '✅', rule: 'Erledigte geplante Tages-Gewohnheiten geteilt durch geplante (max. 100\u00a0%).' },
+  laufen: { label: 'Laufen', emoji: '🏃', rule: 'Gelaufene Kilometer im Verhältnis zum eigenen Laufziel für den Zeitraum (max. 100\u00a0%).' },
+  wasser: { label: 'Trinkziel', emoji: '💧', rule: 'Pro Tag zählt der Anteil am eigenen Trinkziel (max. 100\u00a0%). Wertung = Durchschnitt aller Tage.' },
+  wochenziele: { label: 'Wochenziele', emoji: '📅', rule: 'Erledigte „X-mal pro Woche“-Gewohnheiten im Verhältnis zum anteiligen Wochenziel (max. 100\u00a0%).' },
 };
 
 export const DUEL_DAYS = [3, 7, 14, 30];
@@ -325,15 +325,15 @@ export function defaultBingoCells(mode: 'persoenlich' | 'gemeinsam'): BingoCell[
     { label: `${8 * f} Trainings`, kind: 'auto', source: 'workouts', target: 8 * f },
     { label: 'Neues Rezept ausprobieren', kind: 'manual' },
     { label: `${4 * f} Spaziergänge`, kind: 'auto', source: 'spaziergaenge', target: 4 * f },
-    { label: '10 Min dehnen', kind: 'manual' },
+    { label: '10\u00a0Minuten dehnen', kind: 'manual' },
     { label: `An ${10 * f} Tagen Schrittziel`, kind: 'auto', source: 'schritt_tage', target: 10 * f },
     { label: 'Handyfreier Abend', kind: 'manual' },
-    { label: `${15 * f} km unterwegs`, kind: 'auto', source: 'km', target: 15 * f },
+    { label: `${15 * f}\u00a0km unterwegs`, kind: 'auto', source: 'km', target: 15 * f },
     { label: 'Neue Sportart testen', kind: 'manual' },
     { label: `${6 * f} Gerichte aus dem Plan`, kind: 'auto', source: 'gerichte', target: 6 * f },
     { label: mode === 'gemeinsam' ? 'Zusammen kochen' : 'Gemüse zu jeder Mahlzeit', kind: 'manual' },
     { label: `An ${10 * f} Tagen Trinkziel`, kind: 'auto', source: 'wasser_tage', target: 10 * f },
-    { label: '3× vor 23 Uhr schlafen', kind: 'manual' },
+    { label: '3× vor 23\u00a0Uhr schlafen', kind: 'manual' },
     { label: `${20 * f}× Gewohnheiten`, kind: 'auto', source: 'gewohnheiten', target: 20 * f },
     { label: mode === 'gemeinsam' ? 'Gemeinsamer Ausflug' : 'Draußen frühstücken', kind: 'manual' },
     { label: `${(50000 * f).toLocaleString('de-DE')} Schritte`, kind: 'auto', source: 'schritte', target: 50000 * f },
@@ -407,8 +407,8 @@ export const SHARED_TYPES: Record<SharedActivityType, { label: string; emoji: st
 export const REMIND_OPTIONS: { value: number | null; label: string }[] = [
   { value: null, label: 'Keine' },
   { value: 0, label: 'Zur Startzeit' },
-  { value: 30, label: '30 Min vorher' },
-  { value: 60, label: '1 Std vorher' },
+  { value: 30, label: '30\u00a0Minuten vorher' },
+  { value: 60, label: '1\u00a0Stunde vorher' },
   { value: 1440, label: '1 Tag vorher' },
 ];
 

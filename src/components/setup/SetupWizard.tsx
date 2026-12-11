@@ -146,7 +146,7 @@ export default function SetupWizard({ profile, partner, userId, start, onProfile
     return (
       <div className="setup-done" role="status" onClick={() => onClose(true)}>
         <div className="setup-done-check" aria-hidden="true">✓</div>
-        <h1>Los geht's!</h1>
+        <h1>Los geht’s!</h1>
         <p className="muted">Deine Ringe laufen ab jetzt mit deinen Werten.</p>
       </div>
     );
@@ -207,7 +207,7 @@ export default function SetupWizard({ profile, partner, userId, start, onProfile
             <button type="button" className="btn secondary" disabled={busy} onClick={() => run({ kind: 'back' })}>Zurück</button>
           )}
           <button type="button" className="btn" disabled={busy || weight === undefined} onClick={() => run({ kind: 'next' })}>
-            {busy ? 'Speichert …' : isLast ? "Los geht's" : returnTo ? 'Zur Zusammenfassung' : 'Weiter'}
+            {busy ? 'Speichert …' : isLast ? 'Los geht’s' : returnTo ? 'Zur Zusammenfassung' : 'Weiter'}
           </button>
         </div>
       </footer>

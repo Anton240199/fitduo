@@ -16,6 +16,7 @@ import {
 import type { MealCategory, Profile } from '../../lib/types';
 import type { RecipesData } from '../../lib/useRecipes';
 import { DayMealPicker, RecipeThumb, Stepper } from './parts';
+import { count } from '../../lib/text';
 
 interface Props {
   userId: string;
@@ -106,7 +107,7 @@ export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping
       }
     }
     setBusy(false);
-    setShopMsg(list.length ? `${list.length} Zutaten auf der Einkaufsliste.` : 'Im Plan sind keine Rezepte mit Zutaten.');
+    setShopMsg(list.length ? `${count(list.length, 'Zutat', 'Zutaten')} auf der Einkaufsliste.` : 'Im Plan sind keine Rezepte mit Zutaten.');
   }
 
   const recipeCount = mine.filter((e) => refOf(e)).length;
@@ -158,7 +159,7 @@ export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping
                   <div className="card-title">{WEEKDAYS[isoWeekday(d) - 1]}, {formatDateB(d)}{d === today ? ' · heute' : ''}</div>
                   {dayMine.length > 0 && (
                     <div className="muted small">
-                      {n.kcal > 0 ? `ca. ${fmt(n.kcal)} kcal · ${fmt(n.protein)} g Eiweiß` : 'ohne Nährwerte'}
+                      {n.kcal > 0 ? `ca. ${fmt(n.kcal)}\u00a0kcal · ${fmt(n.protein)}\u00a0g Eiweiß` : 'ohne Nährwerte'}
                       {n.kcal > 0 && n.unknown > 0 ? ` · ${n.unknown} ohne Angabe` : ''}
                     </div>
                   )}

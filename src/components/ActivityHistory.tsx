@@ -61,8 +61,8 @@ export default function ActivityHistory({ userId }: { userId: string }) {
               <div>
                 <div className="card-title">{a.type}</div>
                 <div className="muted small">
-                  {formatDay(a.activity_date)} · {a.duration_min} min
-                  {a.distance_km ? ` · ${formatNumber(Number(a.distance_km))} km` : ''}
+                  {formatDay(a.activity_date)} · {a.duration_min}&nbsp;min
+                  {a.distance_km ? ` · ${formatNumber(Number(a.distance_km))}\u00a0km` : ''}
                   {isRun(a) && runKm(a) ? ` · ${isApprox(a) ? 'ca. ' : ''}${formatPace(paceSec(runSeconds(a), runKm(a)))}` : ''}
                   {a.intensity ? ` · ${INTENSITY_LABELS[a.intensity]}` : ''}
                 </div>

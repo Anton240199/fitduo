@@ -108,7 +108,7 @@ describe('Progression', () => {
   it('alle Sätze am oberen Ende → steigern um den Schritt', () => {
     const r = suggestProgression({ ...base, last: [s(60, 12), s(60, 12), s(60, 13)] });
     expect(r).toMatchObject({ kind: 'steigern', weight: 62.5, reps: 8 });
-    expect(r.reason).toContain('60 kg');
+    expect(r.reason).toContain('60\u00a0kg');
   });
 
   it('RPE 10 bremst die Steigerung', () => {
@@ -124,7 +124,7 @@ describe('Progression', () => {
     expect(r).toMatchObject({ kind: 'steigern', weight: 62.5 });
   });
 
-  it('zweimal unter dem Bereich → reduzieren um ca. 10 %', () => {
+  it('zweimal unter dem Bereich → reduzieren um ca. 10\u00a0%', () => {
     const r = suggestProgression({ ...base, last: [s(60, 6)], before: [s(60, 7)] });
     expect(r.kind).toBe('reduzieren');
     expect(r.weight).toBe(52.5);

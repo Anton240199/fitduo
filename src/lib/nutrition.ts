@@ -187,8 +187,8 @@ const num = (n: number, digits = 1) => n.toLocaleString('de-DE', { maximumFracti
 
 /** Menge lesbar: 1500 g → „1,5 kg“, 0,5 EL → „½ EL“, 3 Stück → „3“ */
 export function formatQuantity({ qty, unit }: Quantity): string {
-  if (unit === 'g') return qty >= 1000 ? `${num(qty / 1000, 2)} kg` : `${Math.round(qty)} g`;
-  if (unit === 'ml') return qty >= 1000 ? `${num(qty / 1000, 2)} l` : `${Math.round(qty)} ml`;
+  if (unit === 'g') return qty >= 1000 ? `${num(qty / 1000, 2)}\u00a0kg` : `${Math.round(qty)}\u00a0g`;
+  if (unit === 'ml') return qty >= 1000 ? `${num(qty / 1000, 2)}\u00a0l` : `${Math.round(qty)}\u00a0ml`;
   const rounded = Math.round(qty * 2) / 2; // halbe Stücke/Löffel
   const shown = rounded === 0.5 ? '½' : rounded % 1 === 0.5 ? `${Math.floor(rounded)}½` : num(rounded || qty);
   const [one, many] = UNIT_LABEL[unit] ?? [unit, unit];
@@ -333,7 +333,7 @@ export function swipeDecision(dx: number): 'like' | 'nope' | null {
 
 /** Freitext-Zutaten („200 g Mehl“ pro Zeile) in Menge + Name zerlegen */
 export function parseIngredientLine(line: string): Ingredient | null {
-  const s = line.trim();
+  const s = line.replace(/\u00a0/g, ' ').trim();
   if (!s) return null;
   const m = s.match(/^([\d.,/½¼¾⅓⅔]+(?: ?[½¼¾⅓⅔])?(?: ?(?:kg|g|gr|ml|l|EL|TL|Stk\.?|Stück|Prisen?|Dosen?|Bund|Zehen?|Scheiben?|Packung(?:en)?|Pck\.?|Becher|Handvoll)\b\.?)?)\s+(.+)$/i);
   if (m) return { amount: m[1].trim(), name: m[2].trim() };

@@ -84,4 +84,4 @@ export function lastEntry(logs: WaterLog[], date: string): WaterLog | null {
 }
 
 export const formatMl = (ml: number) =>
-  ml >= 1000 ? `${(ml / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l` : `${ml} ml`;
+  ml >= 1000 ? `${(ml / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })}\u00a0l` : `${ml}\u00a0ml`;

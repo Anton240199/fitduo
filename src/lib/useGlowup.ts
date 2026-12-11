@@ -115,7 +115,7 @@ export function useGlowup(userId: string) {
       pending.current.delete(key);
       if (res.error) {
         flip(wasDone);
-        setError(`Konnte nicht speichern: ${errorText(res.error)}`);
+        setError(`Speichern hat nicht geklappt: ${errorText(res.error)}`);
       } else setError(null);
       return !wasDone;
     },

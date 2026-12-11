@@ -239,7 +239,7 @@ export function guidelines(input: GuideInput): Guidelines {
     const bmi = weight / (height / 100) ** 2;
     if (bmi > 30) {
       refWeight = Math.round(25 * (height / 100) ** 2);
-      refNote = ` (bezogen auf ${de(refWeight)} kg, weil das bei deiner Größe realistischer ist)`;
+      refNote = ` (bezogen auf ${de(refWeight)}\u00a0kg, weil das bei deiner Größe realistischer ist)`;
     }
   }
 
@@ -256,12 +256,12 @@ export function guidelines(input: GuideInput): Guidelines {
     const raw = tdee + delta;
     const value = clamp(roundTo(Math.max(raw, floor), 50), LIMITS.calories[0], LIMITS.calories[1]);
     const steps = [
-      `Grundumsatz (Mifflin-St Jeor${input.sex ? '' : ', ohne Angabe zum Geschlecht gemittelt'}): ${de(Math.round(bmr))} kcal`,
-      `× ${de(act.factor, 3)} für ${act.label} = ${de(Math.round(tdee))} kcal`,
+      `Grundumsatz (Mifflin-St Jeor${input.sex ? '' : ', ohne Angabe zum Geschlecht gemittelt'}): ${de(Math.round(bmr))}\u00a0kcal`,
+      `× ${de(act.factor, 3)} für ${act.label} = ${de(Math.round(tdee))}\u00a0kcal`,
     ];
-    if (delta !== 0) steps.push(`${delta > 0 ? '+' : '−'} ${de(Math.round(Math.abs(delta)))} kcal ${adj.label} (höchstens ${adj.cap} kcal)`);
-    if (raw < floor) steps.push(`angehoben auf die Untergrenze von ${de(floor)} kcal`);
-    calories = { value, why: `Dein geschätzter Tagesbedarf${delta ? ` mit ${adj.label}` : ''}, gerundet auf 50 kcal.`, steps };
+    if (delta !== 0) steps.push(`${delta > 0 ? '+' : '−'} ${de(Math.round(Math.abs(delta)))}\u00a0kcal ${adj.label} (höchstens ${adj.cap}\u00a0kcal)`);
+    if (raw < floor) steps.push(`angehoben auf die Untergrenze von ${de(floor)}\u00a0kcal`);
+    calories = { value, why: `Dein geschätzter Tagesbedarf${delta ? ` mit ${adj.label}` : ''}, gerundet auf 50\u00a0kcal.`, steps };
   }
 
   // Eiweiß
@@ -270,7 +270,7 @@ export function guidelines(input: GuideInput): Guidelines {
     refWeight !== null
       ? {
           value: clamp(roundTo(refWeight * perKg, 5), LIMITS.protein[0], 250),
-          why: `${de(perKg, 1)} g pro kg Körpergewicht${goal ? ` – üblich für „${GOAL_TEXT[goal]}“` : ''}${refNote}.`,
+          why: `${de(perKg, 1)}\u00a0g pro kg Körpergewicht${goal ? ` – üblich für „${GOAL_TEXT[goal]}“` : ''}${refNote}.`,
         }
       : { value: 100, why: 'Allgemeiner Startwert – mit deinem Gewicht wird der Richtwert genauer.' };
 
@@ -280,7 +280,7 @@ export function guidelines(input: GuideInput): Guidelines {
   if (calories) {
     const fatG = roundTo((calories.value * 0.3) / 9, 5);
     const carbG = roundTo(Math.max(0, calories.value - protein.value * 4 - fatG * 9) / 4, 5);
-    fat = { value: Math.max(30, fatG), why: 'Etwa 30 % deiner Kalorien.' };
+    fat = { value: Math.max(30, fatG), why: 'Etwa 30\u00a0% deiner Kalorien.' };
     carbs = { value: Math.max(50, carbG), why: 'Der Rest nach Eiweiß und Fett.' };
   }
 
@@ -289,7 +289,7 @@ export function guidelines(input: GuideInput): Guidelines {
     weight !== null
       ? {
           value: clamp(roundTo(weight * WATER_ML_PER_KG, 250), 1500, 4000),
-          why: `${WATER_ML_PER_KG} ml pro kg Körpergewicht, gerundet auf 250 ml. An Trainingstagen und bei Hitze gern mehr.`,
+          why: `${WATER_ML_PER_KG}\u00a0ml pro kg Körpergewicht, gerundet auf 250\u00a0ml. An Trainingstagen und bei Hitze gern mehr.`,
         }
       : { value: DEFAULT_WATER_GOAL, why: 'Üblicher Startwert für Erwachsene – mit deinem Gewicht wird es genauer.' };
 
@@ -321,7 +321,7 @@ export function paceHint(weight: number | null, target: number | null, date: str
   const max = diff < 0 ? weight * 0.01 : 0.5;
   if (perWeek <= max) return null;
   const weeks = Math.ceil(Math.abs(diff) / max);
-  return `Das wären etwa ${de(perWeek, 1)} kg pro Woche. Gesünder und nachhaltiger sind höchstens ${de(max, 1)} kg – rechne eher mit ${weeks} Wochen. Du kannst das Datum trotzdem so lassen.`;
+  return `Das wären etwa ${de(perWeek, 1)}\u00a0kg pro Woche. Gesünder und nachhaltiger sind höchstens ${de(max, 1)}\u00a0kg – rechne eher mit ${weeks} ${weeks === 1 ? 'Woche' : 'Wochen'}. Du kannst das Datum trotzdem so lassen.`;
 }
 
 // ---------------------------------------------------------------------
@@ -379,7 +379,7 @@ export function suggestWeekdays(days: number | null | undefined): number[] {
 
 /** Wiederholungsbereich und Pause je Ziel */
 export function suggestTraining(goal: Goal | null | undefined): { repMin: number; repMax: number; rest: number; why: string } {
-  if (goal === 'muskelaufbau') return { repMin: 8, repMax: 12, rest: 90, why: '8–12 Wiederholungen mit 90 s Pause sind der Klassiker für Muskelaufbau.' };
+  if (goal === 'muskelaufbau') return { repMin: 8, repMax: 12, rest: 90, why: '8–12 Wiederholungen mit 90\u00a0s Pause sind der Klassiker für Muskelaufbau.' };
   if (goal === 'definition' || goal === 'abnehmen') return { repMin: 10, repMax: 15, rest: 60, why: 'Etwas mehr Wiederholungen und kürzere Pausen halten den Puls oben.' };
   return { repMin: 8, repMax: 12, rest: 90, why: 'Ein ausgewogener Bereich für allgemeine Fitness.' };
 }
@@ -407,11 +407,11 @@ export function cleanQuick(values: (number | null)[]): number[] {
 
 /** Einheitlich formatierte Werte für die Zusammenfassung */
 export const fmt = {
-  kcal: (v: number) => `${de(v)} kcal`,
-  g: (v: number) => `${de(v)} g`,
-  ml: (v: number) => (v >= 1000 ? `${de(v / 1000, 2)} l` : `${de(v)} ml`),
+  kcal: (v: number) => `${de(v)}\u00a0kcal`,
+  g: (v: number) => `${de(v)}\u00a0g`,
+  ml: (v: number) => (v >= 1000 ? `${de(v / 1000, 2)}\u00a0l` : `${de(v)}\u00a0ml`),
   steps: (v: number) => `${de(v)} Schritte`,
-  kg: (v: number) => `${de(v, 1)} kg`,
-  cm: (v: number) => `${de(v, 1)} cm`,
-  rest: (s: number) => (s % 60 === 0 ? `${s / 60} min` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min`),
+  kg: (v: number) => `${de(v, 1)}\u00a0kg`,
+  cm: (v: number) => `${de(v, 1)}\u00a0cm`,
+  rest: (s: number) => (s % 60 === 0 ? `${s / 60}\u00a0min` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}\u00a0min`),
 };

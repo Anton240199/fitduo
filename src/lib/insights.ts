@@ -8,6 +8,7 @@ import { isRun } from './running';
 import { activeSteps, isRoutineDay, routineProgress, type Routine, type RoutineStep, type StepContext } from './routines';
 import { WALK_TYPE, goalStatus, sourceTotals, type DailyMetric, type GoalSource } from './together';
 import type { Checkin } from './checkins';
+import { plural } from './text';
 
 // ---------- Datensatz ----------
 
@@ -85,10 +86,10 @@ export function isoWeekNo(date: string): number {
 
 export function formatMinutes(min: number): string {
   const m = Math.round(min);
-  if (m < 60) return `${m} Min`;
+  if (m < 60) return `${m}\u00a0min`;
   const h = Math.floor(m / 60);
   const r = m % 60;
-  return r ? `${h} Std ${r} Min` : `${h} Std`;
+  return r ? `${h}\u00a0h ${r}\u00a0min` : `${h}\u00a0h`;
 }
 
 const isTraining = (a: ActLite) => a.type !== WALK_TYPE;
@@ -268,7 +269,7 @@ export function prsInRange(workouts: WorkoutLike[], from: string, to: string): P
   return out;
 }
 
-export const prText = (p: PrEvent) => (p.weight ? `${p.exercise}: ${fmt1(p.weight)} kg × ${p.reps}` : `${p.exercise}: ${p.reps} Wdh.`);
+export const prText = (p: PrEvent) => (p.weight ? `${p.exercise}: ${fmt1(p.weight)}\u00a0kg × ${p.reps}` : `${p.exercise}: ${p.reps}\u00a0Wdh.`);
 
 /** Übung mit dem besten geschätzten 1RM im Zeitraum (+ Zuwachs zur Zeit davor) */
 export function strongestExercise(workouts: WorkoutLike[], from: string, to: string) {
@@ -411,7 +412,7 @@ export const RULES: Rule[] = [
   },
   {
     id: 'schritte-trend',
-    needs: 'je mind. 5 Tage mit Schritten in den letzten 7 und den 7 Tagen davor; +10 % und +500 Schritte',
+    needs: 'je mind. 5 Tage mit Schritten in den letzten 7 und den 7 Tagen davor; +10\u00a0% und +500 Schritte',
     run: (ds) => {
       const { a, b } = windows(ds.today);
       const ra = metricsOf(ds, ds.me, a[0], a[1]).filter((r) => num(r.steps) > 0);
@@ -426,14 +427,14 @@ export const RULES: Rule[] = [
         rule: 'schritte-trend',
         emoji: '👟',
         title: 'Mehr Schritte',
-        text: `Ø ${fmtInt(ma)} Schritte pro Tag in den letzten 7 Tagen – ${pct} % mehr als in den 7 Tagen davor (Ø ${fmtInt(mb)}).`,
+        text: `Ø ${fmtInt(ma)} Schritte pro Tag in den letzten 7 Tagen – ${pct}\u00a0% mehr als in den 7 Tagen davor (Ø ${fmtInt(mb)}).`,
         score: 60 + Math.min(20, pct / 2),
       };
     },
   },
   {
     id: 'ziel-im-plan',
-    needs: 'laufendes gemeinsames Ziel, ≥ 20 % der Zeit vergangen, Fortschritt ≥ 5 Punkte vor der Zeit',
+    needs: 'laufendes gemeinsames Ziel, ≥ 20\u00a0% der Zeit vergangen, Fortschritt ≥ 5 Punkte vor der Zeit',
     run: (ds) => {
       if (!ds.partner) return null;
       const users = [ds.me, ds.partner];
@@ -448,7 +449,7 @@ export const RULES: Rule[] = [
           rule: 'ziel-im-plan',
           emoji: '🎯',
           title: 'Ihr liegt vor dem Plan',
-          text: `„${g.title}“: ${fmt1(st.pct)} % geschafft, dabei sind erst ${st.timePct} % der Zeit um.`,
+          text: `„${g.title}“: ${fmt1(st.pct)}\u00a0% geschafft, dabei sind erst ${st.timePct}\u00a0% der Zeit um.`,
           score: 62,
         };
         if (!best) best = ins;
@@ -481,7 +482,7 @@ export const RULES: Rule[] = [
   },
   {
     id: 'gewohnheit-top',
-    needs: 'Tages-Gewohnheit mit mind. 10 geplanten Tagen in den letzten 28 Tagen und ≥ 80 % erledigt',
+    needs: 'Tages-Gewohnheit mit mind. 10 geplanten Tagen in den letzten 28 Tagen und ≥ 80\u00a0% erledigt',
     run: (ds) => {
       const to = addDaysB(ds.today, -1);
       const from = addDaysB(ds.today, -28);
@@ -522,7 +523,7 @@ export const RULES: Rule[] = [
         rule: 'lauf-monat',
         emoji: '🏃',
         title: 'Mehr Kilometer als im Vormonat',
-        text: `${fmt1(a)} km gelaufen seit Monatsbeginn – ${fmt1(a - b)} km mehr als im gleichen Zeitraum des Vormonats.`,
+        text: `${fmt1(a)}\u00a0km gelaufen seit Monatsbeginn – ${fmt1(a - b)}\u00a0km mehr als im gleichen Zeitraum des Vormonats.`,
         score: 58,
       };
     },
@@ -546,7 +547,7 @@ export const RULES: Rule[] = [
   },
   {
     id: 'routine-stabil',
-    needs: 'Routine mit mind. 5 geplanten Tagen in den letzten 14 Tagen und ≥ 80 % komplett',
+    needs: 'Routine mit mind. 5 geplanten Tagen in den letzten 14 Tagen und ≥ 80\u00a0% komplett',
     run: (ds) => {
       const r = routineDays(ds, addDaysB(ds.today, -14), addDaysB(ds.today, -1));
       const best = r.per.filter((x) => x.planned >= 5 && x.done / x.planned >= 0.8).sort((x, y) => y.done / y.planned - x.done / x.planned)[0];
@@ -583,7 +584,7 @@ export const RULES: Rule[] = [
         rule: 'trinkziel-serie',
         emoji: '💧',
         title: `${n} Tage Trinkziel in Folge`,
-        text: `Seit ${n} Tagen erreichst du jeden Tag dein Trinkziel von ${fmt1(goal / 1000)} l.`,
+        text: `Seit ${n} Tagen erreichst du jeden Tag dein Trinkziel von ${fmt1(goal / 1000)}\u00a0l.`,
         score: 45 + Math.min(15, n),
       };
     },
@@ -733,11 +734,11 @@ export function weekReport(ds: Dataset, monday: string): WeekReport {
   if (planned && w.trainings >= planned) positives.push(goalText);
   else if (w.trainings > 0) positives.push(`${w.trainings} ${w.trainings === 1 ? 'Training' : 'Trainings'} mit zusammen ${formatMinutes(w.minutes)}`);
   if (prs.length) positives.push(`${prs.length} ${prs.length === 1 ? 'neuer Rekord' : 'neue Rekorde'}`);
-  if (w.habits.pct !== null && w.habits.pct >= 80) positives.push(`Gewohnheiten zu ${w.habits.pct} % erledigt`);
+  if (w.habits.pct !== null && w.habits.pct >= 80) positives.push(`Gewohnheiten zu ${w.habits.pct}\u00a0% erledigt`);
   if (w.steps.goalDays >= 4) positives.push(`Schrittziel an ${w.steps.goalDays} Tagen erreicht`);
   if (w.water.goalDays >= 4) positives.push(`Trinkziel an ${w.water.goalDays} Tagen erreicht`);
-  if (routines.pct !== null && routines.pct >= 80) positives.push(`Routinen an ${routines.done} von ${routines.planned} Tagen komplett`);
-  if (w.runKm > 0) positives.push(`${fmt1(w.runKm)} km gelaufen`);
+  if (routines.pct !== null && routines.pct >= 80) positives.push(`Routinen an ${routines.done} von ${routines.planned} ${plural(routines.planned, 'Tag', 'Tagen')} komplett`);
+  if (w.runKm > 0) positives.push(`${fmt1(w.runKm)}\u00a0km gelaufen`);
 
   // Verbesserungspotenzial: ein freundlicher Hinweis zum schwächsten Bereich mit Daten
   const days = daysBetween(monday, until) + 1;
@@ -745,7 +746,7 @@ export function weekReport(ds: Dataset, monday: string): WeekReport {
   if (planned && w.trainings < planned && !partial) candidates.push({ score: w.trainings / planned, text: `${w.trainings} von ${planned} geplanten Trainings – plane nächste Woche feste Zeiten im Kalender ein.` });
   if (w.water.days >= 3 && w.water.goalDays / days < 0.5) candidates.push({ score: w.water.goalDays / days, text: `Trinkziel an ${w.water.goalDays} von ${days} Tagen erreicht – eine Flasche in Sichtweite kann helfen.` });
   if (w.steps.days >= 3 && w.steps.goalDays / days < 0.5) candidates.push({ score: w.steps.goalDays / days, text: `Schrittziel an ${w.steps.goalDays} von ${days} Tagen – ein kurzer Spaziergang nach dem Essen bringt schnell ein paar Tausend Schritte.` });
-  if (w.habits.pct !== null && w.habits.planned >= 5 && w.habits.pct < 60) candidates.push({ score: w.habits.pct / 100, text: `Gewohnheiten zu ${w.habits.pct} % erledigt – lieber wenige, die gut passen, als viele auf einmal.` });
+  if (w.habits.pct !== null && w.habits.planned >= 5 && w.habits.pct < 60) candidates.push({ score: w.habits.pct / 100, text: `Gewohnheiten zu ${w.habits.pct}\u00a0% erledigt – lieber wenige, die gut passen, als viele auf einmal.` });
   const potential = candidates.sort((a, b) => a.score - b.score)[0]?.text ?? null;
 
   // Vergleich zur Vorwoche nur für abgeschlossene Wochen und bei genug Daten
@@ -756,11 +757,11 @@ export function weekReport(ds: Dataset, monday: string): WeekReport {
       compare.push({ label: 'Trainings', now: String(w.trainings), prev: String(p.trainings), diff: w.trainings - p.trainings });
       compare.push({ label: 'Aktive Zeit', now: formatMinutes(w.minutes), prev: formatMinutes(p.minutes), diff: w.minutes - p.minutes });
     }
-    if (w.runs >= 1 && p.runs >= 1) compare.push({ label: 'Laufen', now: `${fmt1(w.runKm)} km`, prev: `${fmt1(p.runKm)} km`, diff: w.runKm - p.runKm });
+    if (w.runs >= 1 && p.runs >= 1) compare.push({ label: 'Laufen', now: `${fmt1(w.runKm)}\u00a0km`, prev: `${fmt1(p.runKm)}\u00a0km`, diff: w.runKm - p.runKm });
     if (w.steps.days >= 4 && p.steps.days >= 4 && w.steps.avg !== null && p.steps.avg !== null)
       compare.push({ label: 'Ø Schritte', now: fmtInt(w.steps.avg), prev: fmtInt(p.steps.avg), diff: w.steps.avg - p.steps.avg });
     if (w.habits.planned >= 5 && p.habits.planned >= 5 && w.habits.pct !== null && p.habits.pct !== null)
-      compare.push({ label: 'Gewohnheiten', now: `${w.habits.pct} %`, prev: `${p.habits.pct} %`, diff: w.habits.pct - p.habits.pct });
+      compare.push({ label: 'Gewohnheiten', now: `${w.habits.pct}\u00a0%`, prev: `${p.habits.pct}\u00a0%`, diff: w.habits.pct - p.habits.pct });
   }
 
   // Wochenhighlight
@@ -803,8 +804,8 @@ export function weekReport(ds: Dataset, monday: string): WeekReport {
 export function weekLine(r: WeekReport): string {
   const parts: string[] = [];
   if (r.trainings.done) parts.push(`${r.trainings.done} Training${r.trainings.done === 1 ? '' : 's'}`);
-  if (r.runKm) parts.push(`${fmt1(r.runKm)} km`);
+  if (r.runKm) parts.push(`${fmt1(r.runKm)}\u00a0km`);
   if (r.steps.avg !== null) parts.push(`Ø ${fmtInt(r.steps.avg)} Schritte`);
-  if (r.habits.pct !== null) parts.push(`Gewohnheiten ${r.habits.pct} %`);
+  if (r.habits.pct !== null) parts.push(`Gewohnheiten ${r.habits.pct}\u00a0%`);
   return parts.join(' · ') || 'Wenig eingetragen';
 }

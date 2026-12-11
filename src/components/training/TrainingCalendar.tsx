@@ -228,7 +228,7 @@ function DaySheet({
           {info.workouts.map((w) => (
             <div className="entry-btn row-between" key={w.id}>
               <span>✓ {w.plan_name ?? 'Workout'}</span>
-              <span className="muted small">{durationMinutes(w.started_at, w.finished_at)} Min.</span>
+              <span className="muted small">{durationMinutes(w.started_at, w.finished_at)}&nbsp;Min.</span>
             </div>
           ))}
         </div>

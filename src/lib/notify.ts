@@ -24,8 +24,8 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'wochenreport', label: 'Wochenreport', emoji: '📅', hint: 'Montags, wenn es letzte Woche Einträge gab', time: '09:00' },
   { id: 'monatsrueckblick', label: 'Monatsrückblick', emoji: '🎞️', hint: 'Am 1. des Monats', time: '10:00' },
   { id: 'gemeinsam', label: 'Gemeinsame Termine', emoji: '🗓️', hint: 'Einladungen, Zu- und Absagen, Erinnerung vor dem Termin' },
-  { id: 'anstupser', label: 'Anstupser', emoji: '👋', hint: 'Wenn dein Partner dich anstupst' },
-  { id: 'reaktion', label: 'Reaktionen', emoji: '❤️', hint: 'Wenn dein Partner auf einen Eintrag reagiert' },
+  { id: 'anstupser', label: 'Anstupser', emoji: '👋', hint: 'Wenn du angestupst wirst' },
+  { id: 'reaktion', label: 'Reaktionen', emoji: '❤️', hint: 'Wenn jemand auf deinen Eintrag reagiert' },
   { id: 'match', label: 'Rezept-Matches', emoji: '💚', hint: 'Wenn ihr beide dasselbe Rezept mögt' },
   { id: 'challenge', label: 'Challenges', emoji: '⚔️', hint: 'Einladungen und Antworten' },
   { id: 'meilenstein', label: 'Meilensteine', emoji: '🎉', hint: 'Gemeinsame Ziele erreicht, Glow-up geschafft' },
@@ -76,9 +76,9 @@ export { parseDeepLink, type DeepLink } from './deeplink';
 export function timeAgo(iso: string, now = Date.now()): string {
   const min = Math.floor((now - Date.parse(iso)) / 60000);
   if (min < 1) return 'gerade eben';
-  if (min < 60) return `vor ${min} Min.`;
+  if (min < 60) return `vor ${min}\u00a0Min.`;
   const h = Math.floor(min / 60);
-  if (h < 24) return `vor ${h} Std.`;
+  if (h < 24) return `vor ${h}\u00a0Std.`;
   const d = Math.floor(h / 24);
   if (d === 1) return 'gestern';
   if (d < 7) return `vor ${d} Tagen`;

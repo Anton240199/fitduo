@@ -109,9 +109,9 @@ describe('Phase 7: Helfer', () => {
   });
 
   it('Minuten lesbar formatieren', () => {
-    expect(formatMinutes(45)).toBe('45 Min');
-    expect(formatMinutes(120)).toBe('2 Std');
-    expect(formatMinutes(135)).toBe('2 Std 15 Min');
+    expect(formatMinutes(45)).toBe('45\u00a0min');
+    expect(formatMinutes(120)).toBe('2\u00a0h');
+    expect(formatMinutes(135)).toBe('2\u00a0h 15\u00a0min');
   });
 });
 
@@ -141,7 +141,7 @@ describe('Phase 7: Smart Insights', () => {
     const all = insights(ds({ metrics: [...prev, ...now] }));
     const trend = all.find((i) => i.rule === 'schritte-trend');
     expect(trend?.text).toContain('7.500');
-    expect(trend?.text).toContain('25 %');
+    expect(trend?.text).toContain('25\u00a0%');
     // Nur 4 Tage in der Vorwoche → keine Aussage
     expect(insights(ds({ metrics: [...prev.slice(0, 4), ...now] })).some((i) => i.rule === 'schritte-trend')).toBe(false);
   });

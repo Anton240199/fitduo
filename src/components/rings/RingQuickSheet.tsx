@@ -49,7 +49,7 @@ function GoalForm({ ring, onGoal }: { ring: Ring; onGoal: Props['onGoal'] }) {
   }
   return (
     <div className="goal-suggest stack">
-      {ring.goalSource === 'vorschlag' && <p className="muted small">Noch kein eigenes Ziel – {ring.goal.toLocaleString('de-DE')} {cfg.unit} ist ein Vorschlag{ring.id === 'ernaehrung' ? ' (1,6 g pro kg Körpergewicht)' : ''}.</p>}
+      {ring.goalSource === 'vorschlag' && <p className="muted small">Noch kein eigenes Ziel – {ring.goal.toLocaleString('de-DE')} {cfg.unit} ist ein Vorschlag{ring.id === 'ernaehrung' ? ' (1,6\u00a0g pro kg Körpergewicht)' : ''}.</p>}
       <label className="field">
         <span>{cfg.label} ({cfg.unit})</span>
         <span className="inline-form">
@@ -96,11 +96,11 @@ function WaterQuick({ health, quick }: { health: Health; quick?: number[] }) {
     <div className="stack">
       <div className="quick-amounts">
         {(quick ?? QUICK_AMOUNTS).map((ml) => (
-          <button key={ml} className="btn secondary" onClick={() => health.addWater(ml)}>+{ml} ml</button>
+          <button key={ml} className="btn secondary" onClick={() => health.addWater(ml)}>+{ml}&nbsp;ml</button>
         ))}
       </div>
       {last && (
-        <button className="btn-link" onClick={() => health.removeWater(last.id)}>Letzten Eintrag ({last.amount_ml} ml) zurücknehmen</button>
+        <button className="btn-link" onClick={() => health.removeWater(last.id)}>Letzten Eintrag ({last.amount_ml}&nbsp;ml) zurücknehmen</button>
       )}
     </div>
   );

@@ -152,7 +152,7 @@ const HABIT_IDEAS: { name: string; emoji: string; type: HabitType }[] = [
   { name: 'Kein Alkohol', emoji: '🍷', type: 'avoid' },
   { name: '10 Minuten dehnen', emoji: '🧘', type: 'do' },
   { name: 'Früh schlafen gehen', emoji: '😴', type: 'do' },
-  { name: 'Kein Handy nach 22 Uhr', emoji: '📵', type: 'avoid' },
+  { name: 'Kein Handy nach 22\u00a0Uhr', emoji: '📵', type: 'avoid' },
   { name: 'Genug Wasser trinken', emoji: '💧', type: 'do' },
   { name: '10 Minuten lesen', emoji: '📖', type: 'do' },
   { name: 'Spazieren gehen', emoji: '🚶', type: 'do' },
@@ -252,7 +252,7 @@ export function GewohnheitenStep({ userId, register }: StepProps) {
             ))}
           </div>
           <div className="segmented small-seg" role="group" aria-label={`${d.name}: Rhythmus`}>
-            {([['taeglich', 'Täglich'], ['werktags', 'Mo–Fr'], ['woche', 'X × / Woche']] as [Rhythm, string][]).map(([r, l]) => (
+            {([['taeglich', 'Täglich'], ['werktags', 'Mo–Fr'], ['woche', 'X-mal pro Woche']] as [Rhythm, string][]).map(([r, l]) => (
               <button type="button" key={r} className={d.rhythm === r ? 'active' : ''} aria-pressed={d.rhythm === r} onClick={() => change(d.key, { rhythm: r })}>
                 {l}
               </button>
@@ -423,7 +423,7 @@ export function RoutinenStep({ profile, userId, register }: StepProps) {
                       <li key={s.key} className={s.on ? '' : 'off'}>
                         <label className="check-row">
                           <input type="checkbox" checked={s.on} onChange={(e) => patch(kind, s.key, { on: e.target.checked })} />
-                          <span>{s.title}{s.duration ? ` · ${s.duration} min` : ''}</span>
+                          <span>{s.title}{s.duration ? ` · ${s.duration}\u00a0min` : ''}</span>
                         </label>
                         <div className="routine-draft-tools">
                           <select value={s.link} onChange={(e) => patch(kind, s.key, { link: e.target.value })} aria-label={`${s.title}: verknüpfen mit`}>

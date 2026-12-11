@@ -82,7 +82,7 @@ describe('Glow-up: Tagesaufgaben', () => {
     expect(tasksOn(tasks, '2026-03-04').map((t) => t.id).sort()).toEqual(['a', 'b', 'c']);
   });
 
-  it('Tag geschafft ab 80 %', () => {
+  it('Tag geschafft ab 80\u00a0%', () => {
     const tasks = ['a', 'b', 'c', 'd', 'e'].map((id) => task(id));
     expect(DAY_SUCCESS).toBe(0.8);
     const d = '2026-03-02';

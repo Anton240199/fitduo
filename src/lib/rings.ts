@@ -10,6 +10,7 @@ import { DEFAULT_WATER_GOAL } from './water';
 import { DEFAULT_STEPS_GOAL } from './steps';
 import { dayStreak } from './streaks';
 import { refOf } from './nutrition';
+import { plural } from './text';
 
 export type RingId = 'bewegung' | 'training' | 'ernaehrung' | 'wasser' | 'gewohnheiten' | 'routine_morgen' | 'routine_abend' | 'checkin' | 'supplements';
 export type RingStatus = 'offen' | 'geschlossen' | 'uebererfuellt' | 'nicht_geplant' | 'einrichten';
@@ -60,7 +61,7 @@ export const RING_INFO: Record<RingId, { label: string; emoji: string }> = {
 };
 
 const nf = (n: number, digits = 0) => n.toLocaleString('de-DE', { maximumFractionDigits: digits });
-export const formatLiters = (ml: number) => `${nf(ml / 1000, 1)} l`;
+export const formatLiters = (ml: number) => `${nf(ml / 1000, 1)}\u00a0l`;
 
 export function statusOf(value: number, goal: number): RingStatus {
   if (goal <= 0) return 'nicht_geplant';
@@ -120,7 +121,7 @@ export function wasserRing(ml: number, goal: number | null | undefined): Ring {
     unit: 'ml',
     goalSource: goal ? 'profil' : 'vorschlag',
     text: `${formatLiters(ml)} / ${formatLiters(g)}`,
-    spoken: () => `${formatLiters(ml).replace(' l', ' Liter')} von ${formatLiters(g).replace(' l', ' Liter')}`,
+    spoken: () => `${formatLiters(ml).replace(/\s+l$/, ' Liter')} von ${formatLiters(g).replace(/\s+l$/, ' Liter')}`,
   });
 }
 
@@ -135,7 +136,7 @@ export function ernaehrungRing(proteinG: number, goal: number | null | undefined
   return make('ernaehrung', Math.round(Math.max(0, proteinG)), g, {
     unit: 'g Eiweiß',
     goalSource: goal ? 'profil' : 'vorschlag',
-    text: `${nf(Math.round(proteinG))} / ${nf(g)} g`,
+    text: `${nf(Math.round(proteinG))} / ${nf(g)}\u00a0g`,
     spoken: (v, gg) => `${v} von ${gg} Gramm Eiweiß`,
   });
 }
@@ -212,14 +213,14 @@ export function trainingRing(
       label: 'Ruhetag',
       restDay: true,
       text: `${habits.done} / ${habits.planned} Gew.`,
-      spoken: (v, g) => `Ruhetag, ${v} von ${g} Gewohnheiten erledigt`,
+      spoken: (v, g) => `Ruhetag, ${v} von ${g} ${plural(habits.planned, 'Gewohnheit', 'Gewohnheiten')} erledigt`,
     });
   }
   const value = workoutDone ? Math.max(minutes, ACTIVE_GOAL_MIN) : minutes;
   return make('training', Math.round(value), ACTIVE_GOAL_MIN, {
     unit: 'min',
     plannedWorkout: kind === 'geplant',
-    text: workoutDone && minutes < ACTIVE_GOAL_MIN ? 'Workout ✓' : `${nf(Math.round(value))} / ${ACTIVE_GOAL_MIN} min`,
+    text: workoutDone && minutes < ACTIVE_GOAL_MIN ? 'Workout ✓' : `${nf(Math.round(value))} / ${ACTIVE_GOAL_MIN}\u00a0min`,
     spoken: (v, g) => (workoutDone ? `Workout erledigt, ${v} von ${g} Minuten` : `${v} von ${g} Minuten aktiv`),
   });
 }
@@ -477,16 +478,16 @@ export function nextStep(rings: Ring[], hour: number, glass = 250): NextStep | n
     const rest = Math.max(0, r.goal - r.value);
     switch (id) {
       case 'wasser':
-        return { ring: r, title: `Noch ${formatLiters(rest)} Wasser`, action: 'wasser250', button: `+${glass.toLocaleString('de-DE')} ml` };
+        return { ring: r, title: `Noch ${formatLiters(rest)} Wasser`, action: 'wasser250', button: `+${glass.toLocaleString('de-DE')}\u00a0ml` };
       case 'bewegung':
-        return { ring: r, title: `Noch ${nf(rest)} Schritte`, action: 'schritte', button: 'Schritte eintragen' };
+        return { ring: r, title: `Noch ${nf(rest)} ${plural(rest, 'Schritt', 'Schritte')}`, action: 'schritte', button: 'Schritte eintragen' };
       case 'training':
         if (r.restDay) return { ring: r, title: `Ruhetag: noch ${rest} ${rest === 1 ? 'Gewohnheit' : 'Gewohnheiten'}`, action: 'gewohnheiten', button: 'Abhaken' };
         return r.plannedWorkout
           ? { ring: r, title: 'Heute ist Training geplant', action: 'workout', button: 'Workout starten' }
-          : { ring: r, title: `Noch ${rest} min aktiv`, action: 'aktivitaet', button: 'Aktivität eintragen' };
+          : { ring: r, title: `Noch ${rest}\u00a0min aktiv`, action: 'aktivitaet', button: 'Aktivität eintragen' };
       case 'ernaehrung':
-        return { ring: r, title: `Noch ${nf(rest)} g Eiweiß im Speiseplan`, action: 'mahlzeit', button: 'Mahlzeit einplanen' };
+        return { ring: r, title: `Noch ${nf(rest)}\u00a0g Eiweiß im Speiseplan`, action: 'mahlzeit', button: 'Mahlzeit einplanen' };
       case 'gewohnheiten':
         return { ring: r, title: `Noch ${rest} ${rest === 1 ? 'Gewohnheit' : 'Gewohnheiten'} offen`, action: 'gewohnheiten', button: 'Abhaken' };
       case 'checkin':

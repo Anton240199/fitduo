@@ -40,7 +40,7 @@ export function SupplementsWidget({ health }: { health: Health }) {
         <button className="btn-link" onClick={() => setManage(true)}>{active.length ? 'Verwalten' : '+ Anlegen'}</button>
       </div>
       {active.length === 0 ? (
-        <p className="muted small">Trag ein, was du nimmst – dann hakst du es hier mit einem Tap ab.</p>
+        <p className="muted small">Trag ein, was du nimmst – dann hakst du es hier mit einem Fingertipp ab.</p>
       ) : intakes.length === 0 ? (
         <p className="muted small">Heute steht nichts an.</p>
       ) : (
@@ -126,7 +126,7 @@ function SupplementRow({ s, health, onOpen }: { s: Supplement; health: Health; o
       <button className="entry-btn" onClick={onOpen}>
         <span className="row-between">
           <span className="intake-name">{s.name}{s.brand ? <span className="muted"> · {s.brand}</span> : null}</span>
-          <span className="muted small">{a.pct === null ? 'noch keine Daten' : `${a.pct} % (30 T.)`}</span>
+          <span className="muted small">{a.pct === null ? 'noch keine Daten' : `${a.pct}\u00a0% (30 Tage)`}</span>
         </span>
         <span className="muted small">
           {s.times.join(', ')} · {s.days.length === 7 ? 'täglich' : s.days.map((d) => WEEKDAYS[d - 1]).join(', ')}
@@ -210,7 +210,7 @@ function SupplementEditor({
         </label>
       </div>
       <div className="stack tight">
-        <div className="label">Einnahmezeit(en) – mehrere = mehrmals täglich</div>
+        <div className="label">Einnahmezeiten – mehrere bedeuten mehrmals täglich</div>
         <div className="chips">
           {[...TIME_CHOICES, ...extraTimes].map((t) => (
             <button key={t} type="button" className={`chip${times.includes(t) ? ' active' : ''}`} aria-pressed={times.includes(t)} onClick={() => toggleTime(t)}>{t}</button>
@@ -255,7 +255,7 @@ function SupplementEditor({
       <button className="btn" disabled={busy} onClick={save}>{busy ? 'Speichert …' : supplement ? 'Speichern' : 'Anlegen'}</button>
       {supplement && (
         <button className="btn secondary" disabled={busy} onClick={() => write({ archived: !supplement.archived })}>
-          {supplement.archived ? 'Wiederherstellen' : 'Archivieren (Historie bleibt)'}
+          {supplement.archived ? 'Wiederherstellen' : 'Archivieren (Verlauf bleibt erhalten)'}
         </button>
       )}
     </Sheet>

@@ -132,7 +132,7 @@ export default function HabitDetail({ habit, map, today, onEdit, onUpdated, onRe
         <label className="switch-row">
           <span>
             <span className="switch-title">Für Partner sichtbar</span>
-            <span className="muted small">Ohne Freigabe sieht dein Partner nichts davon, auch nicht den Namen.</span>
+            <span className="muted small">Ohne Freigabe sieht niemand außer dir etwas davon, auch nicht den Namen.</span>
           </span>
           <input
             type="checkbox"

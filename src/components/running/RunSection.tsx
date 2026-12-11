@@ -122,11 +122,11 @@ export default function RunSection({ userId }: { userId: string }) {
         <>
           <div className="stats run-stats">
             <div className="stat">
-              <div className="stat-value">{formatKm(stats.week.km)} km</div>
+              <div className="stat-value">{formatKm(stats.week.km)}&nbsp;km</div>
               <div className="stat-label">diese Woche · {stats.week.runs} {stats.week.runs === 1 ? 'Lauf' : 'Läufe'}</div>
             </div>
             <div className="stat">
-              <div className="stat-value">{formatKm(stats.last30.km)} km</div>
+              <div className="stat-value">{formatKm(stats.last30.km)}&nbsp;km</div>
               <div className="stat-label">30 Tage · Ø {formatPace(stats.last30.pace)}</div>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function RunSection({ userId }: { userId: string }) {
                 <div className="card-title">Kilometer pro Woche</div>
                 <div className="bars bars-8" role="img" aria-label="Kilometer pro Woche, letzte 8 Wochen">
                   {stats.weeks.map((w, i) => (
-                    <div className={`bar-col${i === stats.weeks.length - 1 ? ' active' : ''}`} key={w.monday} title={`Woche ab ${formatDateB(w.monday)}: ${formatKm(w.km)} km`}>
+                    <div className={`bar-col${i === stats.weeks.length - 1 ? ' active' : ''}`} key={w.monday} title={`Woche ab ${formatDateB(w.monday)}: ${formatKm(w.km)}\u00a0km`}>
                       <span className="bar-value small">{w.km ? formatNumber(Math.round(w.km * 10) / 10) : ''}</span>
                       <div className="bar-track">
                         {w.km > 0 && <div className="bar-fill" style={{ height: `${(w.km / maxKm) * 100}%` }} />}
@@ -181,21 +181,21 @@ export default function RunSection({ userId }: { userId: string }) {
                     <li>
                       <span>Längster Lauf</span>
                       <span className="nowrap">
-                        <strong>{formatKm(stats.records.longest.km)} km</strong>
+                        <strong>{formatKm(stats.records.longest.km)}&nbsp;km</strong>
                         <span className="muted small"> · {formatDateB(stats.records.longest.date)}</span>
                       </span>
                     </li>
                   )}
                   {stats.records.fastestPace && (
                     <li>
-                      <span>Schnellste Pace (ab 3 km)</span>
+                      <span>Schnellste Pace (ab 3&nbsp;km)</span>
                       <span className="nowrap">
                         <strong>{stats.records.fastestPace.approx ? 'ca. ' : ''}{formatPace(stats.records.fastestPace.pace)}</strong>
                       </span>
                     </li>
                   )}
                 </ul>
-                <p className="muted small">Gezählt werden nur Läufe, die mindestens so lang waren (bis 3 % länger wegen GPS). Aus längeren Läufen wird nichts hochgerechnet.</p>
+                <p className="muted small">Gezählt werden nur Läufe, die mindestens so lang waren (bis 3&nbsp;% länger wegen GPS). Aus längeren Läufen wird nichts hochgerechnet.</p>
               </div>
 
               <div className="card stack">
@@ -209,14 +209,14 @@ export default function RunSection({ userId }: { userId: string }) {
                       <li key={r.id}>
                         <button className="run-row" onClick={() => setEditing({ kind: 'edit', run: r })} aria-label={`Lauf vom ${formatDateB(r.activity_date)} bearbeiten`}>
                           <span className="run-main">
-                            <strong>{km ? `${formatKm(km)} km` : 'ohne Distanz'}</strong>
+                            <strong>{km ? `${formatKm(km)}\u00a0km` : 'ohne Distanz'}</strong>
                             <span className="muted small">
                               {formatDateB(r.activity_date, { weekday: 'short', day: 'numeric', month: 'short' })}
                               {r.run_type && RUN_TYPE_LABELS[r.run_type as RunType] ? ` · ${RUN_TYPE_LABELS[r.run_type as RunType]}` : ''}
                             </span>
                           </span>
                           <span className="run-side">
-                            <span>{approx ? `${r.duration_min} min` : formatDuration(sec)}</span>
+                            <span>{approx ? `${r.duration_min}\u00a0min` : formatDuration(sec)}</span>
                             <span className="muted small">{km ? `${approx ? 'ca. ' : ''}${formatPace(paceSec(sec, km))}` : ''}</span>
                           </span>
                         </button>

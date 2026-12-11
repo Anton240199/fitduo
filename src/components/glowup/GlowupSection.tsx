@@ -178,7 +178,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
           <div className="empty-emoji" aria-hidden="true">✨</div>
           <div className="card-title">Dein Glow-up-Programm</div>
           <p className="muted small">
-            14, 30 oder 90 Tage für dich: Fitness, Schlaf, Hautpflege, Lesen und mehr. Verknüpfe deine Gewohnheiten und Routinen – was du dort abhakst, zählt automatisch. Ein Tag gilt ab 80 % als geschafft, Pausen sind jederzeit möglich.
+            14, 30 oder 90 Tage für dich: Fitness, Schlaf, Hautpflege, Lesen und mehr. Verknüpfe deine Gewohnheiten und Routinen – was du dort abhakst, zählt automatisch. Ein Tag gilt ab 80&nbsp;% als geschafft, Pausen sind jederzeit möglich.
           </p>
           <button className="btn" onClick={() => setWizard(true)}>Programm starten</button>
         </section>

@@ -315,7 +315,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
                 {recent.map((a) => (
                   <li key={a.id}>
                     <span>{a.type}</span>
-                    <span className="muted">{formatDay(a.activity_date)} · {a.duration_min} min</span>
+                    <span className="muted">{formatDay(a.activity_date)} · {a.duration_min}&nbsp;min</span>
                   </li>
                 ))}
               </ul>
@@ -367,11 +367,11 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
                 <dt>Ziel</dt>
                 <dd>{profile.goal ? GOAL_LABELS[profile.goal] : '–'}</dd>
                 <dt>Zielgewicht</dt>
-                <dd>{profile.target_weight ? `${formatNumber(profile.target_weight)} kg` : '–'}</dd>
+                <dd>{profile.target_weight ? `${formatNumber(profile.target_weight)}\u00a0kg` : '–'}</dd>
                 <dt>Kalorien</dt>
-                <dd>{profile.calorie_goal ? `${formatNumber(profile.calorie_goal)} kcal` : '–'}</dd>
+                <dd>{profile.calorie_goal ? `${formatNumber(profile.calorie_goal)}\u00a0kcal` : '–'}</dd>
                 <dt>Eiweiß</dt>
-                <dd>{profile.protein_goal ? `${formatNumber(profile.protein_goal)} g` : '–'}</dd>
+                <dd>{profile.protein_goal ? `${formatNumber(profile.protein_goal)}\u00a0g` : '–'}</dd>
               </dl>
             )}
           </div>

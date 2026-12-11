@@ -132,7 +132,7 @@ export default function HabitsToday({ userId }: { userId: string }) {
               .upsert({ habit_id: habitId, user_id: userId, date: d, done: value }, { onConflict: 'habit_id,date' });
       if (error) {
         setLog(habitId, d, previous);
-        setError(`Konnte nicht speichern: ${errorText(error)}`);
+        setError(`Speichern hat nicht geklappt: ${errorText(error)}`);
       } else notifyHabits('today');
     });
     queue.current.set(key, next);
@@ -227,8 +227,8 @@ export default function HabitsToday({ userId }: { userId: string }) {
       {status === 'ready' && habits.filter((h) => !h.archived).length === 0 && (
         <div className="card stack empty">
           <div className="empty-emoji">🌱</div>
-          <p>Noch keine Gewohnheiten, leg die erste an.</p>
-          <p className="muted small">Zum Beispiel „Genug Wasser trinken“ oder „Keine Süßigkeiten“ – mit einem Tap.</p>
+          <p>Noch keine Gewohnheiten – leg die erste an.</p>
+          <p className="muted small">Zum Beispiel „Genug Wasser trinken“ oder „Keine Süßigkeiten“ – mit einem Fingertipp.</p>
           <button className="btn" onClick={() => setEditor({})}>+ Gewohnheit anlegen</button>
         </div>
       )}
