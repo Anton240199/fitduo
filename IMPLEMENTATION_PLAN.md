@@ -143,7 +143,7 @@ Keine Migration nötig: alles wird beim Öffnen aus vorhandenen Tabellen und `da
 | --- | --- | --- |
 | Logik + Tests | ✅ | `src/lib/insights.ts`: Datensatz-Typen, Schritte/Wasser/Gewohnheitsquote/Routinen, Rekorde im Zeitraum, stärkste Übung, ISO-Kalenderwoche, 13 typisierte Insight-Regeln (je mit Mindestdatenmenge, Schlüssel pro Zeitraum gegen Wiederholungen, Relevanz), Wochenreport mit Positives, Potenzial, Vorwochenvergleich und Highlight; `src/lib/story.ts`: Monatsrückblick persönlich/gemeinsam, nur Seiten mit Daten; 20 Tests in `src/lib/phase7.test.ts` (gesamt 146) |
 | Datenschicht | ✅ | `src/lib/useInsights.ts`: alle Abfragen parallel, fehlende Tabellen zählen als leer, 2-Minuten-Cache (Widget und Bereich laden nicht doppelt), neu laden beim Zurückkehren in die App, kein Polling; ausgeblendete Insights in localStorage |
-| Oberfläche | ✅ | Fortschritt → „📊 Auswertung“: Insights (ausblenden mit Rückgängig, wieder zeigen), Wochenreport mit Wochenwechsel und Verlauf, Monatsrückblick; Widget „Smart Insights“ auf Heute (max. 3, lazy geladen, ohne Treffer unsichtbar) |
+| Oberfläche | ✅ | Fortschritt → „📊 Auswertung“: Insights (ausblenden mit Rückgängig, wieder zeigen), Wochenreport mit Wochenwechsel und Verlauf, Monatsrückblick; Widget „Für dich entdeckt“ (anfangs „Smart Insights“) auf Heute (max. 3, lazy geladen, ohne Treffer unsichtbar) |
 | Story + Bild | ✅ | Vollbild, Fortschrittsbalken, Wischen/Buttons/Pfeiltasten, Animationen < 1,5 s (bei „Bewegung reduzieren“ aus), Export als 1080×1350-PNG per Canvas (Teilen, sonst Download), keine zusätzliche Bibliothek |
 | Getestet im Browser | ✅ | Zwei Testkonten mit 6 Wochen Daten (danach gelöscht): Widget zeigt die 3 relevantesten Insights (Rekorde, Schritte-Trend, Trainingskonstanz), Ausblenden + Rückgängig, Bereich mit 6 Insights inkl. vorsichtig formulierter Schlaf-Energie-Beobachtung, laufende und abgeschlossene Woche mit Vorwochenvergleich, Verlauf, Story November persönlich (9 Seiten) und gemeinsam (7 Seiten, ohne private Werte), Wischen, Bild gerendert und geprüft (ohne Download); 320/375/390/430 px ohne Überlauf oder zu kleine Ziele. **Nicht** auf einem echten iPhone getestet; Teilen-Dialog nicht ausgelöst. |
 
@@ -201,6 +201,16 @@ Migration `013_einrichtung.sql` (rein additiv): im Testprojekt ausgeführt, **im
 
 Bewusst offen / Grenzen: Eiweiß-Richtwert bezieht sich auf das Körpergewicht, nicht auf Magermasse; die Wahl „Kurzbefehl/später/manuell“ wird nicht gespeichert (nur angeleitet); Routinen werden pro Art nur angelegt, wenn noch keine existiert (Routinen sind nicht löschbar); das Start-Bundle wuchs um 0,2 kB gzip für die Karte, der Assistent selbst lädt erst beim Öffnen (14 kB gzip).
 
+### Abschluss-Durchgang ✅ (2026-12-11)
+
+Funktion und Sprache, ohne neue Migration. Details: [`QA_REPORT.md`](QA_REPORT.md#abschluss-durchgang-2026-12-11), [`SPRACHPRUEFUNG.md`](SPRACHPRUEFUNG.md).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Funktionsfixes | ✅ | Datum/Woche überall in Berliner Zeit (`todayISO`, `weekKey`, Workout-Verlauf); 9 neue deutsche Fehlermeldungen + Rückfalltext in `errorText`; Bereichsprüfung für Gewicht und Maße; Service Worker sucht beim Zurückkehren in die App nach Updates (höchstens stündlich, kein Polling); ungenutzter Code entfernt |
+| Tests | ✅ | Vitest 233 (neu: `abschluss.test.ts` mit Tageswechsel, Sommerzeit, KW 53/1, Monats-/Jahreswechsel; `texte.test.ts` mit Sprachregeln und Pluralhelfern); Playwright neu: `edge.spec.ts` (Zeitzone, ungültige Eingaben, Sonderzeichen, Doppeltipp, langsames Netz, offline), `texts.spec.ts` (Texte von 25 Bildschirmen, beide Nutzer, 320 px), `pwa.spec.ts` erweitert (Deep Links + Neuladen in allen Tabs unter `/fitduo/`); Lighthouse mobil 97/100/100/100 |
+| Sprache | ✅ | 239 Korrekturen (Typografie, Einheiten, Plural mit `src/lib/text.ts`, neutrale Sprache, Glossar), `hyphens: auto` für Fließtext |
+
 ## Testen
 
 - `npm run build` (TypeScript strict + Vite), `npm run lint`, `npm run typecheck`
@@ -210,7 +220,7 @@ Bewusst offen / Grenzen: Eiweiß-Richtwert bezieht sich auf das Körpergewicht, 
 
 ## Nächster Schritt
 
-Alle 8 Phasen und der QA-Durchgang sind umgesetzt. Sinnvoll als Nächstes:
+Alle 8 Phasen, der QA-Durchgang und der Abschluss-Durchgang sind umgesetzt. Sinnvoll als Nächstes:
 1. [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md) auf beiden iPhones durchgehen (ca. 15 Minuten), Abweichungen notieren
 2. Rückmeldungen aus der Nutzung sammeln (Uhrzeiten, Texte, Tageslimit) und nachschärfen
 3. Migration `013_einrichtung.sql` im echten Projekt ausführen, dann die Einrichtung einmal pro Person durchgehen

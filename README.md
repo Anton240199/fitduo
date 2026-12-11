@@ -118,7 +118,8 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
-| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen, Glow-up (Zeitleiste mit Pausen und Sommerzeit, 80-%-Regel, Programm-Serie, Kalender, Wochenreflexion, Abschlussübersicht), Auswertungen (Insight-Regeln mit Mindestdaten, Rekorde, Wochenreport, ISO-Kalenderwochen, Monatsrückblick), Benachrichtigungen (Web-Push-Verschlüsselung gegen Gegenprobe, VAPID-Signatur, Ruhezeit/Tageslimit, Deep Links, Push-Fähigkeit iPhone) |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen, Glow-up (Zeitleiste mit Pausen und Sommerzeit, 80-%-Regel, Programm-Serie, Kalender, Wochenreflexion, Abschlussübersicht), Auswertungen (Insight-Regeln mit Mindestdaten, Rekorde, Wochenreport, ISO-Kalenderwochen, Monatsrückblick), Benachrichtigungen (Web-Push-Verschlüsselung gegen Gegenprobe, VAPID-Signatur, Ruhezeit/Tageslimit, Deep Links, Push-Fähigkeit iPhone), Sprachregeln für alle Oberflächentexte (siehe [`SPRACHPRUEFUNG.md`](SPRACHPRUEFUNG.md)) |
+| `node scripts/text-inventory.mjs` | Textinventar: listet Verstöße gegen die Sprachregeln, mit `--all` alle Texte; Ergebnis in `test-results/textinventar.tsv` |
 | `npm run lint` | ESLint (TypeScript + React-Hooks-Regeln) |
 | `npm run typecheck` | TypeScript für App und E2E-Tests |
 | `npm run e2e` | Ende-zu-Ende-Tests (Playwright, mobile Emulation) gegen das **Testprojekt**, siehe „Testumgebung“ |
@@ -141,7 +142,9 @@ E2E_PASS_B=<zufällig>
 
 Die Tests legen die zwei Testnutzer bei Bedarf selbst an und räumen vor jedem Lauf deren Daten auf. Der globale Setup bricht ab, falls die URL des echten Projekts eingetragen ist. Playwright nutzt den installierten Edge (`PW_CHANNEL=chrome` für Chrome), es werden keine Browser heruntergeladen. Varianten: `PW_PROD=1` testet gegen den Produktions-Build (für den Netzwerk-Test ohne StrictMode-Doppelaufrufe), `PWA=1` prüft Manifest, Service Worker, Deep Links und Offline gegen einen Build mit `BASE_PATH=/fitduo/` auf Port 5180.
 
-Ergebnisse und offene Punkte des QA-Durchgangs: [`QA_REPORT.md`](QA_REPORT.md); was nur auf dem iPhone prüfbar ist: [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md).
+Ergebnisse und offene Punkte von QA- und Abschluss-Durchgang: [`QA_REPORT.md`](QA_REPORT.md); Sprachregeln, Glossar und alle Textkorrekturen: [`SPRACHPRUEFUNG.md`](SPRACHPRUEFUNG.md); was nur auf dem iPhone prüfbar ist: [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md).
+
+Weitere E2E-Dateien: `e2e/edge.spec.ts` (Randfälle: fremde Zeitzone, ungültige Eingaben, Sonderzeichen, Doppeltipp, langsames Netz, offline) und `e2e/texts.spec.ts` (liest die Texte von 25 Bildschirmen für beide Testnutzer bei 320 px und prüft sie; Ergebnis in `test-results/texte-a.json`/`texte-b.json`).
 
 ## Design und Farben
 

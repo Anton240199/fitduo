@@ -43,7 +43,7 @@ Dauer: etwa 15 Minuten. Am besten beide gleichzeitig, jeder auf dem eigenen iPho
 
 | # | Schritte | Erwartet | ✓ |
 | --- | --- | --- | --- |
-| E1 | In der **installierten** App: Profil (runder Knopf oben rechts) → Benachrichtigungen → **Push auf diesem Gerät einschalten** | iOS fragt nach Erlaubnis; danach steht das Gerät in der Liste | ☐ |
+| E1 | In der **installierten** App: Profil (runder Knopf oben rechts) → Mitteilungen → **Push auf diesem Gerät einschalten** | iOS fragt nach Erlaubnis; danach steht das Gerät in der Liste | ☐ |
 | E2 | „Testmitteilung senden“ antippen, App schließen | Innerhalb von ~1 Minute Mitteilung auf dem Sperrbildschirm | ☐ |
 | E3 | Mitteilung antippen | FitDuo öffnet sich direkt im passenden Bereich | ☐ |
 | E4 | Partner tippt bei sich Wir → „Anstupsen“ | Mitteilung kommt beim anderen an; Glocke zeigt Zähler | ☐ |
@@ -75,7 +75,7 @@ Dauer: etwa 15 Minuten. Am besten beide gleichzeitig, jeder auf dem eigenen iPho
 | I4 | Bei „Erinnerungen“ in **Safari (nicht installiert)** | Hinweis „nur über Zum Home-Bildschirm“, **keine** Systemabfrage; Erinnerungen lassen sich trotzdem einstellen | ☐ |
 | I5 | Dasselbe in der **installierten App** → „Erinnerungen aktivieren“ | Erst jetzt fragt iOS nach Mitteilungen; bei „Nicht erlauben“ bleibt die App voll nutzbar, Hinweis auf 🔔 in der App | ☐ |
 | I6 | Mitten drin „Später fortsetzen“, App schließen, neu öffnen | Auf „Heute“ steht „Einrichtung abschließen (x von 11 erledigt)“; „Weiter einrichten“ macht beim offenen Schritt weiter, Eingaben sind gespeichert | ☐ |
-| I7 | Am Ende „Los geht's“ | Kurzes Häkchen mit Glanz, dann „Heute“ mit den neuen Zielen; mit „Bewegung reduzieren“ ohne Animation. (Keine Vibration – erwartet) | ☐ |
+| I7 | Am Ende „Los geht’s“ | Kurzes Häkchen mit Glanz, dann „Heute“ mit den neuen Zielen; mit „Bewegung reduzieren“ ohne Animation. (Keine Vibration – erwartet) | ☐ |
 
 ## G. Offline und Update (1 Min.)
 
@@ -83,4 +83,13 @@ Dauer: etwa 15 Minuten. Am besten beide gleichzeitig, jeder auf dem eigenen iPho
 | --- | --- | --- | --- |
 | G1 | Flugmodus an → FitDuo öffnen | App startet, oben Hinweis „Offline – …“, Bereiche zeigen „Keine Verbindung“ statt endlos zu laden | ☐ |
 | G2 | Flugmodus aus | Hinweis verschwindet, Inhalte laden nach | ☐ |
-| G3 | Nach dem nächsten Update (neuer Commit online) App zweimal schließen und öffnen | Neue Version ist aktiv, keine alte Ansicht hängen geblieben | ☐ |
+| G3 | Nach dem nächsten Update (neuer Commit online) App in den Hintergrund schicken, nach ein paar Sekunden wieder öffnen; danach App einmal ganz schließen und neu öffnen | FitDuo sucht beim Zurückkehren selbst nach einer neuen Version (höchstens einmal pro Stunde); spätestens nach dem Neustart ist die neue Version aktiv, keine alte Ansicht hängen geblieben | ☐ |
+| G4 | WLAN an, aber ohne Internet (z. B. Router ausstecken), dann einen Eintrag speichern | Meldung „Keine Verbindung. Bitte prüfe dein Internet.“ – **nicht** das englische „Load failed“ von Safari | ☐ |
+
+## J. Sprache und Darstellung (2 Min.)
+
+| # | Schritte | Erwartet | ✓ |
+| --- | --- | --- | --- |
+| J1 | Auf dem kleinsten iPhone (z. B. SE/mini) durch Heute, Rezepte und Wir scrollen | Lange Wörter werden mit Trennstrich getrennt, nichts ragt aus Karten heraus | ☐ |
+| J2 | Werte wie „62 %“, „2,5 km“, „18:30 Uhr“ ansehen | Zahl und Einheit stehen nie getrennt auf zwei Zeilen | ☐ |
+| J3 | Einstellungen → Allgemein → Datum & Uhrzeit → Zeitzone kurz auf z. B. New York stellen, FitDuo öffnen | „Heute“ zeigt weiterhin das Datum in Deutschland (FitDuo rechnet immer in Berliner Zeit). Danach Zeitzone zurück auf „Automatisch“ | ☐ |

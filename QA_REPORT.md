@@ -88,4 +88,78 @@ Schweregrad: **kritisch** (Funktion kaputt, Datenverlust, Sicherheit) · **mitte
 
 ## Nächster Schritt
 
-Abweichungen aus der iPhone-Testliste zurückmelden; danach Rückmeldungen aus der Nutzung (Uhrzeiten, Texte, Tageslimit der Mitteilungen) nachschärfen. Nächste Migration wäre `013_…sql`.
+Abweichungen aus der iPhone-Testliste zurückmelden; danach Rückmeldungen aus der Nutzung (Uhrzeiten, Texte, Tageslimit der Mitteilungen) nachschärfen. Nächste Migration wäre `014_…sql`.
+
+---
+
+## Abschluss-Durchgang (2026-12-11)
+
+Ausgangs-Commit `240594f` (Einrichtungsmodus).
+
+**Kurz:**
+
+- Keine kritischen oder mittleren Probleme offen, keine neue Migration nötig.
+- Getestet wurde nur im Testprojekt mit zwei Testnutzern; echte Daten wurden nicht angefasst.
+- **Nicht auf einem echten iPhone getestet.**
+
+### Ergebnis
+
+| Prüfung | Vorher | Jetzt |
+| --- | --- | --- |
+| `npm run build`, `npm run typecheck`, `npm run lint` | ✅ | ✅ 0 Fehler, 0 Warnungen |
+| `npm test` (Vitest) | 211/211 | ✅ 233/233 in 14 Dateien |
+| `npm run e2e` (Playwright, Edge, Pixel-7-Emulation, 2 Testnutzer) | 16 | ✅ 23 bestanden, 1 übersprungen (Screenshots, eigener Befehl) |
+| Netzwerk gegen Produktions-Build (`PW_PROD=1`) | ✅ | ✅ 2/2: keine doppelten Abrufe, kein Polling |
+| PWA unter `/fitduo/` (`PWA=1`) | ✅ | ✅ Manifest, Service Worker, Deep Link + Neuladen in allen 6 Tabs, offline |
+| Lighthouse mobil (Login, `/fitduo/`-Build) | – | ✅ Performance 97, Barrierefreiheit 100, Best Practices 100, SEO 100 (LCP 2,1 s, CLS 0) |
+| `npm audit` | 0 | ✅ 0 Schwachstellen |
+| Secrets in Dateien, Git-Verlauf, Bundle | – | ✅ keine; einzige je eingecheckte Env-Datei ist `.env.example`, kein service_role im Bundle |
+
+### Behoben (Funktion)
+
+| # | Schwere | Befund | Behebung |
+| --- | --- | --- | --- |
+| 1 | Mittel | `todayISO()`/`startOfWeek()` rechneten in der Gerätezeitzone. Auf einem Gerät außerhalb Deutschlands (Urlaub) zeigten „Heute“ und die Wochenauswertung den falschen Tag. | Alles in Berliner Zeit (`berlinToday`, `mondayOf`). Test: Zeitzone Pacific/Kiritimati zeigt das Berliner Datum. |
+| 2 | Mittel | Englische Technikmeldungen erreichten die Oberfläche (Safari „Load failed“, „JWT expired“, „duplicate key …“). | `errorText` übersetzt 9 weitere Fälle, Unbekanntes wird zu „Das hat nicht geklappt. Bitte versuch es noch einmal.“ |
+| 3 | Mittel | Gewicht 999 oder Maße 0 scheiterten erst an der Datenbank, mit unklarer Meldung. | Bereichsprüfung mit klarer Meldung (Gewicht 20–400 kg, Maße 10–300 cm). |
+| 4 | Gering | Die installierte App suchte nur beim Kaltstart nach Updates. | Beim Zurückkehren in die App höchstens einmal pro Stunde `update()`, kein Polling. |
+| 5 | Gering | Ungenutzter Code (`startOfWeek`, `toISODate`, ein ungenutzter Import in Glow-up). | Entfernt. |
+
+### Neue Tests
+
+- `src/lib/abschluss.test.ts`: Tageswechsel Berlin, Sommerzeit, KW 53/KW 1, Monats- und Jahreswechsel, Fehlertexte.
+- `src/lib/texte.test.ts`: Sprachregeln für alle 3033 Oberflächentexte, Pluralhelfer.
+- `e2e/edge.spec.ts`: fremde Zeitzone, ungültige Eingaben (leer, negativ, Text, zu groß), Sonderzeichen/HTML im Namen, Doppeltipp (höchstens ein Eintrag, DB = UI), langsames Netz, offline.
+- `e2e/texts.spec.ts`: Texte von 25 Bildschirmen für beide Nutzer bei 320 px; kein Überlauf, keine kaputten Platzhalter.
+- `e2e/pwa.spec.ts`: Deep Links und Neuladen in allen Tabs unter `/fitduo/`.
+
+### Sprache
+
+239 Korrekturen, Einzelheiten in [`SPRACHPRUEFUNG.md`](SPRACHPRUEFUNG.md).
+
+| Kategorie | Anzahl |
+| --- | --- |
+| Typografie | 163 |
+| Einheiten | 17 |
+| Fehlertexte | 12 |
+| Plural | 11 |
+| Neutrale Sprache | 10 |
+| Konsistenz | 8 |
+| Wortwahl und Stil | 13 |
+| Sonstiges | 5 |
+
+### Ehrlich offen
+
+- **Migrationen auf leerer Datenbank:**
+  - Schema und Migrationen 002–012 liefen im QA-Durchgang auf dem leeren Testprojekt.
+  - 013 lief danach im selben Testprojekt.
+  - Ein komplett neues Projekt für einen erneuten Gesamtlauf wurde nicht angelegt, um im kostenlosen Tier zu bleiben (2 Projekte).
+- **Schwankende E2E-Läufe:**
+  - Im ersten Gesamtlauf schlugen der axe-Test und der Test mit langsamem Netz einmal fehl; einzeln und im zweiten Gesamtlauf bestanden beide.
+  - Ursache ist vermutlich die Last auf dem Testprojekt (Free-Tier). Das ist nicht kritisch, aber beobachtenswert.
+- **Kleine Texte in SQL-Funktionen** (Uhrzeit ohne „Uhr“ in der Termin-Erinnerung, „200000“ ohne Tausenderpunkt) bleiben. Für sie müsste eine Migration die Funktionen neu anlegen.
+
+### Manuelle Schritte
+
+1. Falls noch nicht geschehen: Migration `013_einrichtung.sql` im echten Projekt ausführen (README „Migration 013 ausführen“). Der Abschluss-Durchgang braucht keine weitere Migration.
+2. [`IPHONE_TESTLISTE.md`](IPHONE_TESTLISTE.md) auf beiden iPhones durchgehen (neu: G3, G4, J1–J3).
