@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, LEVEL_LABELS, type ActivityType, type FitnessLevel, type Goal, type Profile } from '../lib/types';
 import { numToInput, parseDecimal } from '../lib/format';
+import NotificationSettings from '../components/NotificationSettings';
 
 interface Props {
   profile: Profile;
@@ -136,6 +137,8 @@ export default function ProfilePage({ profile, email, onSaved }: Props) {
         {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Speichert …' : 'Speichern'}</button>
       </form>
+
+      <NotificationSettings userId={profile.id} />
 
       {extended && <CustomTypes userId={profile.id} />}
 

@@ -34,6 +34,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: 'index.html',
+        // Push-Empfang und Klick auf Mitteilungen (public/push-sw.js)
+        importScripts: ['push-sw.js'],
         // Nur die App-Dateien werden gecacht. Supabase-Anfragen (andere Domain)
         // gehen immer direkt ans Netz.
       },

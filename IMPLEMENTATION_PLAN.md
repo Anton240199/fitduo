@@ -149,9 +149,19 @@ Keine Migration nötig: alles wird beim Öffnen aus vorhandenen Tabellen und `da
 
 Bewusst offen / Grenzen: Gewohnheiten zählen über `daily_metrics` nur nicht archivierte; Läufe zählen nur Typ „Joggen“/„Laufen“; Insights ausgeblendet pro Gerät (nicht synchronisiert); Wochenreport-Verlauf 8 Wochen, Rückblick bis 12 Monate zurück; gemeinsame Ziele mit Quelle „Gerichte“ fehlen in Insights und Wochenreport (Speiseplan wird dafür nicht geladen); Rekorde berücksichtigen Workouts bis ein Jahr vor dem Zeitraum; Bild-Export nutzt die Systemschrift.
 
-### Phase 8 – Benachrichtigungen ⬜
+### Phase 8 – Benachrichtigungen ✅ (2026-12-11)
 
-Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übersicht.
+Migration `011_benachrichtigungen.sql` und Edge Function `push-dispatch` – beide im Projekt ausgeführt bzw. bereitgestellt.
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Machbarkeit (Free-Tier) | ✅ | pg_cron + pg_net rufen die Function jede Minute auf (~43 000 Aufrufe/Monat, Limit 500 000); Web Push ohne Bibliothek mit WebCrypto; VAPID-Schlüssel erzeugt die Function selbst (Tabelle `push_keys`, für App-Nutzer gesperrt) – kein Secret nötig, kein service_role-Key in Dateien |
+| Migration 011 | ✅ | `notification_settings`, `push_subscriptions` (Anlegen nur per RPC, max. 10 Geräte), `notifications` (Nutzer dürfen nur `read_at` ändern, Dedupe-Schlüssel), Ereignis-Trigger auf nudges, feed_reactions, recipe_swipes, challenges, calendar_events, shared_goals, glowup_programs; `queue_due_notifications` (Berliner Zeit, Wochentage, 2-h-Fenster, nur wenn etwas offen ist), `claim_notifications` (skip locked), `request_test_notification`, `ensure_push_cron`; Aufräumen nach 90 Tagen; nachträglich Grants für service_role ergänzt (fehlten im Projekt) |
+| Versand + Tests | ✅ | `supabase/functions/push-dispatch/webpush.ts`: aes128gcm (RFC 8291) mit Gegenprobe entschlüsselt, ES256-JWT per Signaturprüfung getestet, Ruhezeit über Mitternacht, Tageslimit, 3-h-Grenze, Berliner Zeit inkl. Sommerzeit; `src/lib/notify.ts`: Kategorien, Einstellungen, Deep Links, iPhone-Erkennung (14 neue Tests, gesamt 160) |
+| App | ✅ | 🔔 mit Zähler und Liste (lazy), Deep Links `?tab=…&bereich=…` auch innerhalb desselben Tabs, Service-Worker-Erweiterung `public/push-sw.js` (Anzeige, Klick öffnet/fokussiert die App), Profil → Benachrichtigungen mit ehrlichen Hinweisen (iPhone im Browser, blockiert, nicht unterstützt) |
+| Getestet im Browser | ✅ | Zwei Testkonten (danach gelöscht): Anstupser, Challenge- und Termin-Einladung erzeugen Mitteilungen; Glocke zeigt 3, Antippen springt zu Wir → Kalender bzw. Challenges; Zusage erzeugt Mitteilung beim Einladenden; Einstellungen speichern (Kategorie aus, Uhrzeit); Testmitteilung; Entfernen mit Rückgängig und endgültig; Trainings-Erinnerung zur eingestellten Uhrzeit vom Cron/Function angelegt; Function antwortet 200, VAPID-Schlüssel angelegt, Mitteilungen ohne Gerät als „Kein Gerät für Push eingerichtet“ markiert; 320/375/390/430 px ohne Überlauf. |
+
+Bewusst offen / Grenzen: **Echte Push-Zustellung an ein Gerät ist nicht getestet** – das Browser-Panel blockiert Mitteilungen, und ich habe auf keinem echten iPhone oder Android-Gerät getestet; Verschlüsselung und Signatur sind per Unit-Test gegen das Standardverfahren geprüft. Erinnerungen kommen höchstens im 2-Stunden-Fenster nach der Uhrzeit und nicht über Mitternacht hinaus; in der Ruhezeit entstandene Mitteilungen werden nicht nachgeholt, sondern bleiben in der App; Termin-Erinnerungen nur für Termine mit Uhrzeit und eingestellter Vorlaufzeit; der Cron nutzt den öffentlichen anon-Key (jeder mit dem Key kann die Function anstoßen – sie verschickt dann nur, was ohnehin fällig ist).
 
 ## Testen
 
@@ -162,10 +172,14 @@ Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übe
 
 ## Nächster Schritt
 
-**Phase 8 – Benachrichtigungen**, beginnend mit:
-1. Machbarkeit im Free-Tier prüfen: Web Push mit VAPID, Supabase Edge Functions, pg_cron; iOS nur bei installierter PWA
-2. Migration `011_…sql`: Push-Abos pro Gerät, Einstellungen (Kategorien, Zeiten, Ruhezeiten Berlin, Tageslimit), In-App-Benachrichtigungen
-3. In-App-Benachrichtigungsübersicht als Fallback; private VAPID-Keys nur serverseitig (manueller Schritt für dich)
+Alle 8 Phasen sind umgesetzt. Sinnvoll als Nächstes:
+1. Push auf euren echten Geräten einschalten (iPhone: erst „Zum Home-Bildschirm“) und eine Testmitteilung schicken
+2. Rückmeldungen aus der Nutzung sammeln (Uhrzeiten, Texte, Tageslimit) und nachschärfen
+3. Nächste Migration wäre `012_…sql`
+
+### Archiv: Phase 8 Start
+
+Phase 8 begann mit der Machbarkeitsprüfung (pg_cron, pg_net, Edge Functions im Free-Tier), dann Migration 011, Versandlogik mit Tests, Bereitstellung der Function über das Dashboard und zuletzt die App-Seite.
 
 ### Archiv: Phase 7 Start
 

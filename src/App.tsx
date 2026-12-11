@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Fragment, Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { isConfigured, supabase, errorText } from './lib/supabase';
 import type { Profile, Tab } from './lib/types';
@@ -6,6 +6,8 @@ import TabBar from './components/TabBar';
 import Onboarding from './components/Onboarding';
 import AuthPage from './pages/AuthPage';
 import TodayPage from './pages/TodayPage';
+import { parseDeepLink } from './lib/deeplink';
+const NotificationBell = lazy(() => import('./components/NotificationBell'));
 // Größere Seiten werden erst beim ersten Öffnen geladen (kleineres Start-Bundle)
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 const ProgressPage = lazy(() => import('./pages/ProgressPage'));
@@ -57,6 +59,45 @@ function Shell({ session }: { session: Session }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [partner, setPartner] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Erhöht sich bei Deep Links, damit die Seite den neuen Bereich übernimmt
+  const [navKey, setNavKey] = useState(0);
+
+  const openLink = useCallback((url: string) => {
+    const link = parseDeepLink(url);
+    if (!link) return;
+    if (link.section) {
+      try {
+        localStorage.setItem(link.section.key, link.section.value);
+      } catch {
+        /* privater Modus */
+      }
+    }
+    setTab(link.tab);
+    setNavKey((k) => k + 1);
+    window.scrollTo(0, 0);
+  }, []);
+
+  const openNotifySettings = useCallback(() => {
+    setTab('profil');
+    const start = Date.now();
+    const find = () => {
+      const el = document.getElementById('benachrichtigungen');
+      if (el) el.scrollIntoView({ block: 'start' });
+      else if (Date.now() - start < 3000) window.setTimeout(find, 100);
+    };
+    window.setTimeout(find, 50);
+  }, []);
+
+  // Push geöffnet: App startet mit ?tab=… oder bekommt eine Nachricht vom Service Worker
+  useEffect(() => {
+    if (/[?&]tab=/.test(window.location.search)) {
+      openLink(window.location.search);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    const onMsg = (e: MessageEvent) => e.data?.type === 'fitduo-navigate' && openLink(String(e.data.url ?? ''));
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
+  }, [openLink]);
 
   useEffect(() => {
     (async () => {
@@ -114,6 +155,10 @@ function Shell({ session }: { session: Session }) {
             {(profile.name?.trim()[0] ?? '•').toUpperCase()}
           </button>
         )}
+        <Suspense fallback={null}>
+          <NotificationBell onOpen={openLink} onSettings={openNotifySettings} shifted={tab !== 'profil'} />
+        </Suspense>
+        <Fragment key={navKey}>
         {tab === 'heute' && <TodayPage profile={profile} partner={partner} userId={userId} onNavigate={setTab} onProfile={setProfile} />}
         <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
         {tab === 'training' && <TrainingPage userId={userId} profile={profile} />}
@@ -124,6 +169,7 @@ function Shell({ session }: { session: Session }) {
           <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} />
         )}
         </Suspense>
+        </Fragment>
       </main>
       <TabBar active={tab} onChange={setTab} />
     </>

@@ -27,6 +27,7 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
 - **Fortschritt:** Wochenübersicht aller Gewohnheiten, Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
   - **Glow-up:** Programm über 14, 30, 90 oder eigene 7–180 Tage mit Startdatum, Bereichen (Fitness, Bewegung, Ernährung, Schlaf, Hautpflege, Lesen, Regeneration, Entwicklung, Wohlbefinden), bis zu 3 Zielen und bis zu 12 Tagesaufgaben: Vorschläge, eigene Aufgaben (Wochentage wählbar) oder **verknüpft** mit bestehenden Gewohnheiten, Routinen, Schrittziel, Trinkziel, Check-in oder Aktivität – die zählen automatisch, nichts wird doppelt erfasst. Ring für heute, „Gestern nachtragen“, Kalender, Programm-Serie (ein Tag gilt ab 80 % als geschafft), Wochenreflexion, optionale Vorher-/Nachher-Fotos aus den Fortschrittsfotos, Pausieren (verlängert das Programm), Aufgaben anpassen, Beenden mit Rückgängig, Abschlussübersicht und frühere Programme. Auch als Widget „Glow-up-Fortschritt“ auf „Heute“. Nur für dich sichtbar.
   - **Auswertung:** **Smart Insights** aus Trainings, Läufen, Rekorden, Schritten, Wasser, Gewohnheiten, Routinen, Check-ins, gemeinsamen Zielen und Challenges – positiv formuliert, mit konkreten Werten und Zeitraum, jede Regel mit Mindestdatenmenge, Zusammenhänge ausdrücklich nicht als Ursache, keine Diagnosen oder Supplement-Tipps; nach Relevanz sortiert, einzeln ausblendbar (mit Rückgängig), auf „Heute“ höchstens 3. **Wochenreport** (Mo–So, Berlin): Trainings geplant vs. erledigt (Kalender, sonst Ziel aus dem Profil), aktive Zeit, Laufkilometer, Schritte, Trinkziel, Gewohnheitsquote, Routinen, Rekorde, Check-in-Durchschnitte, gemeinsame Ziele, „Das lief gut“, ein Hinweis zum Potenzial, Vergleich zur Vorwoche (nur abgeschlossene Wochen mit genug Daten), Wochenhighlight und Verlauf der letzten 8 Wochen. **Monatsrückblick** als wischbare Story (nur Seiten mit echten Daten, Fortschrittsbalken, Wischen/Buttons/Pfeiltasten), persönlich oder gemeinsam, frühere Monate, jede Seite als Bild teilen oder speichern. Alles wird beim Öffnen berechnet, nichts gespeichert.
+- **Benachrichtigungen:** 🔔 oben rechts mit allen Mitteilungen (Erinnerungen, Einladungen, Anstupser, Reaktionen, Matches, Challenges, Meilensteine, Wochenreport, Monatsrückblick) – Antippen springt an die richtige Stelle. Optional Web Push pro Gerät; unter Profil → Benachrichtigungen: Kategorien, Uhrzeiten, Wochentage, Ruhezeit, Tageslimit, Geräte, Testmitteilung. Auf dem iPhone nur als installierte App (Home-Bildschirm); sonst bleibt alles in der App sichtbar.
 - **Rezepte („Empfehlungen“):** 31 gesunde Alltagsgerichte (Frühstück, Mittag, Abend, Snacks; max. 40 Min). Filter nach Kategorie und Tags, Suche, Sortierung nach Eiweiß, Kalorien oder Zeit, Detailansicht mit Zutaten für 2 Portionen, Zubereitung, ca.-Nährwerten und Quelle. Favoriten per Herz. Wer im Profil ein Kalorien- oder Eiweißziel einträgt, sieht Hinweise wie „Passt zu deinem Eiweißziel“.
 - **Ernährung (Tab „Rezepte“):** Bereiche Rezepte / Woche / Einkauf / Matching.
   - **Eigene Rezepte** mit Zutaten (eine pro Zeile), Schritten, Portionen, ca.-Nährwerten, Tags und optionalem Foto (vor dem Hochladen auf max. 1200 px / ca. 300 KB verkleinert). Beide sehen die Rezepte des anderen; bearbeiten und löschen kann nur der Besitzer.
@@ -117,7 +118,7 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
-| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen, Glow-up (Zeitleiste mit Pausen und Sommerzeit, 80-%-Regel, Programm-Serie, Kalender, Wochenreflexion, Abschlussübersicht), Auswertungen (Insight-Regeln mit Mindestdaten, Rekorde, Wochenreport, ISO-Kalenderwochen, Monatsrückblick) |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen, Glow-up (Zeitleiste mit Pausen und Sommerzeit, 80-%-Regel, Programm-Serie, Kalender, Wochenreflexion, Abschlussübersicht), Auswertungen (Insight-Regeln mit Mindestdaten, Rekorde, Wochenreport, ISO-Kalenderwochen, Monatsrückblick), Benachrichtigungen (Web-Push-Verschlüsselung gegen Gegenprobe, VAPID-Signatur, Ruhezeit/Tageslimit, Deep Links, Push-Fähigkeit iPhone) |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
@@ -145,6 +146,8 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/008_ernaehrung.sql`](supabase/migrations/008_ernaehrung.sql) | 008 – user_recipes, meal_plan, shopping_items, recipe_swipes, Funktion recipe_matches, Storage-Bucket recipe-photos |
 | [`supabase/migrations/009_gemeinsam.sql`](supabase/migrations/009_gemeinsam.sql) | 009 – gemeinsame Termine in calendar_events (Art, Uhrzeit, Dauer, Ort, Einladung, Serie, Erinnerung), activities.shared_event_id, shared_goals, challenges, streak_requirements, streak_pauses, feed_reactions, bingo_cards, bingo_marks; Funktionen respond_calendar_invite, complete_shared_event, reopen_shared_event, together_status, daily_metrics |
 | [`supabase/migrations/010_glowup.sql`](supabase/migrations/010_glowup.sql) | 010 – glowup_programs, glowup_pauses, glowup_tasks, glowup_task_logs, glowup_reflections (alle privat, Guard-Trigger); Funktionen routine_complete, glowup_status; together_status korrigiert (Routinen mit verknüpften Schritten) |
+| [`supabase/migrations/011_benachrichtigungen.sql`](supabase/migrations/011_benachrichtigungen.sql) | 011 – notification_settings, push_subscriptions, notifications (privat), push_keys (gesperrt); Ereignis-Trigger, queue_due_notifications, claim_notifications, ensure_push_cron; pg_cron + pg_net |
+| [`supabase/functions/push-dispatch/`](supabase/functions/push-dispatch/) | Edge Function: Erinnerungen anlegen, Web Push verschicken (VAPID + aes128gcm in `webpush.ts`) |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -235,6 +238,24 @@ Ergänzt `calendar_events` um neue Spalten (bestehende Termine bleiben unveränd
 
 Rein additiv (neue, private Tabellen und Funktionen). Ersetzt außerdem `together_status`: Routinen mit verknüpften Schritten (Gewohnheit, Supplement, Wasser, Check-in) zählten im gemeinsamen Streak bisher nie als erfüllt – das ist damit behoben. Im Projekt bereits ausgeführt. Ohne die Migration zeigt der Bereich „Glow-up“ einen Hinweis und das Widget bleibt ausgeblendet.
 
+### Migration 011 und Edge Function (Benachrichtigungen)
+
+1. Supabase öffnen → **SQL Editor** → **New query** → kompletten Inhalt von `supabase/migrations/011_benachrichtigungen.sql` einfügen → **Run** (beim RLS-Hinweis **Run without RLS** – RLS wird im Skript selbst eingeschaltet).
+2. Ergebnis: `policies 9 · functions 18 · extensions 2` (pg_cron und pg_net).
+3. **Edge Functions** → **Deploy a new function** → im Editor `index.ts` und eine zweite Datei `webpush.ts` mit dem Inhalt aus `supabase/functions/push-dispatch/` anlegen → Name `push-dispatch` → **Deploy**. „Verify JWT“ bleibt an. (Mit der CLI: `supabase functions deploy push-dispatch`.)
+4. Nichts weiter einrichten: Beim ersten Öffnen der App legt sie über `ensure_push_cron` den minütlichen Aufruf (pg_cron → pg_net → Function, mit dem öffentlichen anon-Key) an. Die VAPID-Schlüssel erzeugt die Function selbst und speichert sie in `push_keys` (für App-Nutzer gesperrt). Es gibt keine Secrets zu setzen.
+
+Im Projekt bereits ausgeführt und bereitgestellt. Ohne Migration bleibt die Glocke ausgeblendet und die Einstellungen erscheinen nicht; der Rest läuft weiter.
+
+### Benachrichtigungen: wie es funktioniert
+
+- **Ereignisse** (Anstupser, Reaktion, Rezept-Match, Challenge-Einladung und -Antwort, Einladung zu gemeinsamen Terminen und Zu-/Absagen, gemeinsames Ziel erreicht, Glow-up geschafft) legen per Trigger eine Mitteilung an.
+- **Erinnerungen** (Training, Routinen, Supplements, Wasser, Gewohnheiten, Wochenreport montags, Monatsrückblick am 1., Termin-Erinnerung x Minuten vorher) legt `queue_due_notifications()` jede Minute an – nur wenn wirklich etwas offen ist, höchstens einmal pro Tag und Art, ab der eingestellten Uhrzeit für 2 Stunden (deutsche Zeit, gewählte Wochentage).
+- **In der App** erscheint alles unter 🔔 oben rechts (ungelesen-Zähler, Antippen springt an die passende Stelle, Entfernen mit Rückgängig). Aktualisiert beim Öffnen, bei Rückkehr in die App und bei eingehendem Push – kein Polling.
+- **Push** pro Gerät unter Profil → Benachrichtigungen. Die Function verschlüsselt selbst (Web Push, aes128gcm, VAPID – ohne Bibliothek, getestet), hält Ruhezeit und Tageslimit ein, schickt nichts, was älter als 3 Stunden ist, und entfernt abgelaufene Geräte. Was nicht als Push rausgeht, bleibt in der App.
+- **iPhone/iPad:** Push nur, wenn FitDuo über „Teilen → Zum Home-Bildschirm“ installiert ist (iOS ab 16.4); die App sagt das an der Stelle. Im normalen Safari bleibt es bei der In-App-Übersicht.
+- **Kosten:** 1 Function-Aufruf pro Minute ≈ 43 000 im Monat (Free-Tier: 500 000).
+
 ### Krafttraining: wie gerechnet wird
 
 Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe Dienste:
@@ -280,6 +301,7 @@ Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe
 | Rezept-Swipes | lesen + schreiben | nichts – nur gemeinsame Herzen erscheinen als Match |
 | Glow-up-Programme, Aufgaben, Pausen, Reflexionen | lesen + schreiben (Aufgaben ab heute archivieren statt löschen) | nichts |
 | Auswertungen (Insights, Wochenreport, Rückblick) | werden nur im eigenen Browser berechnet, nicht gespeichert; ausgeblendete Insights merkt sich das Gerät | gemeinsamer Rückblick zeigt nur, was der Partner ohnehin sieht (Aktivitäten, Schritte, Anzahl erledigter Gewohnheiten) |
+| Mitteilungen, Benachrichtigungs-Einstellungen, Push-Geräte | lesen, als gelesen markieren, löschen; Einstellungen ändern; Geräte über `save_push_subscription` an-/abmelden | nichts (Mitteilungen über den Partner entstehen nur aus Dingen, die er dir schickt) |
 | Check-ins, Supplements, Routinen | lesen + schreiben (Supplements/Routinen archivieren statt löschen) | nichts |
 | Wasser | lesen + schreiben | nur lesen (für spätere gemeinsame Ziele/Duelle) |
 | Gewohnheiten und ihre Einträge | lesen + schreiben (archivieren statt löschen) | nur bei „Für Partner sichtbar“ (Standard: aus). Ohne Freigabe nicht einmal der Name. Bei Freigabe ist auch die Notiz lesbar. |
@@ -293,7 +315,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `011_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `012_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ### Schritte
 
