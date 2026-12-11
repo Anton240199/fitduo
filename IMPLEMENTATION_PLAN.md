@@ -120,9 +120,20 @@ Migration `009_gemeinsam.sql` (in Supabase ausgeführt; additiv, bestehende Term
 
 Bewusst offen / Grenzen: Erinnerungen nur in der App („Für dich“), Push folgt in Phase 8; keine Live-Synchronisation (Laden beim Öffnen/Zurückkehren); Streak-Anforderungen werden rückwirkend mit dem aktuellen Satz ausgewertet, der Streak beginnt erst, wenn beide Anforderungen haben; archivierte Gewohnheiten zählen in Ziel- und Duellwerten nicht mehr; Duell „Wochenziele“ rechnet X-mal-pro-Woche-Gewohnheiten anteilig auf Tage um; Zielfortschritt wird beim Öffnen berechnet (ein Ziel wird als erreicht markiert, sobald jemand den Bereich öffnet).
 
-### Phase 6 – Glow-up-Modus ⬜
+### Phase 6 – Glow-up-Modus ✅ (2026-12-11)
 
-Programme 14/30/90 Tage auf Basis von Gewohnheiten, Routinen, Fotos, Aktivitäten.
+Migration `010_glowup.sql` (in Supabase ausgeführt; additiv, Ergebnis `policies 19 · functions 6`).
+
+| Schritt | Status | Notizen |
+| --- | --- | --- |
+| Migration 010 | ✅ | `glowup_programs` (ein aktives Programm pro Person, Start heute−30 bis heute+60, Länge/Start nach Beginn fest, Beenden setzt `ended_on`, Rückgängig nur am selben Tag), `glowup_pauses` (eine offene Pause, Beginn heute, Ende gestern), `glowup_tasks` (max. 12, Art eigen/gewohnheit/routine/aktivitaet/schritte/wasser/checkin, Verknüpfung nur mit eigenen Gewohnheiten/Routinen), `glowup_task_logs` (nur eigene Aufgaben, nur heute/gestern), `glowup_reflections` (eine pro Woche); alle privat mit Guard-Triggern. Funktionen `routine_complete`, `glowup_status` (wertet verknüpfte Aufgaben live aus, nichts doppelt gespeichert); `together_status` korrigiert |
+| Logik + Tests | ✅ | `src/lib/glowup.ts`: Zeitleiste mit Pausen, Aufgaben pro Tag, 80-%-Regel, Programm-Serie, Kalender, fällige Reflexionen, Abschlussübersicht, Vorschläge, Startoptionen, Texte; 17 Tests in `src/lib/phase6.test.ts` (gesamt 126) |
+| Programm anlegen | ✅ | Vier Schritte im Sheet: Dauer + Start + Name/Symbol, Bereiche, Aufgaben (Vorschläge, Verknüpfen, eigene), Ziele |
+| Ansicht | ✅ | Fortschritt → „✨ Glow-up“: Kopf mit Ring, Tag X von N, Serie, Pausentage; Aufgaben heute/gestern; Kalender mit Legende; Ziele; Vorher/Nachher; Reflexionen; Aufgaben anpassen; Pausieren/Fortsetzen; Beenden mit Bestätigung und Rückgängig; automatischer Abschluss mit Feier; Abschlussübersicht und frühere Programme |
+| Dashboard | ✅ | Widget „Glow-up-Fortschritt“ (lazy geladen, Start-Bundle unverändert), Abhaken direkt, „Mehr“ öffnet den Bereich |
+| Getestet im Browser | ✅ | Testkonto (danach gelöscht): Programm mit Vorschlägen, verknüpfter Gewohnheit, Routine und eigener Aufgabe; Schrittziel/Gewohnheit/Routine zählen automatisch (Routine erst, wenn auch der verknüpfte Check-in-Schritt erledigt ist); Abhaken mit 80-%-Feier; Pausieren/Fortsetzen; Reflexion bearbeiten; Widget abhaken und „Mehr“; Beenden → Übersicht → Rückgängig; Negativtests (Abhaken verknüpfter Aufgabe, altes Datum, zweites aktives Programm → abgelehnt); 320/375/390/430 px ohne Überlauf. **Nicht** auf einem echten iPhone getestet. |
+
+Bewusst offen / Grenzen: Ein Tag gilt ab 80 % der geplanten Aufgaben als geschafft; verknüpfte Aufgaben werden live aus den Quelldaten ausgewertet (eine später archivierte Gewohnheit/Routine zählt anhand ihrer vorhandenen Einträge weiter); Abhaken eigener Aufgaben nur heute/gestern; Reflexions-Hinweis erscheint nach jeder vollen Programmwoche (Woche kann auch später nachgeholt werden), nur in der App, kein Push; Glow-up ist rein privat (keine Partneransicht); Vorher-/Nachher-Fotos werden nur aus vorhandenen Fortschrittsfotos gewählt; Wochentags-Chips im Aufgaben-Sheet bei 320 px 36 px breit (46 px hoch).
 
 ### Phase 7 – Auswertungen ⬜
 
@@ -141,10 +152,14 @@ Web Push (VAPID, Edge Functions, pg_cron) mit ehrlichem Fallback auf In-App-Übe
 
 ## Nächster Schritt
 
-**Phase 6 – Glow-up-Modus**, beginnend mit:
-1. Gewohnheiten, Routinen, Fotos und Aktivitäten als Bausteine sichten (keine parallele Erfassung)
-2. Migration `010_glowup.sql`: Programme (14/30/90 Tage), Teilnahme, Tagesaufgaben
-3. Logik mit Tests: Tagesplan, Fortschritt, Abschluss
+**Phase 7 – Auswertungen**, beginnend mit:
+1. Vorhandene Datenquellen sichten (Check-ins, Gewohnheiten, Training, Schritte, Wasser, Glow-up) – Auswertungen werden berechnet, nicht gespeichert
+2. Regeln für Smart Insights als reine Funktionen mit Tests (nur wenn genug Daten vorliegen, vorsichtige Formulierungen)
+3. Migration `011_…sql` nur falls nötig (z. B. eine aggregierende Funktion)
+
+### Archiv: Phase 6 Start
+
+Phase 6 begann mit Migration 010 (vor dem UI ausgeführt), dann Logik + Tests, dann UI und Browser-Test mit einem Testkonto.
 
 ### Archiv: Phase 5 Start
 

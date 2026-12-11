@@ -25,6 +25,7 @@ Private Fitness-PWA für zwei Personen. Vite + React + TypeScript, Supabase (Log
   - **Analyse**: Sätze/Tonnage/Workouts der letzten 8 Wochen, **Muskel-Heatmap** (vorne/hinten), Verlauf und Bestwerte pro Übung
   - **Übungsliste** mit 56 Übungen (Muskelgruppen, Equipment, Ort) und eigene Übungen mit Muskelzuordnung
 - **Fortschritt:** Wochenübersicht aller Gewohnheiten, Gewicht & Körpermaße mit Kurve und Vorher/Nachher, Fortschrittsfotos (Kamera oder Galerie, automatisch auf ~300 KB verkleinert, Zeitleiste, Vergleich nebeneinander oder mit Schieberegler), Aktivitätsverlauf, Krafttraining-Verlauf
+  - **Glow-up:** Programm über 14, 30, 90 oder eigene 7–180 Tage mit Startdatum, Bereichen (Fitness, Bewegung, Ernährung, Schlaf, Hautpflege, Lesen, Regeneration, Entwicklung, Wohlbefinden), bis zu 3 Zielen und bis zu 12 Tagesaufgaben: Vorschläge, eigene Aufgaben (Wochentage wählbar) oder **verknüpft** mit bestehenden Gewohnheiten, Routinen, Schrittziel, Trinkziel, Check-in oder Aktivität – die zählen automatisch, nichts wird doppelt erfasst. Ring für heute, „Gestern nachtragen“, Kalender, Programm-Serie (ein Tag gilt ab 80 % als geschafft), Wochenreflexion, optionale Vorher-/Nachher-Fotos aus den Fortschrittsfotos, Pausieren (verlängert das Programm), Aufgaben anpassen, Beenden mit Rückgängig, Abschlussübersicht und frühere Programme. Auch als Widget „Glow-up-Fortschritt“ auf „Heute“. Nur für dich sichtbar.
 - **Rezepte („Empfehlungen“):** 31 gesunde Alltagsgerichte (Frühstück, Mittag, Abend, Snacks; max. 40 Min). Filter nach Kategorie und Tags, Suche, Sortierung nach Eiweiß, Kalorien oder Zeit, Detailansicht mit Zutaten für 2 Portionen, Zubereitung, ca.-Nährwerten und Quelle. Favoriten per Herz. Wer im Profil ein Kalorien- oder Eiweißziel einträgt, sieht Hinweise wie „Passt zu deinem Eiweißziel“.
 - **Ernährung (Tab „Rezepte“):** Bereiche Rezepte / Woche / Einkauf / Matching.
   - **Eigene Rezepte** mit Zutaten (eine pro Zeile), Schritten, Portionen, ca.-Nährwerten, Tags und optionalem Foto (vor dem Hochladen auf max. 1200 px / ca. 300 KB verkleinert). Beide sehen die Rezepte des anderen; bearbeiten und löschen kann nur der Besitzer.
@@ -115,7 +116,7 @@ Die GitHub-Pages-Adresse in **Safari** öffnen → Teilen-Symbol → **„Zum Ho
 | --- | --- |
 | `npm run dev` | Dev-Server (auch im WLAN erreichbar) |
 | `npm run build` | Produktions-Build nach `dist/` (prüft auch TypeScript) |
-| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen |
+| `npm test` | Unit-Tests (Vitest): Streaks, Zeitzone/Sommerzeit, ISO-Wochen, Check-in, Wasser, Supplements, Routinen, Dashboard, 1RM, Rekorde, Progression, Muskelvolumen, Plan-Generator, Lauf-Pace und -Rekorde, Schritte-Statistik, Mengen/Einkaufsliste, Speiseplan-Nährwerte, Swipe-Reihenfolge, gemeinsame Ziele (Termine zählen einmal), gemeinsamer Streak mit Pausen, Duell-Wertung, Bingo-Linien, Reaktionen, Terminserien und Erinnerungen, Glow-up (Zeitleiste mit Pausen und Sommerzeit, 80-%-Regel, Programm-Serie, Kalender, Wochenreflexion, Abschlussübersicht) |
 | `npm run preview` | Build lokal ansehen |
 | `npm run recipes:sql` | Erzeugt `supabase/migrations/003_recipes.sql` neu aus `data/recipes.json` (mit Prüfung der Daten) |
 
@@ -142,6 +143,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/007_laufen_schritte.sql`](supabase/migrations/007_laufen_schritte.sql) | 007 – Laufdetails für activities (duration_sec, run_type, elevation_m, avg_hr), Herkunft für steps, import_tokens, Funktionen create_import_token, revoke_import_token, import_steps |
 | [`supabase/migrations/008_ernaehrung.sql`](supabase/migrations/008_ernaehrung.sql) | 008 – user_recipes, meal_plan, shopping_items, recipe_swipes, Funktion recipe_matches, Storage-Bucket recipe-photos |
 | [`supabase/migrations/009_gemeinsam.sql`](supabase/migrations/009_gemeinsam.sql) | 009 – gemeinsame Termine in calendar_events (Art, Uhrzeit, Dauer, Ort, Einladung, Serie, Erinnerung), activities.shared_event_id, shared_goals, challenges, streak_requirements, streak_pauses, feed_reactions, bingo_cards, bingo_marks; Funktionen respond_calendar_invite, complete_shared_event, reopen_shared_event, together_status, daily_metrics |
+| [`supabase/migrations/010_glowup.sql`](supabase/migrations/010_glowup.sql) | 010 – glowup_programs, glowup_pauses, glowup_tasks, glowup_task_logs, glowup_reflections (alle privat, Guard-Trigger); Funktionen routine_complete, glowup_status; together_status korrigiert (Routinen mit verknüpften Schritten) |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
 
@@ -223,6 +225,15 @@ Rein additiv (neue Tabellen und ein privater Storage-Bucket mit max. 1 MB pro Fo
 
 Ergänzt `calendar_events` um neue Spalten (bestehende Termine bleiben unverändert) und legt neue Tabellen und Funktionen an. Statuswechsel bei Challenges und Einladungen prüft die Datenbank selbst (z. B. kann nur der Eingeladene annehmen). Im Projekt bereits ausgeführt. Ohne die Migration zeigen die neuen Bereiche im Tab „Wir“ einen Hinweis; der Rest läuft weiter.
 
+### Migration 010 ausführen (Glow-up)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/010_glowup.sql` einfügen → **Run**.
+3. Beim Hinweis zu RLS → **Run and enable RLS** wählen.
+4. Am Ende zeigt das Ergebnis `policies 19 · functions 6`.
+
+Rein additiv (neue, private Tabellen und Funktionen). Ersetzt außerdem `together_status`: Routinen mit verknüpften Schritten (Gewohnheit, Supplement, Wasser, Check-in) zählten im gemeinsamen Streak bisher nie als erfüllt – das ist damit behoben. Im Projekt bereits ausgeführt. Ohne die Migration zeigt der Bereich „Glow-up“ einen Hinweis und das Widget bleibt ausgeblendet.
+
 ### Krafttraining: wie gerechnet wird
 
 Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe Dienste:
@@ -266,6 +277,7 @@ Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe
 | Wochen-Speiseplan | lesen + schreiben | nur lesen |
 | Einkaufsliste | gemeinsam: beide ergänzen, abhaken und entfernen | gemeinsam |
 | Rezept-Swipes | lesen + schreiben | nichts – nur gemeinsame Herzen erscheinen als Match |
+| Glow-up-Programme, Aufgaben, Pausen, Reflexionen | lesen + schreiben (Aufgaben ab heute archivieren statt löschen) | nichts |
 | Check-ins, Supplements, Routinen | lesen + schreiben (Supplements/Routinen archivieren statt löschen) | nichts |
 | Wasser | lesen + schreiben | nur lesen (für spätere gemeinsame Ziele/Duelle) |
 | Gewohnheiten und ihre Einträge | lesen + schreiben (archivieren statt löschen) | nur bei „Für Partner sichtbar“ (Standard: aus). Ohne Freigabe nicht einmal der Name. Bei Freigabe ist auch die Notiz lesbar. |
@@ -279,7 +291,7 @@ select public.apply_standard_rls('public.meine_tabelle'); -- beide lesen, jeder 
 select public.apply_private_rls('public.meine_tabelle');  -- nur der Besitzer liest und schreibt
 ```
 
-Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `010_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Neue Änderungen kommen als nächste nummerierte Datei nach `supabase/migrations/` (z. B. `011_…sql`). Der Stand aller Phasen steht in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ### Schritte
 

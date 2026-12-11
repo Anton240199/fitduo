@@ -16,6 +16,7 @@ export const WIDGETS = [
   { id: 'partner', title: 'Partner-Aktivität', emoji: '👫', defaultVisible: true },
   { id: 'zuletzt', title: 'Zuletzt eingetragen', emoji: '🕒', defaultVisible: true },
   { id: 'ziele', title: 'Deine Ziele', emoji: '🎯', defaultVisible: true },
+  { id: 'glowup', title: 'Glow-up-Fortschritt', emoji: '✨', defaultVisible: true },
 ] as const;
 
 export type WidgetId = (typeof WIDGETS)[number]['id'];

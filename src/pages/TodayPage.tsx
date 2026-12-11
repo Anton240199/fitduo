@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, type Activity, type Nudge, type Profile, type Tab, type Workout } from '../lib/types';
 import { formatDay, formatNumber, relativeTime, startOfWeek, todayISO, toISODate } from '../lib/format';
@@ -13,6 +13,8 @@ import { WaterWidget } from '../components/health/Water';
 import { SupplementsWidget } from '../components/health/Supplements';
 import { RoutinesWidget } from '../components/health/Routines';
 import { DEFAULT_STEPS_GOAL, StepsWidget } from '../components/health/Steps';
+// Glow-up wird erst geladen, wenn das Widget sichtbar ist (kleineres Start-Bundle)
+const GlowupWidget = lazy(() => import('../components/glowup/GlowupWidget'));
 
 interface Props {
   profile: Profile;
@@ -202,6 +204,23 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
               </ul>
             )}
           </div>
+        );
+      case 'glowup':
+        return (
+          <Suspense fallback={null}>
+            <GlowupWidget
+              userId={userId}
+              onOpen={() => {
+                try {
+                  localStorage.setItem('fortschritt-bereich', 'glowup');
+                } catch {
+                  /* egal */
+                }
+                onNavigate('fortschritt');
+                window.scrollTo(0, 0);
+              }}
+            />
+          </Suspense>
         );
       case 'ziele':
         return (
