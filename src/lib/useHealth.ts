@@ -4,6 +4,7 @@
 // Zurückkehren in die App und wenn andere Teile Gewohnheiten ändern.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, errorText } from './supabase';
+import { fetchAll } from './fetchAll';
 import { once } from './inflight';
 import { addDaysB, berlinToday, isMissingTable, type Habit, type HabitLog } from './habits';
 import type { Checkin } from './checkins';
@@ -50,6 +51,11 @@ export const newId = () =>
         return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
       });
 
+const habitLogsSince = (userId: string, from: string) =>
+  fetchAll<HabitLog>((a, b) =>
+    supabase.from('habit_logs').select('habit_id, user_id, date, done', { count: 'exact' }).eq('user_id', userId).gte('date', from).order('date').order('habit_id').range(a, b),
+  );
+
 export function useHealth(userId: string) {
   const [status, setStatus] = useState<HealthStatus>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -61,14 +67,28 @@ export function useHealth(userId: string) {
     const from = addDaysB(berlinToday(), -WINDOW_DAYS);
     const [c, w, s, sl, r, st, stl, h, hl, sd] = await Promise.all([
       supabase.from('checkins').select('*').eq('user_id', userId).gte('date', from).order('date'),
-      supabase.from('water_logs').select('*').eq('user_id', userId).gte('date', from).order('created_at'),
+      fetchAll<WaterLog>((a, b) =>
+        supabase.from('water_logs').select('*', { count: 'exact' }).eq('user_id', userId).gte('date', from).order('created_at').order('id').range(a, b),
+      ),
       supabase.from('supplements').select('*').eq('user_id', userId).order('position').order('created_at'),
-      supabase.from('supplement_logs').select('supplement_id, user_id, date, slot').eq('user_id', userId).gte('date', from),
+      fetchAll<SupplementLog>((a, b) =>
+        supabase
+          .from('supplement_logs')
+          .select('supplement_id, user_id, date, slot', { count: 'exact' })
+          .eq('user_id', userId)
+          .gte('date', from)
+          .order('date')
+          .order('supplement_id')
+          .order('slot')
+          .range(a, b),
+      ),
       supabase.from('routines').select('*').eq('user_id', userId).order('position').order('created_at'),
       supabase.from('routine_steps').select('*').eq('user_id', userId).order('position'),
-      supabase.from('routine_step_logs').select('step_id, date').eq('user_id', userId).gte('date', from),
+      fetchAll<RoutineStepLog>((a, b) =>
+        supabase.from('routine_step_logs').select('step_id, date', { count: 'exact' }).eq('user_id', userId).gte('date', from).order('date').order('step_id').range(a, b),
+      ),
       once(`habits:${userId}`, () => supabase.from('habits').select('*').eq('user_id', userId).order('created_at')),
-      supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).gte('date', from),
+      habitLogsSince(userId, from),
       supabase.from('steps').select('id, user_id, day, steps, updated_at, source').eq('user_id', userId).gte('day', from).order('day'),
     ]);
     const results = [c, w, s, sl, r, st, stl, h, hl, sd];
@@ -83,14 +103,14 @@ export function useHealth(userId: string) {
     }
     setData({
       checkins: (c.data ?? []) as Checkin[],
-      water: (w.data ?? []) as WaterLog[],
+      water: w.data ?? [],
       supplements: (s.data ?? []) as Supplement[],
-      supplementLogs: (sl.data ?? []) as SupplementLog[],
+      supplementLogs: sl.data ?? [],
       routines: (r.data ?? []) as Routine[],
       steps: (st.data ?? []) as RoutineStep[],
-      stepLogs: (stl.data ?? []) as RoutineStepLog[],
+      stepLogs: stl.data ?? [],
       habits: (h.data ?? []) as Habit[],
-      habitLogs: (hl.data ?? []) as HabitLog[],
+      habitLogs: hl.data ?? [],
       stepsDays: (sd.data ?? []) as StepsDay[],
     });
     loaded.current = true;
@@ -125,10 +145,10 @@ export function useHealth(userId: string) {
     const from = addDaysB(berlinToday(), -WINDOW_DAYS);
     const [h, hl] = await Promise.all([
       once(`habits:${userId}`, () => supabase.from('habits').select('*').eq('user_id', userId).order('created_at')),
-      supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).gte('date', from),
+      habitLogsSince(userId, from),
     ]);
     if (h.error || hl.error) return;
-    setData((d) => ({ ...d, habits: h.data as Habit[], habitLogs: hl.data as HabitLog[] }));
+    setData((d) => ({ ...d, habits: h.data as Habit[], habitLogs: hl.data ?? [] }));
   }
 
   const patch = (fn: (d: HealthData) => HealthData) => setData(fn);

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import InfoButton from './InfoButton';
 import { once } from '../lib/inflight';
 import { supabase, errorText } from '../lib/supabase';
+import { fetchAll } from '../lib/fetchAll';
 import {
   MILESTONES,
   addDaysB,
@@ -31,12 +32,14 @@ type Status = 'loading' | 'ready' | 'missing' | 'error';
 export async function loadOwnHabits(userId: string) {
   const [h, l] = await Promise.all([
     once(`habits:${userId}`, () => supabase.from('habits').select('*').eq('user_id', userId).order('created_at')),
-    supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).order('date').limit(10000),
+    fetchAll<HabitLog>((a, b) =>
+      supabase.from('habit_logs').select('habit_id, user_id, date, done', { count: 'exact' }).eq('user_id', userId).order('date').order('habit_id').range(a, b),
+    ),
   ]);
   const err = h.error ?? l.error;
   return {
     habits: (h.data ?? []) as Habit[],
-    logs: (l.data ?? []) as HabitLog[],
+    logs: l.data ?? [],
     missing: Boolean(err && isMissingTable(err.code)),
     error: err ? errorText(err) : null,
   };

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase, errorText } from '../../lib/supabase';
+import { fetchAll } from '../../lib/fetchAll';
 import { parseDecimal, todayISO } from '../../lib/format';
 import type { Activity } from '../../lib/types';
 import { celebrate } from '../../lib/confetti';
@@ -99,8 +100,10 @@ export default function RunForm({ userId, initial, type, onSaved, onBusy }: Prop
 
     // Rekorde gegen alle bisherigen eigenen Läufe prüfen
     let records: string[] = [];
-    const all = await supabase.from('activities').select(RUN_FIELDS).eq('user_id', userId).in('type', RUN_ACTIVITY_TYPES);
-    if (!all.error) records = newRunRecords((all.data ?? []) as RunLike[], saved as RunLike);
+    const all = await fetchAll<RunLike>((a, b) =>
+      supabase.from('activities').select(RUN_FIELDS, { count: 'exact' }).eq('user_id', userId).in('type', RUN_ACTIVITY_TYPES).order('activity_date').order('id').range(a, b),
+    );
+    if (!all.error) records = newRunRecords(all.data ?? [], saved as RunLike);
     if (records.length) celebrate();
     setBusy(false);
     onSaved(saved, records);

@@ -2,6 +2,7 @@
 // berechnet wird alles im Browser beim Öffnen, gespeichert wird nichts.
 import { useCallback, useEffect, useState } from 'react';
 import { errorText, supabase } from './supabase';
+import { fetchAll } from './fetchAll';
 import { addDaysB, berlinToday, isMissingTable, type Habit, type HabitLog } from './habits';
 import { emptyContext, type Routine, type RoutineStep } from './routines';
 import type { Checkin } from './checkins';
@@ -58,12 +59,16 @@ async function fetchDataset(profile: Profile, from: string, to: string, calTo: s
     // wie in App.tsx: es gibt nur zwei Profile, das andere ist der Partner
     supabase.from('profiles').select('id, name'),
     supabase.rpc('daily_metrics', { p_from: from, p_to: end }),
-    supabase
-      .from('activities')
-      .select('id, user_id, type, activity_date, duration_min, distance_km, shared_event_id')
-      .gte('activity_date', addDaysB(from, -31))
-      .lte('activity_date', end)
-      .limit(5000),
+    fetchAll<ActLite>((a, b) =>
+      supabase
+        .from('activities')
+        .select('id, user_id, type, activity_date, duration_min, distance_km, shared_event_id', { count: 'exact' })
+        .gte('activity_date', addDaysB(from, -31))
+        .lte('activity_date', end)
+        .order('activity_date')
+        .order('id')
+        .range(a, b),
+    ),
     supabase
       .from('workouts')
       .select('id, started_at, finished_at, sets(exercise_name, weight, reps, is_warmup)')
@@ -76,10 +81,14 @@ async function fetchDataset(profile: Profile, from: string, to: string, calTo: s
     supabase.from('checkins').select('*').eq('user_id', me).gte('date', from).lte('date', end),
     supabase.from('calendar_events').select('event_date').eq('user_id', me).eq('kind', 'training').gte('event_date', from).lte('event_date', calTo),
     supabase.from('habits').select('*').eq('user_id', me),
-    supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', me).gte('date', from).lte('date', end),
+    fetchAll<HabitLog>((a, b) =>
+      supabase.from('habit_logs').select('habit_id, user_id, date, done', { count: 'exact' }).eq('user_id', me).gte('date', from).lte('date', end).order('date').order('habit_id').range(a, b),
+    ),
     supabase.from('routines').select('*').eq('user_id', me),
     supabase.from('routine_steps').select('*').eq('user_id', me),
-    supabase.from('routine_step_logs').select('step_id, date').eq('user_id', me).gte('date', from).lte('date', end),
+    fetchAll<{ step_id: string; date: string }>((a, b) =>
+      supabase.from('routine_step_logs').select('step_id, date', { count: 'exact' }).eq('user_id', me).gte('date', from).lte('date', end).order('date').order('step_id').range(a, b),
+    ),
     supabase.from('supplement_logs').select('supplement_id, date, slot').eq('user_id', me).gte('date', from).lte('date', end),
     supabase.from('water_logs').select('routine_step_id, date').eq('user_id', me).not('routine_step_id', 'is', null).gte('date', from).lte('date', end),
     supabase.from('shared_goals').select('id, title, source, target, start_date, end_date, status, completed_at'),

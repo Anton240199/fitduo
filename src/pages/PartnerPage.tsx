@@ -13,6 +13,7 @@ import { reminderDue, SHARED_TYPES, type SharedActivityType } from '../lib/toget
 import { berlinNowTime } from '../lib/useTogether';
 import type { CalendarEvent } from '../lib/types';
 import { supabase, errorText } from '../lib/supabase';
+import { fetchAll } from '../lib/fetchAll';
 import { PERSPECTIVE_LABELS, type Activity, type Profile, type ProgressPhoto } from '../lib/types';
 import { formatDay, formatMinutes, formatNumber, formatPercent, formatShortDate, relativeTime } from '../lib/format';
 import {
@@ -52,6 +53,12 @@ const FEED_STEP = 5;
 
 const NUDGES = ['Los, ab zum Training! 💪', 'Ich war heute schon – du auch?', 'Kurzer Spaziergang zusammen?', 'Stolz auf dich!'];
 
+/** Alle lesbaren Logs einer Person (Streaks und Meilensteine brauchen den ganzen Verlauf) */
+const allHabitLogs = (user: string) =>
+  fetchAll<HabitLog>((a, b) =>
+    supabase.from('habit_logs').select('habit_id, user_id, date, done', { count: 'exact' }).eq('user_id', user).order('date').order('habit_id').range(a, b),
+  );
+
 export default function PartnerPage({ profile, partner, userId }: Props) {
   const [mine, setMine] = useState<Activity[] | null>(null);
   const [theirs, setTheirs] = useState<Activity[] | null>(null);
@@ -85,20 +92,29 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
     (async () => {
       const ids = [userId, partner.id];
       const [acts, wMe, wPartner, ph, hb, hl] = await Promise.all([
-        supabase.from('activities').select('*').in('user_id', ids).order('activity_date', { ascending: false }).order('created_at', { ascending: false }).limit(2000),
+        fetchAll<Activity>((a, b) =>
+          supabase
+            .from('activities')
+            .select('*', { count: 'exact' })
+            .in('user_id', ids)
+            .order('activity_date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(a, b),
+        ),
         supabase.rpc('weight_change_percent', { p_user: userId }),
         supabase.rpc('weight_change_percent', { p_user: partner.id }),
         // RLS liefert vom Partner nur freigegebene Fotos
         supabase.from('progress_photos').select('*').eq('user_id', partner.id).order('taken_on', { ascending: false }).limit(12),
         // RLS liefert vom Partner nur freigegebene Gewohnheiten und deren Logs
         supabase.from('habits').select('*').eq('user_id', partner.id).eq('archived', false).order('created_at'),
-        supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', partner.id).order('date').limit(10000),
+        allHabitLogs(partner.id),
       ]);
       // Vor Migration 004 gibt es die Tabellen nicht → einfach leer
       setPartnerHabits(hb.error || hl.error ? [] : (hb.data as Habit[]));
-      setPartnerLogs(hb.error || hl.error ? [] : (hl.data as HabitLog[]));
+      setPartnerLogs(hb.error || hl.error ? [] : hl.data ?? []);
       if (acts.error) return setError(errorText(acts.error));
-      const list = acts.data as Activity[];
+      const list = acts.data ?? [];
       setMine(list.filter((a) => a.user_id === userId));
       setTheirs(list.filter((a) => a.user_id === partner.id));
       setWeightChange({
@@ -116,11 +132,11 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
     (async () => {
       const [hb, hl] = await Promise.all([
         supabase.from('habits').select('*').eq('user_id', userId).eq('shared_with_partner', true).eq('archived', false),
-        supabase.from('habit_logs').select('habit_id, user_id, date, done').eq('user_id', userId).order('date').limit(10000),
+        allHabitLogs(userId),
       ]);
       if (hb.error || hl.error) return;
       setMyHabits(hb.data as Habit[]);
-      setMyLogs(hl.data as HabitLog[]);
+      setMyLogs(hl.data ?? []);
     })();
   }, [userId]);
 

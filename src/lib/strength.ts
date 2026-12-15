@@ -24,6 +24,10 @@ export interface SetLike {
 
 export const isWorking = (s: { is_warmup?: boolean | null }) => !s.is_warmup;
 
+/** Bewegtes Gewicht: Σ Gewicht × Wdh. der Arbeitssätze */
+export const tonnage = (sets: Pick<SetLike, 'weight' | 'reps' | 'is_warmup'>[]) =>
+  sets.filter(isWorking).reduce((t, s) => t + Number(s.weight ?? 0) * s.reps, 0);
+
 const round = (n: number, step = 0.5) => Math.round(n / step) * step;
 
 // ---------------------------------------------------------------------
@@ -282,11 +286,8 @@ export function weeklyStats(workouts: WorkoutLike[], weeks: number, today = berl
     const st = list[i];
     st.workouts++;
     st.minutes += Math.max(1, Math.round((new Date(w.finished_at).getTime() - new Date(w.started_at).getTime()) / 60000));
-    for (const s of w.sets ?? []) {
-      if (!isWorking(s)) continue;
-      st.sets++;
-      st.tonnage += (s.weight ?? 0) * s.reps;
-    }
+    st.sets += (w.sets ?? []).filter(isWorking).length;
+    st.tonnage += tonnage(w.sets ?? []);
   }
   return list;
 }

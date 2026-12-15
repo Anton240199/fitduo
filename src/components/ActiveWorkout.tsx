@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, errorText } from '../lib/supabase';
+import { fetchAll } from '../lib/fetchAll';
 import type { Exercise, Plan, Workout, WorkoutSet } from '../lib/types';
 import { formatNumber, formatTime, numToInput, parseDecimal, setLabel } from '../lib/format';
 import {
@@ -68,7 +69,23 @@ interface PrHit {
 const RPE_CHOICES = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 const rpeHint = (r: number) => (r >= 10 ? 'nichts mehr drin' : `≈ ${formatNumber(10 - r)}\u00a0Wdh. Reserve`);
 
-type HistSet = WorkoutSet & { workouts: { started_at: string; finished_at: string | null } | null };
+/** Bisherige Sätze einer Übung, nur die Felder für Vorschlag und Bestwerte */
+type HistSet = Pick<WorkoutSet, 'workout_id' | 'exercise_name' | 'set_number' | 'weight' | 'reps' | 'rpe' | 'is_warmup'>;
+
+function loadSetHistory(userId: string, names: string[], exceptWorkout: string) {
+  return fetchAll<HistSet>((a, b) =>
+    supabase
+      .from('sets')
+      .select('workout_id, exercise_name, set_number, weight, reps, rpe, is_warmup, workouts!inner(finished_at)', { count: 'exact' })
+      .eq('user_id', userId)
+      .in('exercise_name', names)
+      .neq('workout_id', exceptWorkout)
+      .not('workouts.finished_at', 'is', null)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(a, b),
+  );
+}
 
 export default function ActiveWorkout({ userId, workout, plan, onClose, defaults = trainingDefaults(null) }: Props) {
   // Standardwerte nur einmal beim Start übernehmen (kein Neuladen bei Profiländerungen)
@@ -124,21 +141,14 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
 
       const [hist, own] = await Promise.all([
         base.length
-          ? supabase
-              .from('sets')
-              .select('*, workouts!inner(started_at, finished_at)')
-              .eq('user_id', userId)
-              .in('exercise_name', base.map((b) => b.name))
-              .neq('workout_id', workout.id)
-              .order('created_at', { ascending: false })
-              .limit(3000)
+          ? loadSetHistory(userId, base.map((b) => b.name), workout.id)
           : Promise.resolve({ data: [], error: null }),
         supabase.from('exercises').select('*').eq('user_id', userId),
       ]);
       if (hist.error) return setError(errorText(hist.error));
       const ownList = (own.data ?? []) as Exercise[];
       setCustom(ownList);
-      const histSets = ((hist.data ?? []) as HistSet[]).filter((s) => s.workouts?.finished_at);
+      const histSets: HistSet[] = hist.data ?? [];
 
       const bestMap = new Map<string, Bests>();
       const hits: PrHit[] = [];
@@ -405,17 +415,9 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
       ),
     );
     // Bestwerte der neuen Übung nachladen
-    supabase
-      .from('sets')
-      .select('exercise_name, weight, reps, is_warmup, workouts!inner(finished_at)')
-      .eq('user_id', userId)
-      .eq('exercise_name', name)
-      .not('workouts.finished_at', 'is', null)
-      .limit(2000)
-      .then(({ data }) => {
-        const list = (data ?? []) as unknown as { exercise_name: string; weight: number | null; reps: number; is_warmup: boolean }[];
-        setBests((m) => new Map(m).set(name, bestsOf(list.map((s) => ({ ...s, weight: s.weight === null ? null : Number(s.weight) })))));
-      });
+    loadSetHistory(userId, [name], workout.id).then(({ data }) => {
+      setBests((m) => new Map(m).set(name, bestsOf((data ?? []).map((s) => ({ ...s, weight: s.weight === null ? null : Number(s.weight) })))));
+    });
   }
 
   const doneCount = exercises?.reduce((n, x) => n + x.sets.filter((s) => s.savedId).length, 0) ?? 0;

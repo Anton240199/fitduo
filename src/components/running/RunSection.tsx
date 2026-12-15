@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, errorText } from '../../lib/supabase';
+import { fetchAll } from '../../lib/fetchAll';
 import type { Activity } from '../../lib/types';
 import Sheet from '../Sheet';
 import RunForm from './RunForm';
@@ -38,16 +39,19 @@ export default function RunSection({ userId, startNew }: { userId: string; /** S
   const toastTimer = useRef<number | undefined>(undefined);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('activities')
-      .select('*')
-      .eq('user_id', userId)
-      .in('type', RUN_ACTIVITY_TYPES)
-      .order('activity_date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(1000);
+    const { data, error } = await fetchAll<Activity>((a, b) =>
+      supabase
+        .from('activities')
+        .select('*', { count: 'exact' })
+        .eq('user_id', userId)
+        .in('type', RUN_ACTIVITY_TYPES)
+        .order('activity_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(a, b),
+    );
     if (error) return setError(errorText(error));
-    setRuns(data as Activity[]);
+    setRuns(data);
   }, [userId]);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { supabase, errorText } from '../lib/supabase';
+import { fetchAll } from '../lib/fetchAll';
 import { MEASURE_FIELDS, type BodyMeasurement, type MeasureKey, type Profile } from '../lib/types';
 import { formatDay, formatNumber, formatShortDate, numToInput, parseDecimal, todayISO } from '../lib/format';
 import WeightChart from './WeightChart';
@@ -37,13 +38,11 @@ export default function BodySection({ profile, focusWeight, onFocused }: Props) 
   const prefilled = useRef(false);
 
   async function load() {
-    const { data, error } = await supabase
-      .from('body_measurements')
-      .select('*')
-      .eq('user_id', profile.id)
-      .order('measured_on', { ascending: true });
+    const { data, error } = await fetchAll<BodyMeasurement>((a, b) =>
+      supabase.from('body_measurements').select('*', { count: 'exact' }).eq('user_id', profile.id).order('measured_on', { ascending: true }).range(a, b),
+    );
     if (error) return setError(errorText(error));
-    const list = data as BodyMeasurement[];
+    const list = data ?? [];
     setEntries(list);
     // Letzten Wert einmalig vorbelegen (schneller als Tippen, meist ändert sich nur wenig)
     if (!prefilled.current) {

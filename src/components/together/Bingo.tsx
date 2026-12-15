@@ -71,16 +71,17 @@ export default function Bingo({ userId, partner }: Props) {
 
   const load = useCallback(async () => {
     const from = monthStart(addMonths(today, -5));
+    // Haken nur für die geladenen Karten (innerer Join), nicht für alle Monate
     const [c, m] = await Promise.all([
       supabase.from('bingo_cards').select('*').gte('month', from).order('month', { ascending: false }),
-      supabase.from('bingo_marks').select('card_id, cell, user_id'),
+      supabase.from('bingo_marks').select('card_id, cell, user_id, bingo_cards!inner(month)').gte('bingo_cards.month', from),
     ]);
     if (c.error) {
       setMissing(isMissingTable(c.error.code));
       return setError(errorText(c.error));
     }
     setCards((c.data as Card[]).filter((x) => validBingoCells(x.cells)));
-    setMarks(m.error ? [] : (m.data as Mark[]));
+    setMarks(m.error ? [] : (m.data as unknown as Mark[]));
     const res = await loadSourceData(from, today);
     if (res.error) return setError(res.error);
     setData(res.data);

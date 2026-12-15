@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Sheet from '../Sheet';
 import { errorText, supabase } from '../../lib/supabase';
 import { celebrate } from '../../lib/confetti';
+import { STATUS_DAYS, fetchRange } from '../../lib/fetchAll';
 import { berlinDateOf } from '../../lib/strength';
 import { addDaysB, berlinToday, formatDateB, isMissingTable } from '../../lib/habits';
 import { STREAK_MILESTONES, streakRestartText, togetherStreak } from '../../lib/together';
@@ -76,9 +77,9 @@ export default function TogetherStreak({ userId, profile, partner }: Props) {
     setPauses(p.error ? [] : (p.data as Pause[]));
     const start = streakStart(list, [userId, partner.id]);
     if (!start) return setRows([]);
-    const s = await supabase.rpc('together_status', { p_from: start, p_to: today });
+    const s = await fetchRange<StatusRow>(start, today, STATUS_DAYS, (a, b) => supabase.rpc('together_status', { p_from: a, p_to: b }));
     if (s.error) return setError(errorText(s.error));
-    setRows(s.data as StatusRow[]);
+    setRows(s.data ?? []);
   }, [today, userId, partner.id]);
 
   useEffect(() => {

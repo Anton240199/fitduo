@@ -3,6 +3,7 @@ import { supabase, errorText } from '../lib/supabase';
 import type { Workout, WorkoutSet } from '../lib/types';
 import { durationMinutes, formatDate, formatNumber, setLabel, todayISO, weekKey } from '../lib/format';
 import { berlinToday } from '../lib/habits';
+import { isWorking, tonnage } from '../lib/strength';
 import { confirmDialog } from './ConfirmDialog';
 
 /** Krafttraining-Verlauf mit Sätzen (bisherige Fortschritt-Ansicht). */
@@ -59,7 +60,9 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
 
       {workouts?.map((w) => {
         const sets = [...(w.sets ?? [])].sort((a, b) => a.exercise_position - b.exercise_position || a.set_number - b.set_number);
-        const volume = sets.reduce((v, s) => v + (s.weight ?? 0) * s.reps, 0);
+        // Wie in der Analyse: Aufwärmsätze zählen nicht mit
+        const work = sets.filter(isWorking).length;
+        const volume = tonnage(sets);
         const mins = durationMinutes(w.started_at, w.finished_at);
         const grouped = sets.reduce<Map<string, WorkoutSet[]>>((m, s) => {
           m.set(s.exercise_name, [...(m.get(s.exercise_name) ?? []), s]);
@@ -72,7 +75,7 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
               <div>
                 <div className="card-title">{w.plan_name ?? 'Workout'}</div>
                 <div className="muted small">
-                  {formatDate(w.started_at)} · {sets.length} Sätze{mins ? ` · ${mins}\u00a0Min.` : ''}
+                  {formatDate(w.started_at)} · {work} {work === 1 ? 'Satz' : 'Sätze'}{mins ? ` · ${mins}\u00a0Min.` : ''}
                   {volume > 0 ? ` · ${formatNumber(Math.round(volume))}\u00a0kg` : ''}
                 </div>
               </div>
@@ -83,7 +86,7 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
                 {[...grouped].map(([name, list]) => (
                   <div key={name}>
                     <div>{name}</div>
-                    <div className="muted small">{list.map((s) => setLabel(s.weight === null ? null : Number(s.weight), s.reps)).join(' · ')}</div>
+                    <div className="muted small">{list.map((s) => setLabel(s.weight === null ? null : Number(s.weight), s.reps) + (isWorking(s) ? '' : ' (Aufwärmen)')).join(' · ')}</div>
                   </div>
                 ))}
                 <button className="btn small danger" onClick={() => remove(w)}>Workout löschen</button>

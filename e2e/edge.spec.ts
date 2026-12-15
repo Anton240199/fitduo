@@ -82,6 +82,8 @@ test('Doppeltes und schnelles Tippen erzeugt keine doppelten Einträge', async (
     const shown = (await toggle.getAttribute('aria-pressed')) === 'true';
     expect(logs[0]?.done ?? false).toBe(shown);
     await page.reload();
+    // Ist alles erledigt, klappt die Karte nach dem Laden ein
+    await showWidget(page, page.locator('section[aria-label="Gewohnheiten"]'), 'Gewohnheiten');
     await expect(toggle).toHaveAttribute('aria-pressed', String(shown));
   } finally {
     await rest(a.token, `habits?id=eq.${h.id}`, { method: 'PATCH', body: JSON.stringify({ archived: true }) });
