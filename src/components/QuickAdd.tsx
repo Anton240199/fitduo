@@ -9,7 +9,8 @@ import { PRIMARY_COUNT, loadUsage, rankActions, recordUse, type QuickActionId } 
  */
 export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) => void }) {
   const [open, setOpen] = useState(false);
-  const [usage] = useState(loadUsage);
+  // Beim Öffnen frisch lesen, damit häufig Genutztes sofort nach vorn rückt
+  const [usage, setUsage] = useState(loadUsage);
   const ranked = rankActions(usage);
   const primary = ranked.slice(0, PRIMARY_COUNT);
   const rest = ranked.slice(PRIMARY_COUNT);
@@ -22,7 +23,10 @@ export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) =
 
   return (
     <>
-      <button className="fab" aria-label="Schnell eintragen" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button className="fab" aria-label="Schnell eintragen" aria-haspopup="dialog" onClick={() => {
+          setUsage(loadUsage());
+          setOpen(true);
+        }}>
         <span aria-hidden="true">+</span>
       </button>
       {open && (

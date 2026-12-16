@@ -8,16 +8,22 @@ import NotificationSettings from '../components/NotificationSettings';
 import { confirmDialog } from '../components/ConfirmDialog';
 import SetupCard from '../components/setup/SetupCard';
 import type { SetupStepId } from '../lib/setup';
+import GoalsForm from '../components/goals/GoalsForm';
+import { GOAL_ORDER, openGoals } from '../lib/goals';
 
 interface Props {
   profile: Profile;
   email: string;
   onSaved: (p: Profile) => void;
+  onSave: (change: Partial<Profile>) => Promise<string | null>;
+  /** Gemeinsame Funktionen ausgeblendet? onSolo fehlt ohne Migration 005 */
+  solo?: boolean;
+  onSolo?: (solo: boolean) => void;
   /** Einrichtung öffnen (nur mit Migration 013) */
   onSetup?: (step?: SetupStepId) => void;
 }
 
-export default function ProfilePage({ profile, email, onSaved, onSetup }: Props) {
+export default function ProfilePage({ profile, email, onSaved, onSave, solo, onSolo, onSetup }: Props) {
   // Spalten aus Migration 002 vorhanden?
   const extended = 'onboarding_done' in profile;
 
@@ -27,6 +33,8 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
   const [targetDate, setTargetDate] = useState(profile.target_date ?? '');
   const [calories, setCalories] = useState(numToInput(profile.calorie_goal));
   const [protein, setProtein] = useState(numToInput(profile.protein_goal));
+  // Ab Migration 005 stehen alle Tagesziele (auch Eiweiß) zusammen in einer Karte
+  const dayGoals = 'water_goal_ml' in profile;
   const [height, setHeight] = useState(numToInput(profile.height_cm));
   const [level, setLevel] = useState<FitnessLevel | ''>(profile.fitness_level ?? '');
   const [days, setDays] = useState<number | null>(profile.training_days_per_week ?? null);
@@ -46,8 +54,8 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
       goal: goal || null,
       target_weight: parseDecimal(targetWeight),
       calorie_goal: intOrNull(calories),
-      protein_goal: intOrNull(protein),
     };
+    if (!dayGoals) patch.protein_goal = intOrNull(protein);
     if (extended) {
       Object.assign(patch, {
         target_date: targetDate || null,
@@ -90,7 +98,7 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
     }
   };
   const [hintsReset, setHintsReset] = useState(false);
-  const goalSummary = [goal ? GOAL_LABELS[goal] : null, profile.calorie_goal ? `${profile.calorie_goal}\u00a0kcal` : null, days ? `${days}× Training` : null]
+  const goalSummary = [goal ? GOAL_LABELS[goal] : null, profile.calorie_goal ? `${profile.calorie_goal}\u00a0kcal` : null, days ? `${days}× Training pro Woche` : null, dayGoals ? `${GOAL_ORDER.length - openGoals(profile).length} von ${GOAL_ORDER.length} Tageszielen` : null]
     .filter(Boolean)
     .join(' · ');
   const feedback = msg && <p className={msg.ok ? 'success' : 'error'} role="status">{msg.text}</p>;
@@ -115,9 +123,15 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
       </Group>
 
       <Group id="ziele" title="Ziele" summary={goalSummary || 'Noch keine Ziele'} open={group === 'ziele'} onToggle={toggle}>
+        {dayGoals && (
+          <section className="card stack" aria-label="Tagesziele">
+            <div className="card-title">Tagesziele</div>
+            <GoalsForm profile={profile} onSave={onSave} />
+          </section>
+        )}
         <form className="card stack" onSubmit={save}>
           <div>
-            <div className="label">Ziel</div>
+            <div className="label">Worauf du hinarbeitest</div>
             <div className="segmented">
               {(Object.keys(GOAL_LABELS) as Goal[]).filter((g) => onSetup || g !== 'fitness').map((g) => (
                 <button type="button" key={g} aria-pressed={goal === g} className={goal === g ? 'active' : ''} onClick={() => setGoal(g)}>
@@ -131,10 +145,12 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
               Kalorien (kcal/Tag)
               <input inputMode="numeric" value={calories} onChange={(e) => setCalories(e.target.value)} placeholder="z. B. 2500" />
             </label>
-            <label>
-              Eiweiß (g/Tag)
-              <input inputMode="numeric" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder="z. B. 150" />
-            </label>
+            {!dayGoals && (
+              <label>
+                Eiweiß (g/Tag)
+                <input inputMode="numeric" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder="z. B. 150" />
+              </label>
+            )}
           </div>
           {extended && (
             <div>
@@ -188,6 +204,21 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
         </form>
       </Group>
 
+      {onSolo && (
+        <Group id="gemeinsam" title="Gemeinsames" summary={solo ? 'Ausgeblendet' : 'Wird angezeigt'} open={group === 'gemeinsam'} onToggle={toggle}>
+          <div className="card stack">
+            <label className="switch-row">
+              <span>
+                <span className="switch-title">Gemeinsame Funktionen anzeigen</span>
+                <span className="muted small">Tab „Wir“, Rezepte-Matching, Partner-Karte und Anstupser</span>
+              </span>
+              <input type="checkbox" className="switch" checked={!solo} onChange={(e) => onSolo(!e.target.checked)} />
+            </label>
+            <p className="muted small">Das blendet nur bei dir etwas aus. Nichts wird gelöscht, und was du schon teilst, bleibt geteilt. Auch die Einkaufsliste bleibt eine gemeinsame Liste.</p>
+          </div>
+        </Group>
+      )}
+
       <Group id="erinnerungen" title="Erinnerungen" summary="Mitteilungen und Uhrzeiten" open={group === 'erinnerungen'} onToggle={toggle}>
         <NotificationSettings userId={profile.id} />
       </Group>
@@ -206,7 +237,7 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
           </div>
         )}
         {extended && <CustomTypes userId={profile.id} />}
-        <p className="muted small">Was auf „Heute“ erscheint, stellst du dort ganz unten unter „Dashboard anpassen“ ein.</p>
+        <p className="muted small">Was auf „Heute“ erscheint, stellst du dort neben „Dein Tag“ über „Anpassen“ ein.</p>
       </Group>
 
       <Group id="hilfe" title="Hilfe" summary="Begriffe erklärt, Hinweise" open={group === 'hilfe'} onToggle={toggle}>
@@ -237,8 +268,8 @@ export default function ProfilePage({ profile, email, onSaved, onSetup }: Props)
   );
 }
 
-type GroupId = 'konto' | 'ziele' | 'erinnerungen' | 'verbindungen' | 'einrichtung' | 'hilfe';
-const GROUPS: GroupId[] = ['konto', 'ziele', 'erinnerungen', 'verbindungen', 'einrichtung', 'hilfe'];
+type GroupId = 'konto' | 'ziele' | 'gemeinsam' | 'erinnerungen' | 'verbindungen' | 'einrichtung' | 'hilfe';
+const GROUPS: GroupId[] = ['konto', 'ziele', 'gemeinsam', 'erinnerungen', 'verbindungen', 'einrichtung', 'hilfe'];
 
 /** Aufklappbare Gruppe im Profil (immer nur eine offen) */
 function Group({ id, title, summary, open, onToggle, children }: { id: GroupId; title: string; summary: string; open: boolean; onToggle: (g: GroupId) => void; children: ReactNode }) {

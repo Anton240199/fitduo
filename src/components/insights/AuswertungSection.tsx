@@ -4,13 +4,14 @@ import { insights, weekLine, weekReport } from '../../lib/insights';
 import { monthLabel, storyMonths } from '../../lib/story';
 import { useDismissed, useRecentDataset } from '../../lib/useInsights';
 import type { Profile } from '../../lib/types';
+import EmptyState from '../EmptyState';
 import { InsightList, WeekReportView, useUndoDismiss, weekTitle } from './parts';
 
 const StoryViewer = lazy(() => import('./StoryViewer'));
 
 const WEEKS = 8;
 
-export default function AuswertungSection({ profile }: { profile: Profile }) {
+export default function AuswertungSection({ profile, onToday }: { profile: Profile; onToday?: () => void }) {
   const { status, data, error, reload } = useRecentDataset(profile);
   const { dismissed, dismiss, restore } = useDismissed();
   const { hide, toast } = useUndoDismiss(dismiss, restore);
@@ -44,6 +45,13 @@ export default function AuswertungSection({ profile }: { profile: Profile }) {
         <p className="error">{error ?? 'Auswertung konnte nicht geladen werden.'}</p>
         <button className="btn secondary" onClick={reload}>Erneut laden</button>
       </div>
+    );
+
+  if (!visible.length && !hiddenCount && !months.length && !reports.some((r) => r.hasData))
+    return (
+      <EmptyState emoji="💡" title="Deine Wochen im Rückblick" action={onToday ? { label: 'Heute etwas eintragen', onClick: onToday } : undefined}>
+        Sobald du Schritte, Wasser, Trainings oder Check-ins einträgst, fasst FitDuo hier jede Woche zusammen. Nach etwa einer Woche kommen Auffälligkeiten dazu.
+      </EmptyState>
     );
 
   return (

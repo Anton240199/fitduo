@@ -3,7 +3,7 @@ import { expectNoHorizontalScroll, login, users, watchErrors } from './helpers';
 import { SETUP_RESET, rest, session } from './global-setup';
 
 // Einrichtungsassistent (Migration 013) in mobiler Emulation gegen das Testprojekt.
-// A: neuer Nutzer – startet automatisch, Abbruch + Fortsetzen, Überspringen, Ändern aus der Zusammenfassung.
+// A: neuer Nutzer – kurze Zielseite, dann ausführlich; Abbruch + Fortsetzen, Überspringen, Ändern aus der Zusammenfassung.
 // B: Sprung aus einem "Einrichten"-Chip, erneuter Start aus dem Profil, Durchlauf bis zum Ende.
 
 const stepText = (page: Page, n: number) => page.getByText(`Schritt ${n} von 12`, { exact: true });
@@ -21,6 +21,10 @@ test('Neuer Nutzer: kompletter Durchlauf mit Abbruch, Fortsetzen und Überspring
   await page.getByLabel('E-Mail').fill(a.email);
   await page.getByLabel('Passwort').fill(a.password);
   await page.locator('form').getByRole('button', { name: 'Anmelden', exact: true }).last().click();
+
+  // Erster Start: kurze Zielseite, von dort freiwillig in die ausführliche Einrichtung
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Was nimmst du dir pro Tag vor?');
+  await page.getByRole('button', { name: /ausführlich einrichten/ }).click();
 
   // 1. Profil
   await expect(stepText(page, 1)).toBeVisible();
@@ -65,6 +69,7 @@ test('Neuer Nutzer: kompletter Durchlauf mit Abbruch, Fortsetzen und Überspring
   await expect(page.getByRole('button', { name: '3 Trainingstage pro Woche' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /^Vorschlag: Mo, Mi, Fr/ }).click();
   await expect(page.getByRole('button', { name: 'Mi', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /^Übernehmen.*Trainingsdauer 30\smin$/ }).click();
   await page.getByRole('group', { name: 'Wo trainierst du meistens?' }).getByRole('button', { name: /Studio/ }).click();
   await page.getByRole('button', { name: /^Vorschlag übernehmen: 8–12 Wdh\./ }).click();
   await page.getByRole('button', { name: '2,5 kg' }).click();
@@ -124,7 +129,7 @@ test('Neuer Nutzer: kompletter Durchlauf mit Abbruch, Fortsetzen und Überspring
   const hero = page.getByRole('region', { name: 'Dein Tag in Ringen' });
   await expect(hero.getByRole('button', { name: /^Bewegung/ }).first()).toContainText('9.000');
   await expect(hero.getByRole('button', { name: /^Ernährung/ }).first()).toContainText('145');
-  await expect(hero).not.toContainText('Ziel vorgeschlagen');
+  await expect(hero).not.toContainText('Startwert');
   expect(errors).toEqual([]);
 });
 
@@ -160,7 +165,7 @@ test('Einrichten-Chip springt in den Schritt, Neustart aus dem Profil', async ({
   await overview.getByRole('button', { name: /^Trinkziel/ }).click();
   await expect(stepText(page, 3)).toBeVisible();
   // Vorhandener Wert ist vorbelegt, nichts wird ohne Bestätigung überschrieben
-  await expect(page.getByLabel('Tagesziel', { exact: true })).toHaveValue('2000');
+  await expect(page.getByLabel('Trinkziel pro Tag', { exact: true })).toHaveValue('2000');
   await page.getByRole('button', { name: 'Überspringen' }).click();
   await expect(stepText(page, 4)).toBeVisible();
   await page.getByRole('button', { name: 'Später fortsetzen' }).click();

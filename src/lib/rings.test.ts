@@ -96,8 +96,8 @@ describe('Ringstatus', () => {
 
   it('Wasser mit Dezimalkomma', () => {
     const r = wasserRing(1250, 2000);
-    expect(r.text).toBe('1,3\u00a0l / 2\u00a0l');
-    expect(r.aria).toContain('1,3 Liter von 2 Liter, 63 Prozent');
+    expect(r.text).toBe('1,25\u00a0l / 2\u00a0l');
+    expect(r.aria).toContain('1,25 Liter von 2 Liter, 63 Prozent');
   });
 });
 

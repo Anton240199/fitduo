@@ -5,9 +5,10 @@ import { durationMinutes, formatDate, formatNumber, setLabel, todayISO, weekKey 
 import { berlinToday } from '../lib/habits';
 import { isWorking, tonnage } from '../lib/strength';
 import { confirmDialog } from './ConfirmDialog';
+import EmptyState from './EmptyState';
 
 /** Krafttraining-Verlauf mit Sätzen (bisherige Fortschritt-Ansicht). */
-export default function WorkoutHistory({ userId }: { userId: string }) {
+export default function WorkoutHistory({ userId, onTraining }: { userId: string; onTraining?: () => void }) {
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
 
   return (
     <>
-      <div className="stats">
+      {workouts?.length !== 0 && <div className="stats">
         <div className="stat">
           <div className="stat-value">{workouts ? thisWeek : '–'}</div>
           <div className="stat-label">Workouts diese Woche</div>
@@ -52,11 +53,15 @@ export default function WorkoutHistory({ userId }: { userId: string }) {
           <div className="stat-value">{workouts ? last30 : '–'}</div>
           <div className="stat-label">letzte 30 Tage</div>
         </div>
-      </div>
+      </div>}
 
       {error && <p className="error">{error}</p>}
       {!workouts && !error && <p className="muted">Lädt …</p>}
-      {workouts?.length === 0 && <div className="card muted">Noch keine abgeschlossenen Workouts.</div>}
+      {workouts?.length === 0 && (
+        <EmptyState emoji="🏋️" title="Noch kein Workout abgeschlossen" action={onTraining ? { label: 'Zum Training', onClick: onTraining } : undefined}>
+          Nach deinem ersten Workout findest du hier jede Einheit mit Übungen, Sätzen und Gewichten.
+        </EmptyState>
+      )}
 
       {workouts?.map((w) => {
         const sets = [...(w.sets ?? [])].sort((a, b) => a.exercise_position - b.exercise_position || a.set_number - b.set_number);

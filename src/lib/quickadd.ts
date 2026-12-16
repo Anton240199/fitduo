@@ -3,7 +3,7 @@
 // Standardreihenfolge. Die ersten sechs stehen groß oben, der Rest darunter.
 import type { Tab } from './types';
 
-export type QuickActionId = 'wasser' | 'gewohnheit' | 'gewicht' | 'aktivitaet' | 'mahlzeit' | 'checkin' | 'lauf' | 'schritte' | 'supplement' | 'foto';
+export type QuickActionId = 'workout' | 'wasser' | 'gewohnheit' | 'gewicht' | 'aktivitaet' | 'mahlzeit' | 'checkin' | 'lauf' | 'schritte' | 'supplement' | 'foto';
 
 export interface QuickAction {
   id: QuickActionId;
@@ -16,17 +16,20 @@ export interface QuickAction {
 export const QUICK_ACTIONS: QuickAction[] = [
   { id: 'wasser', label: 'Wasser', emoji: '💧', tab: 'heute' },
   { id: 'gewohnheit', label: 'Gewohnheit', emoji: '✅', tab: 'heute' },
-  { id: 'gewicht', label: 'Gewicht', emoji: '⚖️', tab: 'fortschritt' },
+  { id: 'workout', label: 'Training', emoji: '🏋️', tab: 'training' },
   { id: 'aktivitaet', label: 'Aktivität', emoji: '🏃', tab: 'heute' },
-  { id: 'mahlzeit', label: 'Mahlzeit planen', emoji: '🍽️', tab: 'rezepte' },
   { id: 'checkin', label: 'Check-in', emoji: '📝', tab: 'heute' },
-  { id: 'lauf', label: 'Lauf', emoji: '👟', tab: 'training' },
+  { id: 'gewicht', label: 'Gewicht', emoji: '⚖️', tab: 'fortschritt' },
   { id: 'schritte', label: 'Schritte', emoji: '🚶', tab: 'heute' },
+  { id: 'mahlzeit', label: 'Mahlzeit planen', emoji: '🍽️', tab: 'rezepte' },
+  { id: 'lauf', label: 'Lauf', emoji: '👟', tab: 'training' },
   { id: 'supplement', label: 'Supplement', emoji: '💊', tab: 'heute' },
   { id: 'foto', label: 'Foto', emoji: '📷', tab: 'fortschritt' },
 ];
 
 export const PRIMARY_COUNT = 6;
+/** So viele Aktionen stehen auf „Heute“ direkt unter den Zielen */
+export const TODAY_COUNT = 4;
 const KEY = 'fitduo-schnell-nutzung';
 
 export type UsageCounts = Partial<Record<QuickActionId, number>>;

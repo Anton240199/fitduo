@@ -15,6 +15,8 @@ import RecipeMatch from '../components/nutrition/RecipeMatch';
 interface Props {
   profile: Profile;
   partner?: Profile | null;
+  /** Gemeinsame Funktionen ausgeblendet: kein Matching, kein Partner-Wochenplan */
+  solo?: boolean;
   userId: string;
   /** Schnelleingabe: „Mahlzeit planen“ öffnet den Wochenplan */
   intent?: QuickActionId | null;
@@ -56,9 +58,10 @@ const CATEGORIES = Object.keys(MEAL_LABELS) as MealCategory[];
 const TAGS = Object.keys(TAG_LABELS) as RecipeTag[];
 const pct = (c: MealCategory) => `${Math.round(MEAL_SHARE[c] * 100)}\u00a0%`; // geschütztes Leerzeichen: kein Umbruch vor "%"
 
-export default function RecipesPage({ profile, partner, userId, intent, onIntentDone }: Props) {
+export default function RecipesPage({ profile, partner, solo, userId, intent, onIntentDone }: Props) {
   const data = useRecipes(userId);
-  const [section, setSection] = useSection<Section>('rezepte', 'rezepte');
+  const [stored, setSection] = useSection<Section>('rezepte', 'rezepte');
+  const section: Section = solo && stored === 'matching' ? 'rezepte' : stored;
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<AnyRecipe | 'new' | null>(null);
 
@@ -129,7 +132,7 @@ export default function RecipesPage({ profile, partner, userId, intent, onIntent
   return (
     <>
       <h1>Rezepte</h1>
-      <SectionTabs label="Bereiche bei Rezepte" items={SECTIONS} active={section} onChange={choose} />
+      <SectionTabs label="Bereiche bei Rezepte" items={solo ? SECTIONS.filter((s) => s.id !== 'matching') : SECTIONS} active={section} onChange={choose} />
 
       {data.status === 'loading' && (
         <div className="stack" aria-busy="true" aria-label="Rezepte werden geladen">
@@ -170,7 +173,7 @@ export default function RecipesPage({ profile, partner, userId, intent, onIntent
         <RecipeBrowser profile={profile} userId={userId} data={data} onOpen={open} onNew={data.ownReady ? () => setEditing('new') : undefined} />
       )}
       {data.status === 'ready' && data.ownReady && section === 'woche' && (
-        <MealPlanWeek key={mealIntent} addToday={mealIntent > 0} userId={userId} partner={partner ?? null} data={data} onOpen={open} onShopping={() => choose('einkauf')} />
+        <MealPlanWeek key={mealIntent} addToday={mealIntent > 0} userId={userId} partner={solo ? null : partner ?? null} data={data} onOpen={open} onShopping={() => choose('einkauf')} />
       )}
       {data.status === 'ready' && data.ownReady && section === 'einkauf' && <ShoppingList userId={userId} partner={partner ?? null} />}
       {data.status === 'ready' && data.ownReady && section === 'matching' && (

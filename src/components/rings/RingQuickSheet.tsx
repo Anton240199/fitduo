@@ -4,21 +4,21 @@ import type { Health } from '../../lib/useHealth';
 import { countsOn, logMap } from '../../lib/habits';
 import { activeSteps, stepDone, todaysRoutines } from '../../lib/routines';
 import { logKey, todaysIntakes } from '../../lib/supplements';
-import { QUICK_AMOUNTS, lastEntry } from '../../lib/water';
+import { QUICK_AMOUNTS, formatLiters, formatMl, lastEntry } from '../../lib/water';
 import { parseSteps } from '../../lib/steps';
-import { formatLiters, isClosed, RING_INFO, type Ring } from '../../lib/rings';
+import { GOALS, formatGoal, goalRangeText, parseGoal, type GoalId } from '../../lib/goals';
+import { isClosed, RING_INFO, type Ring } from '../../lib/rings';
 
 // Schnelleingabe als Bottom Sheet: das Nötigste für den jeweiligen Ring,
 // ohne die Startseite zu verlassen. Alles schreibt über die bestehenden
 // Tracker (useHealth) – die Ringe aktualisieren sich sofort.
 
-export type GoalField = 'steps_goal' | 'water_goal_ml' | 'protein_goal';
 
 interface Props {
   ring: Ring;
   health: Health;
   onClose: () => void;
-  onGoal: (field: GoalField, value: number) => Promise<string | null>;
+  onGoal: (goal: GoalId, value: number) => Promise<string | null>;
   onActivity: () => void;
   onDetail: () => void;
   onMeal: () => void;
@@ -27,31 +27,29 @@ interface Props {
   quick?: number[];
 }
 
-const GOAL_FIELD: Partial<Record<Ring['id'], { field: GoalField; label: string; unit: string; min: number; max: number }>> = {
-  bewegung: { field: 'steps_goal', label: 'Schrittziel', unit: 'Schritte', min: 1000, max: 50000 },
-  wasser: { field: 'water_goal_ml', label: 'Wasserziel', unit: 'ml', min: 500, max: 6000 },
-  ernaehrung: { field: 'protein_goal', label: 'Eiweißziel', unit: 'g', min: 20, max: 400 },
-};
+const RING_GOAL: Partial<Record<Ring['id'], GoalId>> = { bewegung: 'schritte', training: 'training', wasser: 'wasser', ernaehrung: 'eiweiss' };
 
 function GoalForm({ ring, onGoal }: { ring: Ring; onGoal: Props['onGoal'] }) {
-  const cfg = GOAL_FIELD[ring.id];
+  // Am Ruhetag zählt der Training-Ring Gewohnheiten, da gibt es kein Minutenziel
+  const id = ring.restDay ? undefined : RING_GOAL[ring.id];
   const [value, setValue] = useState(String(ring.goal));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  if (!cfg) return null;
+  if (!id) return null;
+  const cfg = GOALS[id];
   async function save() {
-    const n = Math.round(Number(value.replace(/\./g, '').replace(',', '.')));
-    if (!Number.isFinite(n) || n < cfg!.min || n > cfg!.max) return setMsg(`Bitte eine Zahl zwischen ${cfg!.min.toLocaleString('de-DE')} und ${cfg!.max.toLocaleString('de-DE')} eingeben.`);
+    const n = parseGoal(id!, value);
+    if (n === null) return setMsg(goalRangeText(id!));
     setBusy(true);
-    const err = await onGoal(cfg!.field, n);
+    const err = await onGoal(id!, n);
     setBusy(false);
     setMsg(err ?? 'Ziel gespeichert.');
   }
   return (
     <div className="goal-suggest stack">
-      {ring.goalSource === 'vorschlag' && <p className="muted small">Noch kein eigenes Ziel – {ring.goal.toLocaleString('de-DE')} {cfg.unit} ist ein Vorschlag{ring.id === 'ernaehrung' ? ' (1,6\u00a0g pro kg Körpergewicht)' : ''}.</p>}
+      {ring.goalSource === 'vorschlag' && <p className="muted small">Du hast noch kein eigenes Ziel. Bis dahin zählt der Startwert {formatGoal(id, ring.goal)}.</p>}
       <label className="field">
-        <span>{cfg.label} ({cfg.unit})</span>
+        <span>{cfg.label} pro Tag ({cfg.unit})</span>
         <span className="inline-form">
           <input inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} aria-label={`${cfg.label} in ${cfg.unit}`} />
           <button className="btn secondary" disabled={busy} aria-busy={busy} onClick={save}>{busy ? 'Speichert …' : 'Als Ziel speichern'}</button>
@@ -70,7 +68,7 @@ function StepsQuick({ health }: { health: Health }) {
   const [msg, setMsg] = useState<string | null>(null);
   async function save() {
     const n = parseSteps(value);
-    if (n === null) return setMsg('Bitte eine Schrittzahl zwischen 0 und 100.000 eingeben.');
+    if (n === null) return setMsg('Bitte eine Schrittzahl zwischen 0 und 200.000 eingeben.');
     setBusy(true);
     const err = await health.saveSteps(today, n);
     setBusy(false);
@@ -100,7 +98,7 @@ function WaterQuick({ health, quick }: { health: Health; quick?: number[] }) {
         ))}
       </div>
       {last && (
-        <button className="btn-link" onClick={() => health.removeWater(last.id)}>Letzten Eintrag ({last.amount_ml}&nbsp;ml) zurücknehmen</button>
+        <button className="btn-link" onClick={() => health.removeWater(last.id)}>Letzten Eintrag ({formatMl(last.amount_ml)}) zurücknehmen</button>
       )}
     </div>
   );

@@ -2,17 +2,23 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type
 import { supabase, errorText } from '../lib/supabase';
 import { GOAL_LABELS, type Activity, type Nudge, type Profile, type Tab, type Workout } from '../lib/types';
 import { formatDay, formatNumber, relativeTime, todayISO, weekKey } from '../lib/format';
+import { weekOverview } from '../lib/week';
+import { goalPatch, openGoals, type GoalId } from '../lib/goals';
+import { withPrefs, resolvePrefs } from '../lib/prefs';
 import { ACTION_WIDGETS, arrangeToday, resolveLayout, serializeLayout, widgetInfo, type LayoutItem, type WidgetId, type WidgetState } from '../lib/dashboard';
 import { showToast } from '../components/Toast';
 import Hint from '../components/Hint';
 import { hintSeen } from '../lib/help';
-import type { QuickActionId } from '../lib/quickadd';
+import { TODAY_COUNT, loadUsage, rankActions, recordUse, type QuickActionId } from '../lib/quickadd';
+import Sheet from '../components/Sheet';
+import GoalsForm from '../components/goals/GoalsForm';
+import WeekOverview from '../components/WeekOverview';
 import { dayRings, nextStep, plannedCount, closedCount, resolveHero, ringStreak, weekRings, type NextStep, type Ring, type RingId } from '../lib/rings';
 import { useRingData } from '../lib/useRingData';
 import { ownSource, partnerSource } from '../lib/ringSource';
 import { prefersReducedMotion } from '../lib/habits';
 import RingsHero from '../components/rings/RingsHero';
-import RingQuickSheet, { type GoalField } from '../components/rings/RingQuickSheet';
+import RingQuickSheet from '../components/rings/RingQuickSheet';
 import { NextUp, NextWorkout, PartnerRings, StreakWeek } from '../components/rings/TodayParts';
 import { useHealth } from '../lib/useHealth';
 import { DEFAULT_WATER_GOAL, quickAmounts } from '../lib/water';
@@ -38,6 +44,10 @@ interface Props {
   onProfile: (p: Profile) => void;
   /** Einrichtung öffnen (nur mit Migration 013) */
   onSetup?: (step?: SetupStepId) => void;
+  /** Gemeinsame Funktionen ausgeblendet: keine Partner-Karte, keine Anstupser */
+  solo?: boolean;
+  /** Häufige Aktion antippen (gleicher Weg wie im „+“-Sheet) */
+  onAction: (id: QuickActionId) => void;
   /** Schnelleingabe („+“): Aktion, die diese Seite einmal ausführen soll */
   intent?: QuickActionId | null;
   onIntentDone?: () => void;
@@ -69,7 +79,11 @@ const RING_SETUP: Partial<Record<RingId, SetupStepId>> = {
 
 const berlinHour = () => Number(new Intl.DateTimeFormat('de-DE', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Berlin' }).format(new Date()));
 
-export default function TodayPage({ profile, partner, userId, onNavigate, onProfile, onSetup, intent, onIntentDone }: Props) {
+export default function TodayPage({ profile, partner: anyPartner, solo, onAction, userId, onNavigate, onProfile, onSetup, intent, onIntentDone }: Props) {
+  const partner = solo ? null : anyPartner;
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  // Reihenfolge bleibt während des Besuchs gleich, damit nichts unter dem Finger wegrutscht
+  const [topActions] = useState(() => rankActions(loadUsage()).slice(0, TODAY_COUNT));
   const [active, setActive] = useState<Workout | null>(null);
   const [recent, setRecent] = useState<Activity[] | null>(null);
   const [partnerRecent, setPartnerRecent] = useState<Activity[] | null>(null);
@@ -130,9 +144,13 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
   const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' });
   const goalsMissing = !profile.goal && !profile.calorie_goal && !profile.protein_goal && !profile.target_weight;
   const todays = recent?.filter((a) => a.activity_date === todayISO()) ?? [];
-  const target = profile.training_days_per_week;
   const healthReady = health.status === 'ready';
   const firstHealth = layout.find((l) => l.visible && HEALTH_WIDGETS.includes(l.id))?.id;
+
+  // Ohne Migration 005 gibt es weder Trinkziel noch dashboard_layout → Anpassen ausblenden
+  const canCustomize = 'water_goal_ml' in profile;
+  const missingGoals = canCustomize ? openGoals(profile) : [];
+  const askGoals = missingGoals.length > 0 && !resolvePrefs(profile.dashboard_layout).goalsLater;
 
   // ---------- Ringe ----------
   const day0 = health.today;
@@ -244,7 +262,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
     if (reveal(w)) return;
     // Widget ausgeblendet: beim Einrichten einblenden, sonst Schnelleingabe zeigen
     if (r.status === 'einrichten') {
-      const err = await updateProfile({ dashboard_layout: serializeLayout(layout.map((l) => (l.id === w ? { ...l, visible: true } : l)), hero) });
+      const err = await updateProfile({ dashboard_layout: serializeLayout(layout.map((l) => (l.id === w ? { ...l, visible: true } : l)), hero, profile.dashboard_layout) });
       if (!err) window.setTimeout(() => scrollToWidget(w), 50);
       return;
     }
@@ -274,6 +292,12 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
     const e = rings.raw.events.find((x) => x.kind === 'training' && (x.event_date > day0 || (x.event_date === day0 && !doneToday)));
     return e ? { date: e.event_date, title: e.title } : null;
   }, [rings.raw, src, day0]);
+
+  // ---------- Deine Woche: Kalender, Trainingstage, Erledigtes, Wochenziel ----------
+  const week2 = useMemo(
+    () => (rings.raw ? weekOverview(day0, { ...rings.raw, weekdays: profile.training_weekdays, daysPerWeek: profile.training_days_per_week }) : null),
+    [rings.raw, day0, profile.training_weekdays, profile.training_days_per_week],
+  );
 
   function healthPlaceholder(id: WidgetId): ReactNode {
     if (id !== firstHealth) return null;
@@ -314,6 +338,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
             goal={profile.water_goal_ml ?? DEFAULT_WATER_GOAL}
             onGoal={(ml) => updateProfile({ water_goal_ml: ml })}
             quick={waterQuick}
+            ownGoal={!!profile.water_goal_ml}
           />
         );
       case 'supplements':
@@ -321,13 +346,16 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
       case 'routinen':
         return <RoutinesWidget health={health} />;
       case 'schritte':
-        return <StepsWidget userId={userId} health={health} goal={profile.steps_goal ?? DEFAULT_STEPS_GOAL} onGoal={(n) => updateProfile({ steps_goal: n })} />;
+        return <StepsWidget userId={userId} health={health} goal={profile.steps_goal ?? DEFAULT_STEPS_GOAL} ownGoal={!!profile.steps_goal} onGoal={(n) => updateProfile({ steps_goal: n })} />;
       case 'streak':
         if (!streak || !week) return null;
         return <StreakWeek week={week} streak={streak.current} longest={streak.longest} capped={streak.capped} today={day0} />;
       case 'naechstes':
         if (!dayR) return null;
         return <NextUp next={next} allClosed={allClosed} onAction={runNext} />;
+      case 'wochenblick':
+        if (!week2) return null;
+        return <WeekOverview data={week2} onGoal={'training_days_per_week' in profile ? (n) => updateProfile({ training_days_per_week: n }) : undefined} onCalendar={() => go('training', ['training-bereich', 'kalender'])} />;
       case 'workout':
         return (
           <NextWorkout
@@ -345,7 +373,6 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
             <div className="stat">
               <div className="stat-value">
                 {weekCount ?? '–'}
-                {target ? <span className="stat-of"> / {target}</span> : null}
               </div>
               <div className="stat-label">Aktivitäten diese Woche</div>
             </div>
@@ -420,7 +447,10 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
       case 'ziele':
         return (
           <div className="card">
-            <div className="card-title">Deine Ziele</div>
+            <div className="card-head">
+              <div className="card-title">Deine Ziele</div>
+              {canCustomize && <button className="btn-link" onClick={() => setGoalsOpen(true)}>Tagesziele</button>}
+            </div>
             {goalsMissing ? (
               <button className="btn secondary" onClick={() => (onSetup ? onSetup('profil') : onNavigate('profil'))}>Ziele festlegen</button>
             ) : (
@@ -440,8 +470,6 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
     }
   }
 
-  // Ohne Migration 005 gibt es die Spalte dashboard_layout nicht → Anpassen ausblenden
-  const canCustomize = 'water_goal_ml' in profile;
 
   // ---------- Anordnung: Offenes zuerst, Erledigtes kompakt ----------
   const ringOf = (id: RingId) => allRings.find((r) => r.id === id);
@@ -504,13 +532,41 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
         big={dayR?.big ?? []}
         chips={dayR?.chips ?? []}
         streak={streak?.current ?? 0}
+        actions={
+          <section className="today-actions" aria-label="Häufige Aktionen">
+            {topActions.map((a) => (
+              <button
+                key={a.id}
+                className="today-action"
+                onClick={() => {
+                  recordUse(a.id);
+                  onAction(a.id);
+                }}
+              >
+                <span className="today-action-emoji" aria-hidden="true">{a.emoji}</span>
+                <span>{a.id === 'wasser' ? `+${glass}\u00a0ml` : a.label}{a.id === 'wasser' && <span className="sr-only"> Wasser eintragen</span>}</span>
+              </button>
+            ))}
+          </section>
+        }
         onOpen={openDetail}
         onQuick={(r) => setQuick(r.id)}
       />
 
-      {onSetup && <SetupCard profile={profile} onOpen={onSetup} />}
+      {askGoals && (
+        <section className="card stack goals-card" aria-label="Tagesziele festlegen">
+          <div className="card-title">Lege deine Tagesziele fest</div>
+          <p className="muted small">
+            {missingGoals.length === 4 ? 'Bisher rechnet FitDuo mit Startwerten.' : `${4 - missingGoals.length} von 4 Zielen hast du festgelegt, für den Rest gelten Startwerte.`} Schau dir die Vorschläge an und entscheide selbst.
+          </p>
+          <div className="action-row">
+            <button className="btn small" onClick={() => setGoalsOpen(true)}>Vorschläge ansehen</button>
+            <button className="btn-link" onClick={() => updateProfile({ dashboard_layout: withPrefs(profile.dashboard_layout, { goalsLater: true }) }).then((err) => showToast(err ?? 'Okay. Du findest die Tagesziele unter Profil → Ziele.'))}>Später</button>
+          </div>
+        </section>
+      )}
 
-      {nudges.map((n) => (
+      {!solo && nudges.map((n) => (
         <div className="card nudge" key={n.id}>
           <div>
             <div className="card-title">{partner?.name ?? 'Dein Partner'} hat dich angestupst</div>
@@ -523,6 +579,13 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
 
       <Hint id={hintSeen('schnell') ? 'ringe' : 'schnell'} key={hintSeen('schnell') ? 'ringe' : 'schnell'} />
       {healthReady && health.error && <p className="error small" role="alert">{health.error}</p>}
+
+      <div className="today-head">
+        <h2>Dein Tag</h2>
+        {canCustomize && (
+          <button className="btn-link" onClick={() => setEditLayout(true)} aria-label="Dashboard anpassen">⚙︎ Anpassen</button>
+        )}
+      </div>
 
       {arrangement.cards.map(card)}
 
@@ -551,16 +614,31 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
           </button>
         ))}
 
-      {canCustomize && (
-        <button className="btn-link center-link" onClick={() => setEditLayout(true)}>⚙︎ Dashboard anpassen</button>
+      {onSetup && <SetupCard profile={profile} onOpen={onSetup} />}
+
+      {goalsOpen && (
+        <Sheet title="Deine Tagesziele" onClose={() => setGoalsOpen(false)}>
+          <GoalsForm
+            profile={profile}
+            onSave={updateProfile}
+            onDone={(n) => {
+              setGoalsOpen(false);
+              showToast(n === 1 ? 'Ziel gespeichert.' : `${n} Ziele gespeichert.`);
+            }}
+          />
+        </Sheet>
       )}
 
       {editLayout && (
         <DashboardEditor
           layout={layout}
           hero={hero}
-          onSave={(l: LayoutItem[], h: RingId[]) => updateProfile({ dashboard_layout: serializeLayout(l, h) })}
-          onClose={() => setEditLayout(false)}
+          onSave={(l: LayoutItem[], h: RingId[]) => updateProfile({ dashboard_layout: serializeLayout(l, h, profile.dashboard_layout) })}
+          solo={solo || !partner}
+          onClose={(saved) => {
+            setEditLayout(false);
+            if (saved) showToast('Deine Karten sind gespeichert.');
+          }}
         />
       )}
 
@@ -569,7 +647,7 @@ export default function TodayPage({ profile, partner, userId, onNavigate, onProf
           ring={quickRing}
           health={health}
           onClose={() => setQuick(null)}
-          onGoal={(field: GoalField, value: number) => updateProfile({ [field]: value })}
+          onGoal={(id: GoalId, value: number) => updateProfile(goalPatch(profile, { [id]: value }))}
           onActivity={() => {
             setQuick(null);
             setAdding(true);

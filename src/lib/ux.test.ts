@@ -90,7 +90,7 @@ describe('Heute: Offenes zuerst, Erledigtes kompakt', () => {
 
 describe('Schnelleingabe', () => {
   it('sechs Hauptaktionen in Standardreihenfolge', () => {
-    expect(rankActions({}).slice(0, PRIMARY_COUNT).map((a) => a.id)).toEqual(['wasser', 'gewohnheit', 'gewicht', 'aktivitaet', 'mahlzeit', 'checkin']);
+    expect(rankActions({}).slice(0, PRIMARY_COUNT).map((a) => a.id)).toEqual(['wasser', 'gewohnheit', 'workout', 'aktivitaet', 'checkin', 'gewicht']);
     expect(QUICK_ACTIONS.length).toBeGreaterThan(PRIMARY_COUNT);
   });
 

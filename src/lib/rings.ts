@@ -6,7 +6,7 @@
 import { addDaysB, berlinToday, countsOn, isoWeekday, logMap, mondayOf, type Habit, type HabitLog } from './habits';
 import { routineProgress, todaysRoutines, type Routine, type RoutineKind, type RoutineStep, type StepContext } from './routines';
 import { takenCount, todaysIntakes, type Supplement } from './supplements';
-import { DEFAULT_WATER_GOAL } from './water';
+import { DEFAULT_WATER_GOAL, formatLiters } from './water';
 import { DEFAULT_STEPS_GOAL } from './steps';
 import { dayStreak } from './streaks';
 import { refOf } from './nutrition';
@@ -43,6 +43,7 @@ export interface Ring {
 /** Ringe, die als große Ringe oben wählbar sind */
 export const HERO_CHOICES: RingId[] = ['bewegung', 'training', 'ernaehrung', 'wasser', 'gewohnheiten'];
 export const DEFAULT_HERO: RingId[] = ['bewegung', 'training', 'ernaehrung'];
+/** Startwert für Aktivminuten, solange kein eigenes Ziel festgelegt ist */
 export const ACTIVE_GOAL_MIN = 30;
 export const DEFAULT_PROTEIN_GOAL = 100;
 /** Fenster für Streak und Woche (so weit lädt "Heute" zurück) */
@@ -61,7 +62,6 @@ export const RING_INFO: Record<RingId, { label: string; emoji: string }> = {
 };
 
 const nf = (n: number, digits = 0) => n.toLocaleString('de-DE', { maximumFractionDigits: digits });
-export const formatLiters = (ml: number) => `${nf(ml / 1000, 1)}\u00a0l`;
 
 export function statusOf(value: number, goal: number): RingStatus {
   if (goal <= 0) return 'nicht_geplant';
@@ -91,7 +91,7 @@ function make(
       ? 'heute nichts geplant'
       : status === 'einrichten'
         ? 'noch nicht eingerichtet'
-        : `${opts.spoken ? opts.spoken(v, g) : `${v} von ${g} ${opts.unit}`}, ${pct} Prozent${isClosed(status) ? ', geschlossen' : ''}`;
+        : `${opts.spoken ? opts.spoken(v, g) : `${v} von ${g} ${opts.unit}`}, ${pct} Prozent${isClosed(status) ? ', geschlossen' : ''}${opts.goalSource === 'vorschlag' ? ', Startwert, kein eigenes Ziel' : ''}`;
   const named = status === 'nicht_geplant' || status === 'einrichten' ? label : opts.ariaName ?? label;
   const aria = `${named}: ${detail}`;
   const say = opts.ariaName && named === opts.ariaName ? aria : detail;
@@ -205,6 +205,8 @@ export function trainingRing(
   minutes: number,
   workoutDone: boolean,
   habits: { planned: number; done: number; any: boolean },
+  /** Eigenes Ziel für Aktivminuten (siehe prefs.ts) */
+  goalMin?: number | null,
 ): Ring {
   if (kind === 'ruhetag') {
     if (!habits.planned) return { ...notPlanned('training', 'Ruhetag', 'Ruhetag'), restDay: true };
@@ -216,11 +218,13 @@ export function trainingRing(
       spoken: (v, g) => `Ruhetag, ${v} von ${g} ${plural(habits.planned, 'Gewohnheit', 'Gewohnheiten')} erledigt`,
     });
   }
-  const value = workoutDone ? Math.max(minutes, ACTIVE_GOAL_MIN) : minutes;
-  return make('training', Math.round(value), ACTIVE_GOAL_MIN, {
+  const goal = goalMin && goalMin > 0 ? goalMin : ACTIVE_GOAL_MIN;
+  const value = workoutDone ? Math.max(minutes, goal) : minutes;
+  return make('training', Math.round(value), goal, {
     unit: 'min',
+    goalSource: goalMin ? 'profil' : 'vorschlag',
     plannedWorkout: kind === 'geplant',
-    text: workoutDone && minutes < ACTIVE_GOAL_MIN ? 'Workout ✓' : `${nf(Math.round(value))} / ${ACTIVE_GOAL_MIN}\u00a0min`,
+    text: workoutDone && minutes < goal ? 'Workout ✓' : `${nf(Math.round(value))} / ${goal}\u00a0min`,
     spoken: (v, g) => (workoutDone ? `Workout erledigt, ${v} von ${g} Minuten` : `${v} von ${g} Minuten aktiv`),
   });
 }
@@ -232,6 +236,7 @@ export function trainingRing(
 export interface ActivityRow {
   activity_date: string;
   duration_min: number;
+  type?: string | null;
   workout_id?: string | null;
 }
 export interface WorkoutRow {
@@ -304,6 +309,8 @@ export interface RingSource {
   proteinGoal: number | null | undefined;
   weightKg?: number | null;
   minutesByDay: Map<string, number>;
+  /** Eigenes Ziel für Aktivminuten pro Tag */
+  activeGoal?: number | null;
   workoutDays: Set<string>;
   activeDays: Set<string>;
   events: CalEvent[];
@@ -362,7 +369,7 @@ export function ringFor(id: RingId, date: string, src: RingSource): Ring | null 
     }
     case 'training': {
       const kind = trainingDayKind(date, src.events, src.activeDays, src.trainingDaysPerWeek, src.trainingWeekdays);
-      return trainingRing(kind, src.minutesByDay.get(date) ?? 0, src.workoutDays.has(date), habitsOf(src, date));
+      return trainingRing(kind, src.minutesByDay.get(date) ?? 0, src.workoutDays.has(date), habitsOf(src, date), src.activeGoal);
     }
     case 'routine_morgen':
       return routineRing('morgen', src, date);

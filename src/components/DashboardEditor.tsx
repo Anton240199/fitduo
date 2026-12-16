@@ -7,13 +7,15 @@ interface Props {
   layout: LayoutItem[];
   hero: RingId[];
   onSave: (layout: LayoutItem[], hero: RingId[]) => Promise<string | null>;
-  onClose: () => void;
+  onClose: (saved?: boolean) => void;
+  /** Ohne sichtbare gemeinsame Funktionen hat die Partner-Karte keinen Inhalt */
+  solo?: boolean;
 }
 
 const POSITIONS = ['Außen', 'Mitte', 'Innen'];
 
 /** Große Ringe wählen, Widgets ein-/ausblenden und mit Hoch/Runter sortieren */
-export default function DashboardEditor({ layout: initial, hero: initialHero, onSave, onClose }: Props) {
+export default function DashboardEditor({ layout: initial, hero: initialHero, onSave, onClose, solo }: Props) {
   const [layout, setLayout] = useState(initial);
   const [hero, setHero] = useState<RingId[]>(initialHero);
   const [busy, setBusy] = useState(false);
@@ -30,20 +32,49 @@ export default function DashboardEditor({ layout: initial, hero: initialHero, on
     });
   }
 
+  // Ausgeblendete Partner-Karte beim Verschieben überspringen, damit jeder Tipp etwas bewegt
+  const shown = layout.filter((l) => !(solo && l.id === 'partner'));
+  function move(id: LayoutItem['id'], dir: -1 | 1) {
+    setLayout((l) => {
+      const neighbour = l[l.findIndex((x) => x.id === id) + dir];
+      const next = moveWidget(l, id, dir);
+      return solo && neighbour?.id === 'partner' ? moveWidget(next, id, dir) : next;
+    });
+  }
+
   async function save() {
     setBusy(true);
     const err = await onSave(layout, hero);
     setBusy(false);
     if (err) return setError(err);
-    onClose();
+    onClose(true);
   }
 
   const isDefault = isDefaultLayout(layout) && hero.join() === DEFAULT_HERO.join();
   return (
-    <Sheet title="Dashboard anpassen" onClose={onClose} busy={busy}>
+    <Sheet title="Dashboard anpassen" onClose={() => onClose()} busy={busy}>
+      <div>
+        <div className="card-title">Karten</div>
+        <p className="muted small">Schalte Karten ein oder aus und ordne sie mit den Pfeilen. Auf „Heute“ stehen offene Aufgaben immer vor reinen Infos, Erledigtes wird zur kurzen Zeile.</p>
+      </div>
+      <ul className="dash-list">
+        {shown.map((item, i) => {
+          const w = widgetInfo(item.id);
+          return (
+            <li key={item.id} className={item.visible ? '' : 'hidden-widget'}>
+              <label className="switch-row dash-switch">
+                <span><span className="switch-title">{w.emoji} {w.title}</span></span>
+                <input type="checkbox" className="switch" checked={item.visible} onChange={() => setLayout((l) => toggleWidget(l, item.id))} />
+              </label>
+              <button className="icon-btn" disabled={i === 0} onClick={() => move(item.id, -1)} aria-label={`${w.title} nach oben`}>↑</button>
+              <button className="icon-btn" disabled={i === shown.length - 1} onClick={() => move(item.id, 1)} aria-label={`${w.title} nach unten`}>↓</button>
+            </li>
+          );
+        })}
+      </ul>
       <div className="stack">
         <div className="card-title">Große Ringe</div>
-        <p className="muted small">Der Ringe-Bereich bleibt immer oben. Wähle, welche drei Ringe groß erscheinen – die übrigen stehen als kleine Ringe darunter.</p>
+        <p className="muted small">Diese drei Tagesziele stehen ganz oben. Die übrigen erscheinen als kleine Ringe darunter.</p>
         {POSITIONS.map((label, pos) => (
           <label key={label} className="field hero-pick">
             <span>{label}</span>
@@ -55,22 +86,6 @@ export default function DashboardEditor({ layout: initial, hero: initialHero, on
           </label>
         ))}
       </div>
-      <div className="card-title">Darunter</div>
-      <ul className="dash-list">
-        {layout.map((item, i) => {
-          const w = widgetInfo(item.id);
-          return (
-            <li key={item.id} className={item.visible ? '' : 'hidden-widget'}>
-              <label className="switch-row dash-switch">
-                <span><span className="switch-title">{w.emoji} {w.title}</span></span>
-                <input type="checkbox" className="switch" checked={item.visible} onChange={() => setLayout((l) => toggleWidget(l, item.id))} />
-              </label>
-              <button className="icon-btn" disabled={i === 0} onClick={() => setLayout((l) => moveWidget(l, item.id, -1))} aria-label={`${w.title} nach oben`}>↑</button>
-              <button className="icon-btn" disabled={i === layout.length - 1} onClick={() => setLayout((l) => moveWidget(l, item.id, 1))} aria-label={`${w.title} nach unten`}>↓</button>
-            </li>
-          );
-        })}
-      </ul>
       {error && <p className="error">{error}</p>}
       <button className="btn" disabled={busy} onClick={save}>{busy ? 'Speichert …' : 'Speichern'}</button>
       <button

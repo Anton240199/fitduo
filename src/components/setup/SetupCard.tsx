@@ -24,13 +24,12 @@ export default function SetupCard({ profile, onOpen, detailed }: { profile: Prof
 
   if (!detailed)
     return (
-      <section className="card stack setup-card" aria-labelledby="setup-card-title">
-        <div className="row between">
-          <div className="card-title" id="setup-card-title">Einrichtung abschließen ({p.handled} von {p.total} erledigt)</div>
+      <section className="card setup-card setup-mini" aria-labelledby="setup-card-title">
+        <div className="setup-mini-text">
+          <div className="setup-mini-title" id="setup-card-title">Einrichtung abschließen ({p.handled} von {p.total} erledigt)</div>
+          {next && <div className="muted small">Als Nächstes: {next.emoji} {next.title}{state.steps[next.id] === 'unvollstaendig' ? ' – da fehlt noch etwas' : ''}</div>}
         </div>
-        {bar}
-        {next && <p className="muted small">Als Nächstes: {next.emoji} {next.title}{state.steps[next.id] === 'unvollstaendig' ? ' – da fehlt noch etwas' : ''}</p>}
-        <button className="btn" onClick={() => onOpen()}>Weiter einrichten</button>
+        <button className="btn small secondary" onClick={() => onOpen()}>Weiter einrichten</button>
       </section>
     );
 

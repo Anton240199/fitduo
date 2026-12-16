@@ -36,10 +36,10 @@ const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
 ];
 // Das Profil liegt nicht mehr in der Leiste, sondern hinter dem runden Knopf oben rechts (siehe App.tsx).
 
-export default function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+export default function TabBar({ active, onChange, solo }: { active: Tab; onChange: (t: Tab) => void; /** gemeinsame Funktionen ausgeblendet */ solo?: boolean }) {
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
-      {TABS.map((t) => (
+      {TABS.filter((t) => !solo || t.id !== 'wir').map((t) => (
         <button
           key={t.id}
           className={t.id === active ? 'tab active' : 'tab'}

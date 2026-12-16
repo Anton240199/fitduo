@@ -46,7 +46,7 @@ export type HintId = 'schnell' | 'ringe' | 'bereiche' | 'workout' | 'wir';
 
 export const HINTS: Record<HintId, string> = {
   schnell: 'Mit „+“ unten rechts trägst du Wasser, Gewicht, Aktivitäten und mehr von überall aus ein.',
-  ringe: 'Tippe auf einen Ring, um direkt etwas einzutragen. Erledigtes rutscht nach unten.',
+  ringe: 'Tippe neben einem Ziel auf „+“, um direkt etwas einzutragen. Erledigtes rutscht nach unten.',
   bereiche: 'Oben wechselst du zwischen den Bereichen eines Tabs. FitDuo merkt sich, wo du warst.',
   workout: 'Tippe auf „Workout starten“. Im Training hakst du jeden Satz mit einem Tipp ab – Gewicht und Wiederholungen sind schon vorausgefüllt.',
   wir: 'Hier seht ihr, was beim anderen los war. Tippe auf ein Emoji, um zu reagieren.',

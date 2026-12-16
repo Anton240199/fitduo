@@ -5,6 +5,7 @@ import { formatDay, formatShortDate, todayISO } from '../lib/format';
 import { compressImage } from '../lib/images';
 import { PHOTO_BUCKET, signedUrls } from '../lib/photos';
 import { confirmDialog } from './ConfirmDialog';
+import EmptyState from './EmptyState';
 
 interface Pending {
   blob: Blob;
@@ -202,7 +203,11 @@ export default function PhotoSection({ userId }: { userId: string }) {
       )}
 
       {!photos && !error && <p className="muted">Lädt …</p>}
-      {photos?.length === 0 && <div className="card muted">Noch keine Fotos. Ein Foto pro Perspektive am Start lohnt sich für den späteren Vergleich.</div>}
+      {photos?.length === 0 && (
+        <EmptyState emoji="📷" title="Dein Vorher-Bild">
+          Nimm über den Knopf oben je ein Foto von vorne, von der Seite und von hinten auf. Ab dem zweiten Termin kannst du hier zwei Fotos direkt vergleichen.
+        </EmptyState>
+      )}
 
       {[...byDate].map(([day, list]) => (
         <div className="card" key={day}>

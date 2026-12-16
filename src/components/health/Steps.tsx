@@ -5,13 +5,14 @@ import { relativeTime } from '../../lib/format';
 import { formatDateB, WEEKDAYS, isoWeekday } from '../../lib/habits';
 import { DEFAULT_STEPS_GOAL, parseSteps, stepsSeries, stepsStats } from '../../lib/steps';
 import type { Health } from '../../lib/useHealth';
+import { goalRangeText, parseGoal } from '../../lib/goals';
 
 export { DEFAULT_STEPS_GOAL };
 
 const fmt = (n: number) => n.toLocaleString('de-DE');
 
 /** Schritte heute: Ring, Ziel, Verlauf, manuelle Eingabe und Import per Kurzbefehl. */
-export function StepsWidget({ health, goal, onGoal, userId }: { health: Health; goal: number; onGoal: (n: number) => Promise<string | null>; userId: string }) {
+export function StepsWidget({ health, goal, onGoal, userId, ownGoal = true }: { health: Health; goal: number; onGoal: (n: number) => Promise<string | null>; userId: string; /** false = Startwert statt eigenem Ziel */ ownGoal?: boolean }) {
   const [edit, setEdit] = useState(false);
   const [detail, setDetail] = useState(false);
   const entry = health.data.stepsDays.find((d) => d.day === health.today);
@@ -41,6 +42,7 @@ export function StepsWidget({ health, goal, onGoal, userId }: { health: Health; 
         <div className="water-text">
           <div className="water-total">{fmt(steps)}</div>
           <div className="muted small">von {fmt(goal)} Schritten{streak > 1 ? ` · 🔥 ${streak} Tage in Folge` : ''}</div>
+          {!ownGoal && <div className="start-hint">Startwert, noch kein eigenes Ziel</div>}
           <div className="muted small">
             {entry
               ? `${entry.source === 'kurzbefehl' ? 'Vom iPhone' : 'Eingetragen'} ${relativeTime(entry.updated_at)}`
@@ -137,9 +139,9 @@ function StepsSheet({ health, goal, onGoal, current, onClose }: { health: Health
   }
 
   async function saveGoal() {
-    const n = parseSteps(goalInput);
-    if (n === null || n < 1000 || n > 100000) return setMsg('Schrittziel bitte zwischen 1.000 und 100.000.');
-    setMsg((await onGoal(n)) ?? 'Ziel gespeichert.');
+    const n = parseGoal('schritte', goalInput);
+    if (n === null) return setMsg(goalRangeText('schritte'));
+    setMsg((await onGoal(n)) ?? 'Schrittziel gespeichert.');
   }
 
   return (
@@ -158,12 +160,12 @@ function StepsSheet({ health, goal, onGoal, current, onClose }: { health: Health
       <button className="btn" disabled={busy} onClick={save}>{busy ? 'Speichert …' : 'Speichern'}</button>
       <div className="row align-end">
         <label>
-          Tagesziel
+          Schrittziel pro Tag
           <input inputMode="numeric" value={goalInput} onChange={(e) => setGoalInput(e.target.value)} />
         </label>
         <button className="btn secondary small" onClick={saveGoal}>Ziel speichern</button>
       </div>
-      {msg && <p className="muted small">{msg}</p>}
+      {msg && <p className="muted small" role="status">{msg}</p>}
     </Sheet>
   );
 }

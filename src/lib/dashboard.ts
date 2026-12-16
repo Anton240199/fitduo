@@ -6,22 +6,25 @@
 // Neue Widgets: hier in WIDGETS eintragen und in TodayPage rendern. Bereits
 // gespeicherte Layouts bekommen neue Widgets automatisch am Ende angehängt.
 import type { RingId } from './rings';
+import { prefsEntry } from './prefs';
 
 export const WIDGETS = [
-  { id: 'streak', title: 'Tagesstreak und Woche', emoji: '🔥', defaultVisible: true },
+  // Reihenfolge für neue Layouts: tägliche Eingaben zuerst, Infos und Gemeinsames danach
   { id: 'naechstes', title: 'Als Nächstes', emoji: '👉', defaultVisible: true },
-  { id: 'workout', title: 'Nächstes Workout', emoji: '🏋️', defaultVisible: true },
-  { id: 'partner', title: 'Partner-Ringe', emoji: '👫', defaultVisible: true },
-  { id: 'insights', title: 'Für dich entdeckt', emoji: '💡', defaultVisible: true },
   { id: 'gewohnheiten', title: 'Gewohnheiten', emoji: '✅', defaultVisible: true },
-  { id: 'routinen', title: 'Routinen', emoji: '☀️', defaultVisible: true },
-  { id: 'checkin', title: 'Check-in', emoji: '📝', defaultVisible: true },
   { id: 'wasser', title: 'Wasser', emoji: '💧', defaultVisible: true },
+  { id: 'checkin', title: 'Check-in', emoji: '📝', defaultVisible: true },
+  { id: 'wochenblick', title: 'Deine Woche', emoji: '🗓️', defaultVisible: true },
+  { id: 'routinen', title: 'Routinen', emoji: '☀️', defaultVisible: true },
   { id: 'supplements', title: 'Supplements', emoji: '💊', defaultVisible: true },
+  { id: 'workout', title: 'Nächstes Workout', emoji: '🏋️', defaultVisible: true },
   { id: 'schritte', title: 'Schritte', emoji: '👟', defaultVisible: true },
+  { id: 'streak', title: 'Tagesstreak und Ringe der Woche', emoji: '🔥', defaultVisible: true },
+  { id: 'insights', title: 'Für dich entdeckt', emoji: '💡', defaultVisible: true },
+  { id: 'partner', title: 'Partner-Ringe', emoji: '👫', defaultVisible: true },
   // Seit dem UX-Durchgang für neue Layouts ausgeblendet (doppelt zu Ringen, Fortschritt
   // und Profil); gespeicherte Layouts behalten ihre Auswahl.
-  { id: 'woche', title: 'Wochenaktivität', emoji: '📅', defaultVisible: false },
+  { id: 'woche', title: 'Aktivität in Zahlen', emoji: '📅', defaultVisible: false },
   { id: 'zuletzt', title: 'Zuletzt eingetragen', emoji: '🕒', defaultVisible: false },
   { id: 'ziele', title: 'Deine Ziele', emoji: '🎯', defaultVisible: false },
   { id: 'glowup', title: 'Glow-up-Fortschritt', emoji: '✨', defaultVisible: true },
@@ -69,8 +72,8 @@ export function resolveLayout(stored: unknown): LayoutItem[] {
   return out;
 }
 
-/** Zum Speichern: Widgets plus Auswahl der großen Ringe */
-export const serializeLayout = (layout: LayoutItem[], hero: RingId[]) => [...layout, { hero }];
+/** Zum Speichern: Widgets, große Ringe und die bereits gespeicherten Einstellungen (prefs.ts) */
+export const serializeLayout = (layout: LayoutItem[], hero: RingId[], stored?: unknown) => [...layout, { hero }, ...prefsEntry(stored)];
 
 export function moveWidget(layout: LayoutItem[], id: WidgetId, dir: -1 | 1): LayoutItem[] {
   const i = layout.findIndex((x) => x.id === id);
@@ -107,7 +110,8 @@ export interface TodayArrangement {
 /**
  * Sortiert die sichtbaren Widgets (in der Reihenfolge des Nutzers):
  * „Als Nächstes“ bleibt oben, dann offene Aufgaben, dann Info-Karten –
- * höchstens MAX_CARDS volle Karten. Erledigte Aufgaben werden kompakt.
+ * höchstens MAX_CARDS volle Karten. „Deine Woche“ behält immer einen Platz
+ * am Ende davon, damit Geplantes und Erledigtes ohne Aufklappen zu sehen ist. Erledigte Aufgaben werden kompakt.
  * Ausgeklappte (expanded) erscheinen immer als volle Karte.
  */
 export function arrangeToday(visible: WidgetId[], state: (id: WidgetId) => WidgetState, expanded: ReadonlySet<WidgetId> = new Set(), max = MAX_CARDS): TodayArrangement {
@@ -117,7 +121,10 @@ export function arrangeToday(visible: WidgetId[], state: (id: WidgetId) => Widge
   const ordered = rest.map((id, i) => ({ id, i })).sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i).map((x) => x.id);
   const cards: WidgetId[] = [];
   const more: WidgetId[] = [];
-  for (const id of ordered) (cards.length < max || expanded.has(id) ? cards : more).push(id);
+  const week = ordered.includes('wochenblick');
+  const limit = week ? max - 1 : max;
+  for (const id of ordered) if (id !== 'wochenblick') (cards.length < limit || expanded.has(id) ? cards : more).push(id);
+  if (week) cards.push('wochenblick');
   return { cards, done, more };
 }
 

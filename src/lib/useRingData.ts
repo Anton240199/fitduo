@@ -48,7 +48,7 @@ export function useRingData(userId: string, partnerId: string | undefined, needW
     const from = addDaysB(today, -RING_WINDOW_DAYS);
     const monday = mondayOf(today);
     const own = await Promise.all([
-      supabase.from('activities').select('activity_date, duration_min, workout_id').eq('user_id', userId).gte('activity_date', from),
+      supabase.from('activities').select('activity_date, duration_min, workout_id, type').eq('user_id', userId).gte('activity_date', from),
       supabase.from('workouts').select('id, started_at, finished_at, plan_name').eq('user_id', userId).not('finished_at', 'is', null).gte('finished_at', `${from}T00:00:00Z`),
       supabase.from('calendar_events').select('event_date, kind, title, plan_id').eq('user_id', userId).gte('event_date', from).lte('event_date', addDaysB(today, 14)).order('event_date'),
       supabase.from('meal_plan').select('plan_date, recipe_id, user_recipe_id').eq('user_id', userId).gte('plan_date', from).lte('plan_date', today),

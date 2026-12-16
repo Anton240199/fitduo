@@ -83,5 +83,8 @@ export function lastEntry(logs: WaterLog[], date: string): WaterLog | null {
   return last;
 }
 
-export const formatMl = (ml: number) =>
-  ml >= 1000 ? `${(ml / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })}\u00a0l` : `${ml}\u00a0ml`;
+const liters = (ml: number) => (ml / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+/** Immer in Litern, z. B. „0,25 l“ (für Vergleiche wie „0,25 l / 2 l“) */
+export const formatLiters = (ml: number) => `${liters(ml)}\u00a0l`;
+/** Einzelne Mengen: unter 1 l in ml, darüber in Litern */
+export const formatMl = (ml: number) => (ml >= 1000 ? formatLiters(ml) : `${ml}\u00a0ml`);

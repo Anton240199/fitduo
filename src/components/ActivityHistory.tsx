@@ -5,9 +5,10 @@ import { formatDay, formatMinutes, formatNumber } from '../lib/format';
 import { inLastDays, thisWeek, totalMinutes } from '../lib/activities';
 import { formatPace, isApprox, isRun, paceSec, runKm, runSeconds } from '../lib/running';
 import { confirmDialog } from './ConfirmDialog';
+import EmptyState from './EmptyState';
 
 /** Alle Aktivitäten (inkl. automatisch erzeugter Krafttrainings) mit Statistik. */
-export default function ActivityHistory({ userId }: { userId: string }) {
+export default function ActivityHistory({ userId, onAdd }: { userId: string; onAdd: () => void }) {
   const [items, setItems] = useState<Activity[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export default function ActivityHistory({ userId }: { userId: string }) {
 
   return (
     <>
-      <div className="stats">
+      {items?.length !== 0 && <div className="stats">
         <div className="stat">
           <div className="stat-value">{items ? week.length : '–'}</div>
           <div className="stat-label">diese Woche · {formatMinutes(totalMinutes(week))}</div>
@@ -47,11 +48,15 @@ export default function ActivityHistory({ userId }: { userId: string }) {
           <div className="stat-value">{items ? month.length : '–'}</div>
           <div className="stat-label">letzte 30 Tage · {formatMinutes(totalMinutes(month))}</div>
         </div>
-      </div>
+      </div>}
 
       {error && <p className="error">{error}</p>}
       {!items && !error && <p className="muted">Lädt …</p>}
-      {items?.length === 0 && <div className="card muted">Noch keine Aktivitäten. Trag deine erste auf „Heute“ ein.</div>}
+      {items?.length === 0 && (
+        <EmptyState emoji="🏃" title="Hier entsteht dein Verlauf" action={{ label: 'Aktivität eintragen', onClick: onAdd }}>
+          Spaziergang, Lauf, Yoga oder Krafttraining: Alles, was du einträgst, steht hier mit Dauer und Datum. Fertige Workouts kommen von allein dazu.
+        </EmptyState>
+      )}
 
       {items?.map((a) => {
         const isOpen = open === a.id;

@@ -25,12 +25,16 @@ const HISTORY_VIEWS = ['alle', 'kraft'] as const;
 interface Props {
   profile: Profile;
   userId: string;
+  /** Nächster Schritt aus einem leeren Bereich (gleicher Weg wie die Schnelleingabe) */
+  onAction: (id: QuickActionId) => void;
+  /** Zum Tab „Heute“ */
+  onToday: () => void;
   /** Schnelleingabe: Gewicht oder Foto */
   intent?: QuickActionId | null;
   onIntentDone?: () => void;
 }
 
-export default function ProgressPage({ profile, userId, intent, onIntentDone }: Props) {
+export default function ProgressPage({ profile, userId, onAction, onToday, intent, onIntentDone }: Props) {
   const [section, choose] = useSection<Section>('fortschritt', 'koerper');
   const [bodyView, setBodyView] = useView(VIEW_KEYS.koerper, BODY_VIEWS, 'werte');
   const [historyView, setHistoryView] = useView(VIEW_KEYS.verlauf, HISTORY_VIEWS, 'alle');
@@ -50,7 +54,7 @@ export default function ProgressPage({ profile, userId, intent, onIntentDone }: 
     return (
       <>
         <h1>Fortschritt</h1>
-        <WorkoutHistory userId={userId} />
+        <WorkoutHistory userId={userId} onTraining={() => onAction('workout')} />
       </>
     );
   }
@@ -82,7 +86,7 @@ export default function ProgressPage({ profile, userId, intent, onIntentDone }: 
       )}
       {section === 'auswertung' && (
         <>
-          <AuswertungSection profile={profile} />
+          <AuswertungSection profile={profile} onToday={onToday} />
           <HabitWeekCard userId={userId} />
         </>
       )}
@@ -107,7 +111,7 @@ export default function ProgressPage({ profile, userId, intent, onIntentDone }: 
             active={historyView}
             onChange={setHistoryView}
           />
-          {historyView === 'alle' ? <ActivityHistory userId={userId} /> : <WorkoutHistory userId={userId} />}
+          {historyView === 'alle' ? <ActivityHistory userId={userId} onAdd={() => onAction('aktivitaet')} /> : <WorkoutHistory userId={userId} onTraining={() => onAction('workout')} />}
         </>
       )}
     </>

@@ -1,6 +1,7 @@
 import { Fragment, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import QuickAdd from './components/QuickAdd';
-import { ToastHost } from './components/Toast';
+import { ToastHost, showToast } from './components/Toast';
+import { resolvePrefs, withPrefs } from './lib/prefs';
 import { actionTab, type QuickActionId } from './lib/quickadd';
 import type { Session } from '@supabase/supabase-js';
 import { isConfigured, supabase, errorText } from './lib/supabase';
@@ -12,6 +13,7 @@ import TodayPage from './pages/TodayPage';
 import { parseDeepLink } from './lib/deeplink';
 import { ConfirmHost } from './components/ConfirmDialog';
 import { setupSupported, type SetupStepId } from './lib/setup';
+const GoalsStart = lazy(() => import('./components/goals/GoalsStart'));
 const SetupWizard = lazy(() => import('./components/setup/SetupWizard'));
 const NotificationBell = lazy(() => import('./components/NotificationBell'));
 // Größere Seiten werden erst beim ersten Öffnen geladen (kleineres Start-Bundle)
@@ -123,11 +125,19 @@ function Shell({ session }: { session: Session }) {
     setSetup({ step });
     window.scrollTo(0, 0);
   }, []);
-  // Neue Nutzer: Einrichtung startet automatisch und bleibt offen, auch wenn der erste Schritt onboarding_done setzt
-  const needsSetup = !!profile && setupSupported(profile) && profile.onboarding_done === false;
-  useEffect(() => {
-    if (needsSetup) setSetup((s) => s ?? {});
-  }, [needsSetup]);
+  // Erster Start ohne Migration 013: statt der kurzen Ziele den bisherigen Ablauf zeigen
+  const [oldSetup, setOldSetup] = useState(false);
+
+  /** Profilfelder speichern; liefert den Fehlertext oder null */
+  const saveProfile = useCallback(
+    async (change: Partial<Profile>): Promise<string | null> => {
+      const { data, error } = await supabase.from('profiles').update(change).eq('id', userId).select().single();
+      if (error) return errorText(error);
+      setProfile(data as Profile);
+      return null;
+    },
+    [userId],
+  );
 
   const openLink = useCallback((url: string) => {
     const link = parseDeepLink(url);
@@ -254,9 +264,9 @@ function Shell({ session }: { session: Session }) {
   }
   if (!profile) return <div className="page center muted">Lädt …</div>;
 
-  // Einrichtung (Migration 013): neue Nutzer starten automatisch, sonst auf Wunsch
+  // Ausführliche Einrichtung (Migration 013), auf Wunsch
   const canSetup = setupSupported(profile);
-  if (canSetup && (setup || profile.onboarding_done === false)) {
+  if (canSetup && setup) {
     return (
       <main className="page setup-page">
         <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
@@ -278,14 +288,33 @@ function Shell({ session }: { session: Session }) {
     );
   }
 
-  // Ohne Migration 013: bisheriges Onboarding (Spalte aus Migration 002, noch nicht erledigt)
+  // Erster Start: ein Bildschirm mit den vier Tageszielen (ohne Migration 005 gibt es
+  // die Ziel-Spalten nicht, dann direkt der bisherige Ablauf)
   if (profile.onboarding_done === false) {
+    if ('water_goal_ml' in profile && !oldSetup)
+      return (
+        <main className="page setup-page">
+          <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
+            <GoalsStart profile={profile} onSave={saveProfile} onDetails={() => (canSetup ? openSetup() : setOldSetup(true))} />
+          </Suspense>
+        </main>
+      );
     return (
       <main className="page">
         <Onboarding profile={profile} onDone={setProfile} />
       </main>
     );
   }
+
+  // Gemeinsame Funktionen ein- oder ausblenden (löscht und teilt nichts)
+  const prefs = resolvePrefs(profile.dashboard_layout);
+  const setSolo = async (solo: boolean) => {
+    const err = await saveProfile({ dashboard_layout: withPrefs(profile.dashboard_layout, { solo }) });
+    if (err) return showToast(err);
+    if (solo && tab === 'wir') changeTab('heute', { top: true });
+    showToast(solo ? 'Gemeinsames ist ausgeblendet. Einblenden unter Profil → Gemeinsames.' : 'Gemeinsames ist wieder da.');
+  };
+  const canSolo = 'dashboard_layout' in profile;
 
   return (
     <>
@@ -314,23 +343,25 @@ function Shell({ session }: { session: Session }) {
             onNavigate={(t) => changeTab(t, { top: true })}
             onProfile={setProfile}
             onSetup={canSetup ? openSetup : undefined}
+            solo={prefs.solo}
+            onAction={quickAction}
             intent={intent}
             onIntentDone={clearIntent}
           />
         )}
         <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
-        {tab === 'training' && <TrainingPage userId={userId} profile={profile} intent={intent} onIntentDone={clearIntent} />}
-        {tab === 'rezepte' && <RecipesPage profile={profile} partner={partner} userId={userId} intent={intent} onIntentDone={clearIntent} />}
-        {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} intent={intent} onIntentDone={clearIntent} />}
-        {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} />}
+        {tab === 'training' && <TrainingPage userId={userId} profile={profile} onSave={saveProfile} intent={intent} onIntentDone={clearIntent} />}
+        {tab === 'rezepte' && <RecipesPage profile={profile} partner={partner} solo={prefs.solo} userId={userId} intent={intent} onIntentDone={clearIntent} />}
+        {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} onAction={quickAction} onToday={() => changeTab('heute', { top: true })} intent={intent} onIntentDone={clearIntent} />}
+        {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} solo={prefs.solo} onSolo={canSolo ? setSolo : undefined} />}
         {tab === 'profil' && (
-          <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} onSetup={canSetup ? openSetup : undefined} />
+          <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} onSave={saveProfile} solo={prefs.solo} onSolo={canSolo ? setSolo : undefined} onSetup={canSetup ? openSetup : undefined} />
         )}
         </Suspense>
         </Fragment>
       </main>
       {tab !== 'profil' && <QuickAdd onAction={quickAction} />}
-      <TabBar active={tab} onChange={changeTab} />
+      <TabBar active={tab} onChange={changeTab} solo={prefs.solo} />
       <ToastHost />
       {/* Zuletzt im DOM: Rückfragen liegen über offenen Sheets */}
       <ConfirmHost />

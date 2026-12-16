@@ -13,6 +13,8 @@ import { trainingDefaults } from '../lib/setup';
 import SectionTabs, { useSection } from '../components/SectionTabs';
 import Hint from '../components/Hint';
 import type { QuickActionId } from '../lib/quickadd';
+import EmptyState from '../components/EmptyState';
+import TrainingWeek from '../components/training/TrainingWeek';
 
 type View =
   | { kind: 'list' }
@@ -26,12 +28,14 @@ type Section = 'plaene' | 'laufen' | 'kalender' | 'analyse';
 interface Props {
   userId: string;
   profile?: Profile | null;
+  /** Profil speichern (Wochenziel) */
+  onSave?: (change: Partial<Profile>) => Promise<string | null>;
   /** Schnelleingabe: „Lauf“ öffnet das Formular */
   intent?: QuickActionId | null;
   onIntentDone?: () => void;
 }
 
-export default function TrainingPage({ userId, profile, intent, onIntentDone }: Props) {
+export default function TrainingPage({ userId, profile, onSave, intent, onIntentDone }: Props) {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [view, setView] = useState<View>({ kind: 'list' });
   const [error, setError] = useState<string | null>(null);
@@ -40,9 +44,9 @@ export default function TrainingPage({ userId, profile, intent, onIntentDone }: 
   const [runIntent, setRunIntent] = useState(false);
 
   useEffect(() => {
-    if (intent !== 'lauf') return;
-    choose('laufen');
-    setRunIntent(true);
+    if (intent !== 'lauf' && intent !== 'workout') return;
+    choose(intent === 'lauf' ? 'laufen' : 'plaene');
+    setRunIntent(intent === 'lauf');
     onIntentDone?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intent]);
@@ -143,7 +147,7 @@ export default function TrainingPage({ userId, profile, intent, onIntentDone }: 
       {error && <p className="error" role="alert">{error}</p>}
 
       {section === 'kalender' && plans && <TrainingCalendar userId={userId} plans={plans} onStart={start} />}
-      {section === 'analyse' && <TrainingAnalysis userId={userId} />}
+      {section === 'analyse' && <TrainingAnalysis userId={userId} onStart={() => choose('plaene')} />}
       {section === 'laufen' && <RunSection userId={userId} startNew={runIntent} key={runIntent ? 'neu' : 'liste'} />}
 
       {section === 'plaene' && (
@@ -154,12 +158,14 @@ export default function TrainingPage({ userId, profile, intent, onIntentDone }: 
             </div>
           )}
           {plans && plans.length === 0 && (
-            <div className="card stack empty-state">
-              <div className="empty-emoji" aria-hidden="true">🏋️</div>
-              <p>Noch kein Trainingsplan – lass dir einen vorschlagen.</p>
-              <button className="btn" onClick={() => setView({ kind: 'generator' })}>Plan erstellen lassen</button>
-              <button className="btn-link" onClick={() => setView({ kind: 'edit', plan: null })}>Selbst anlegen</button>
-            </div>
+            <EmptyState
+              emoji="🏋️"
+              title="Dein erster Trainingsplan"
+              action={{ label: 'Plan erstellen lassen', onClick: () => setView({ kind: 'generator' }) }}
+              second={{ label: 'Selbst anlegen', onClick: () => setView({ kind: 'edit', plan: null }) }}
+            >
+              Beantworte ein paar Fragen, und FitDuo schlägt dir einen Plan vor. Danach startest du hier mit einem Tipp dein Workout und hakst Satz für Satz ab.
+            </EmptyState>
           )}
           {plans && plans.length > 0 && <Hint id="workout" />}
           {plans?.map((plan) => (
@@ -193,6 +199,14 @@ export default function TrainingPage({ userId, profile, intent, onIntentDone }: 
               </button>
             </section>
           ))}
+          {plans && profile && (
+            <TrainingWeek
+              userId={userId}
+              profile={profile}
+              onGoal={onSave && 'training_days_per_week' in profile ? (n) => onSave({ training_days_per_week: n }) : undefined}
+              onCalendar={() => choose('kalender')}
+            />
+          )}
           {plans && (
             <div className="action-row" aria-label="Weitere Aktionen">
               {plans.length > 0 && <button className="btn secondary small" onClick={() => setView({ kind: 'edit', plan: null })}>+ Neuer Plan</button>}

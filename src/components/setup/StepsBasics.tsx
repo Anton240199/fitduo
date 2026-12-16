@@ -17,6 +17,9 @@ import {
   suggestWeekdays,
 } from '../../lib/setup';
 import { QUICK_AMOUNTS } from '../../lib/water';
+import { GOALS, formatGoal, goalPatch, parseGoal } from '../../lib/goals';
+import { resolvePrefs } from '../../lib/prefs';
+import { ACTIVE_GOAL_MIN } from '../../lib/rings';
 import { ChipPick, Choices, Stepper, SuggestCard, decOf, intOf, toInput, useRegister, type StepProps, type StepResult } from './ui';
 const StepsImport = lazy(() => import('../health/StepsImport'));
 const PlanGenerator = lazy(() => import('../training/PlanGenerator'));
@@ -314,7 +317,7 @@ export function WasserStep({ profile, updateProfile, register, weight }: StepPro
     <div className="stack">
       <div className="card stack">
         <SuggestCard label="Trinkziel" value={fmt.ml(g.water.value)} why={g.water.why} applied={intOf(goal) === g.water.value} onApply={() => setGoal(String(g.water.value))} />
-        <Stepper label="Tagesziel" unit="ml" value={goal} onChange={setGoal} step={250} min={500} max={6000} placeholder="2.000" />
+        <Stepper label="Trinkziel pro Tag" unit="ml" value={goal} onChange={setGoal} step={250} min={500} max={8000} placeholder="2.000" />
       </div>
       <div className="card stack">
         <ChipPick
@@ -358,7 +361,7 @@ export function SchritteStep({ profile, userId, updateProfile, register }: StepP
     <div className="stack">
       <div className="card stack">
         <SuggestCard label="Schrittziel" value={fmt.steps(g.steps.value)} why={g.steps.why} applied={intOf(goal) === g.steps.value} onApply={() => setGoal(String(g.steps.value))} />
-        <Stepper label="Schritte pro Tag" unit="Schritte" value={goal} onChange={setGoal} step={500} min={1000} max={50000} placeholder="8.000" />
+        <Stepper label="Schritte pro Tag" unit="Schritte" value={goal} onChange={setGoal} step={500} min={1000} max={100000} placeholder="8.000" />
       </div>
       <div className="card stack">
         <div className="card-title">Schritte aus Apple Health</div>
@@ -401,6 +404,8 @@ export function TrainingStep({ profile, userId, updateProfile, register }: StepP
   const sug = suggestTraining(profile.goal);
   const [days, setDays] = useState<number | null>(profile.training_days_per_week ?? null);
   const [weekdays, setWeekdays] = useState<number[]>(profile.training_weekdays ?? []);
+  const ownMin = resolvePrefs(profile.dashboard_layout).activeMin;
+  const [minutes, setMinutes] = useState(toInput(ownMin));
   const [place, setPlace] = useState<TrainingPlace | ''>(profile.training_place ?? '');
   const [equipment, setEquipment] = useState<string[]>(profile.equipment ?? []);
   const [rest, setRest] = useState<number | null>(profile.rest_seconds_default ?? null);
@@ -426,6 +431,8 @@ export function TrainingStep({ profile, userId, updateProfile, register }: StepP
       rep_min_default: repsBad ? null : lo,
       rep_max_default: repsBad ? null : hi,
     });
+    const min = parseGoal('training', minutes);
+    if (min !== null && min !== ownMin) Object.assign(patch, goalPatch(profile, { training: min }));
     if (Object.keys(patch).length) await updateProfile(patch);
     const p = { ...profile, ...patch };
     return p.training_days_per_week && p.training_weekdays?.length ? 'erledigt' : 'unvollstaendig';
@@ -474,6 +481,11 @@ export function TrainingStep({ profile, userId, updateProfile, register }: StepP
           <p className="setup-hint" role="status">💡 Du hast {weekdays.length} Tage gewählt, aber {days} pro Woche geplant.</p>
         )}
         <p className="muted small">An diesen Tagen zählt der Training-Ring, an den anderen ist Ruhetag.</p>
+      </div>
+
+      <div className="card stack">
+        <SuggestCard label="Trainingsdauer" value={formatGoal('training', ACTIVE_GOAL_MIN)} why="Ein machbarer Anfang. Ein abgeschlossenes Workout zählt immer als geschafft." applied={intOf(minutes) === ACTIVE_GOAL_MIN} onApply={() => setMinutes(String(ACTIVE_GOAL_MIN))} />
+        <Stepper label="Trainingsdauer pro Tag" unit="min" value={minutes} onChange={setMinutes} step={GOALS.training.step} min={GOALS.training.min} max={GOALS.training.max} placeholder={String(ACTIVE_GOAL_MIN)} />
       </div>
 
       <div className="card stack">

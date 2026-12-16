@@ -180,7 +180,7 @@ export default function BodySection({ profile, focusWeight, onFocused }: Props) 
         <div className="card">
           <div className="card-title">Gewichtsverlauf</div>
           {weights.length === 0 ? (
-            <p className="muted small">Trag dein Gewicht ein – ab dem zweiten Eintrag siehst du hier deine Kurve.</p>
+            <p className="muted small">Trag oben dein heutiges Gewicht ein und tippe auf „Speichern“. Ab dem zweiten Eintrag siehst du hier deine Kurve.</p>
           ) : weights.length === 1 ? (
             <p className="muted small">Ab dem zweiten Eintrag erscheint hier deine Kurve. Start: {formatNumber(weights[0].value)}&nbsp;kg.</p>
           ) : (

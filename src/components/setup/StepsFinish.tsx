@@ -22,8 +22,8 @@ export function DashboardStep({ profile, updateProfile, register }: StepProps) {
   const [hero, setHero] = useState<RingId[]>(() => resolveHero(profile.dashboard_layout));
 
   useRegister(register, async (): Promise<StepResult> => {
-    const next = serializeLayout(layout, hero);
-    const before = serializeLayout(resolveLayout(profile.dashboard_layout), resolveHero(profile.dashboard_layout));
+    const next = serializeLayout(layout, hero, profile.dashboard_layout);
+    const before = serializeLayout(resolveLayout(profile.dashboard_layout), resolveHero(profile.dashboard_layout), profile.dashboard_layout);
     if (JSON.stringify(next) !== JSON.stringify(before) || !profile.dashboard_layout) await updateProfile({ dashboard_layout: next });
     return 'erledigt';
   });

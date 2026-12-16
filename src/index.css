@@ -1535,14 +1535,15 @@ input::-webkit-datetime-edit { padding: 0; }
 @keyframes ring-glint { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; transform: scale(1.35); } 100% { opacity: 0; transform: scale(0.8); } }
 .skeleton-rings .ring-track { animation: pulse 1.4s ease-in-out infinite; }
 
-.rings-hero { display: flex; flex-direction: column; gap: var(--sp-4); padding-top: var(--sp-7); }
+.rings-hero { display: flex; flex-direction: column; gap: var(--sp-3); }
 .rings-panel { display: flex; flex-direction: column; gap: var(--sp-3); }
-.rings-stage { position: relative; width: min(100%, 260px); aspect-ratio: 1; margin: 0 auto; }
-.rings-stage .ring-svg { width: 100%; height: auto; }
-.rings-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-0-5); padding: 0 23%; text-align: center; pointer-events: none; }
-.rings-date { font-size: var(--fs-xs); color: var(--muted); }
-.rings-greeting { margin: 0; font-size: clamp(16px, 5.2vw, var(--fs-xl)); line-height: 1.15; overflow-wrap: break-word; max-width: 100%; }
-.rings-summary { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+/* Kompakt: Ringe links, Begrüßung rechts (unterhalb der runden Knöpfe), damit Ziele und Aktionen ohne Scrollen zu sehen sind */
+.rings-stage { display: flex; align-items: flex-end; gap: var(--sp-4); min-height: 132px; }
+.rings-stage .ring-svg { flex: none; }
+.rings-center { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-0-5); padding-bottom: var(--sp-1-5); }
+.rings-date { font-size: var(--fs-sm); color: var(--muted); }
+.rings-greeting { margin: 0; font-size: var(--fs-2xl); line-height: 1.15; overflow-wrap: anywhere; }
+.rings-summary { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
 .all-closed .rings-summary { color: var(--accent-strong); }
 
 .rings-legend { display: flex; flex-direction: column; gap: var(--sp-0-5); margin: 0; padding: 0; list-style: none; }
@@ -1891,4 +1892,89 @@ html:has(.setup-wizard) { scroll-padding-top: 96px; scroll-padding-bottom: 150px
 @media (prefers-reduced-motion: reduce) {
   .more-fields summary::before, .disclosure > summary::before, .chev { transition: none; }
   .fab:active { transform: none; }
+}
+/* =====================================================================
+   Fokus-Durchgang (2026-12): Tagesziele, häufige Aktionen, Deine Woche
+   ===================================================================== */
+
+/* Werte, die nur ein Startwert sind (kein eigenes Ziel) */
+.start-hint { font-size: var(--fs-xs); color: var(--warn); }
+
+/* Häufige Aktionen unter den Tageszielen */
+.today-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+.today-action {
+  min-height: 64px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-0-5);
+  padding: var(--sp-1-5) var(--sp-1);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.today-action-emoji { font-size: var(--fs-xl); line-height: 1.1; }
+.today-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: calc(-1 * var(--sp-2)); }
+.today-head h2 { margin: 0; font-size: var(--fs-xl); }
+
+/* Einrichtung auf „Heute“: eine Zeile statt großer Karte */
+.setup-mini { display: flex; align-items: center; gap: var(--sp-3); }
+.setup-mini-text { flex: 1; min-width: 0; }
+.setup-mini-title { font-weight: 600; font-size: var(--fs-ui); font-variant-numeric: tabular-nums; }
+.setup-mini .btn { flex: none; white-space: normal; max-width: 120px; }
+
+/* Tagesziele festlegen */
+.goals-card { border-style: dashed; border-color: var(--accent); }
+.goals-card .action-row { align-items: center; }
+.goal-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.goal-row { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+.goal-row:first-child { border-top: none; padding-top: 0; }
+.goal-row p { margin: 0; }
+.goal-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.goal-row-title { font-weight: 600; }
+/* Die Überschrift der Zeile nennt das Ziel schon; das Label bleibt für Screenreader */
+.goal-row .setup-field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.goal-row .setup-field { position: relative; }
+.goal-row:not(.own) .setup-stepper-input { border-style: dashed; background: none; }
+.goal-row:not(.own) .setup-stepper-input input { color: var(--muted); }
+.goal-badge { padding: var(--sp-0-5) var(--sp-2); border: 1px dashed var(--warn); border-radius: var(--radius-pill); color: var(--warn); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+.goal-badge.own { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
+.goal-row-apply, .goal-row-link { align-self: flex-start; }
+
+/* Deine Woche */
+.week-overview .bar { margin: 0; }
+.week-goal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--sp-2); }
+.wo-days { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 calc(-1 * var(--sp-2)); }
+.wo-day { min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); padding: var(--sp-1) 0; border: 1px solid transparent; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; cursor: pointer; }
+.wo-day[aria-pressed='true'] { background: var(--card-2); border-color: var(--border); }
+.wo-name { font-size: var(--fs-xs); color: var(--muted); }
+.wo-day.today .wo-name { color: var(--accent-strong); font-weight: 700; }
+.wo-mark { width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid transparent; border-radius: 50%; background: var(--card-2); color: var(--muted); font-size: var(--fs-sm); font-weight: 700; }
+.wo-day[aria-pressed='true'] .wo-mark { background: var(--card); }
+.wo-day.erledigt .wo-mark, .wo-key.erledigt { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-text); }
+.wo-day.geplant .wo-mark, .wo-key.geplant { background: none; border: 2px solid var(--accent-strong); }
+.wo-day.offen .wo-mark, .wo-key.offen { background: none; border: 2px dashed var(--warn); color: var(--warn); }
+.wo-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); }
+.wo-legend span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.wo-key { width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; }
+.wo-detail { display: flex; flex-direction: column; gap: var(--sp-0-5); font-size: var(--fs-ui); overflow-wrap: anywhere; }
+
+/* Textknopf in einer Zeile mit Text: bündig mit dem linken Rand */
+.week-goal .btn-link { margin-left: calc(-1 * var(--sp-1)); }
+.quick-row .chip { white-space: nowrap; }
+@media (max-width: 359px) {
+  .today-actions { gap: var(--sp-1); margin: 0 calc(-1 * var(--sp-1)); }
+  .today-action { padding: var(--sp-1) 0; font-size: 11px; }
+  .water .quick-row .chip { padding: 0 var(--sp-1); font-size: var(--fs-sm); }
+  .water .quick-row .chip-input { min-width: 0; flex: 1 1 60%; }
+  .water .quick-row .add-chip { flex: 0 0 44px; }
+  .water-foot { flex-wrap: wrap; }
 }

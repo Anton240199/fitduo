@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import EmptyState from '../EmptyState';
 import { supabase, errorText } from '../../lib/supabase';
 import type { Exercise, Workout } from '../../lib/types';
 import { MUSCLES, MUSCLE_LABELS } from '../../lib/exerciseCatalog';
@@ -25,7 +26,7 @@ const num = (w: Workout): WorkoutLike => ({
   sets: (w.sets ?? []).map((s) => ({ ...s, weight: s.weight === null ? null : Number(s.weight) })),
 });
 
-export default function TrainingAnalysis({ userId }: { userId: string }) {
+export default function TrainingAnalysis({ userId, onStart }: { userId: string; onStart?: () => void }) {
   const [workouts, setWorkouts] = useState<WorkoutLike[] | null>(null);
   const [custom, setCustom] = useState<Exercise[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -86,11 +87,9 @@ export default function TrainingAnalysis({ userId }: { userId: string }) {
     );
   if (workouts.length === 0)
     return (
-      <div className="card stack empty-state">
-        <div className="empty-emoji">📊</div>
-        <div className="card-title">Noch keine Auswertung</div>
-        <p className="muted">Nach deinem ersten abgeschlossenen Workout siehst du hier Volumen, trainierte Muskeln und deine Fortschritte.</p>
-      </div>
+      <EmptyState emoji="📊" title="Noch keine Auswertung" action={onStart ? { label: 'Zu den Plänen', onClick: onStart } : undefined}>
+        Nach deinem ersten abgeschlossenen Workout siehst du hier Volumen, trainierte Muskeln und wie deine Gewichte steigen.
+      </EmptyState>
     );
 
   const maxWeek = Math.max(1, ...weeks.map((w) => w[metric]));

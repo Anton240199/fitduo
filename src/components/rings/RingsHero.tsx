@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import RingGraphic, { type Tone } from './RingGraphic';
 import { closedCount, isClosed, plannedCount, type Ring } from '../../lib/rings';
 import { burst, celebrate } from '../../lib/confetti';
 import { prefersReducedMotion } from '../../lib/habits';
 
-// Hero oben auf "Heute": drei große Ringe, Begrüßung in der Mitte, Legende
-// mit "+" für die Schnelleingabe, darunter kleine Ringe als Chips.
+// Hero oben auf "Heute": drei Ringe neben der Begrüßung, die Tagesziele als
+// Legende mit "+", häufige Aktionen und darunter die kleinen Ringe als Chips.
 // Belohnung: Glanz am Ringende, Häkchen-Pop und Funken beim Schließen; sind
 // alle Ringe zu, einmal pro Tag ein Abschluss-Moment mit Streak-Flamme.
 
@@ -20,6 +20,8 @@ interface Props {
   big: Ring[];
   chips: Ring[];
   streak: number;
+  /** Häufige Aktionen direkt unter den Tageszielen */
+  actions?: ReactNode;
   onOpen: (r: Ring) => void;
   onQuick: (r: Ring) => void;
 }
@@ -98,7 +100,11 @@ export function RingsSkeleton() {
   return (
     <section className="rings-hero" aria-busy="true" aria-label="Ringe werden geladen">
       <div className="rings-stage">
-        <RingGraphic rings={TONES.map((t) => ({ progress: 0, tone: t, muted: true }))} size={260} stroke={17} gap={4} className="skeleton-rings" />
+        <RingGraphic rings={TONES.map((t) => ({ progress: 0, tone: t, muted: true }))} size={132} stroke={11} gap={3} className="skeleton-rings" />
+        <div className="rings-center">
+          <span className="skeleton-line short" />
+          <span className="skeleton-line" />
+        </div>
       </div>
       <div className="card rings-panel stack">
         <span className="skeleton-line" />
@@ -128,7 +134,7 @@ function ChipButton({ ring, onOpen, onQuick, pop }: { ring: Ring; onOpen: () => 
       )}
       <span className="chip-text">
         <span className="chip-label"><span aria-hidden="true">{ring.emoji} </span>{ring.label}</span>
-        {setup ? <span className="chip-value">{ring.text}</span> : <span className="chip-value tnum" aria-hidden="true">{ring.text}</span>}
+        {setup ? <span className="chip-value">{ring.text}</span> : <span className="chip-value tnum" aria-hidden="true">{ring.text}{ring.goalSource === 'vorschlag' ? ' · Startwert' : ''}</span>}
         {!setup && <span className="sr-only">, {ring.say}</span>}
       </span>
     </button>
@@ -144,7 +150,7 @@ function LegendRow({ ring, tone, onOpen, onQuick, pop }: { ring: Ring; tone: Ton
         <span className="legend-dot" aria-hidden="true" />
         <span className="legend-name">
           <span className="legend-label">{ring.label}</span>
-          {ring.goalSource === 'vorschlag' && !off && <span className="legend-hint">Ziel vorgeschlagen</span>}
+          {ring.goalSource === 'vorschlag' && !off && <span className="legend-hint">Startwert, kein eigenes Ziel</span>}
         </span>
         <span className="legend-value tnum" aria-hidden="true">{ring.text}</span>
         <span className="sr-only">, {ring.say}</span>
@@ -188,7 +194,7 @@ export default function RingsHero(p: Props) {
       setGlints(new Set(fresh));
       navigator.vibrate?.(20);
       if (!prefersReducedMotion()) {
-        const el = heroRef.current?.querySelector('.rings-stage');
+        const el = heroRef.current?.querySelector('.rings-stage .ring-svg');
         const box = el?.getBoundingClientRect();
         if (box) burst(box.left + box.width / 2, box.top + box.height / 2, 16, 0.9);
       }
@@ -234,9 +240,9 @@ export default function RingsHero(p: Props) {
       <div className="rings-stage">
         <RingGraphic
           rings={big.map((r, i) => ({ progress: r.progress, tone: TONES[i], glint: glints.has(r.id), muted: r.status === 'nicht_geplant' }))}
-          size={260}
-          stroke={17}
-          gap={4}
+          size={132}
+          stroke={11}
+          gap={3}
           from={big.map((r) => mem.progress[r.id] ?? 0)}
         />
         <div className="rings-center">
@@ -263,6 +269,9 @@ export default function RingsHero(p: Props) {
           <LegendRow key={r.id} ring={r} tone={TONES[i]} pop={pops.has(r.id)} onOpen={() => p.onOpen(r)} onQuick={() => p.onQuick(r)} />
         ))}
       </ul>
+      </div>
+
+      {p.actions}
 
       {chips.length > 0 && (
         <div className="ring-chips">
@@ -271,7 +280,6 @@ export default function RingsHero(p: Props) {
           ))}
         </div>
       )}
-      </div>
     </section>
   );
 }

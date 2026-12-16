@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import SectionTabs, { useSection, useView } from '../components/SectionTabs';
 import InfoButton from '../components/InfoButton';
 import Hint from '../components/Hint';
+import EmptyState from '../components/EmptyState';
 import { VIEW_KEYS } from '../lib/deeplink';
 import TogetherStreak from '../components/together/TogetherStreak';
 import SharedGoals from '../components/together/SharedGoals';
@@ -44,6 +45,9 @@ interface Props {
   profile: Profile;
   partner: Profile | null;
   userId: string;
+  /** Gemeinsame Funktionen sind ausgeblendet (Seite z. B. über eine Mitteilung geöffnet) */
+  solo?: boolean;
+  onSolo?: (solo: boolean) => void;
 }
 
 // Vier Bereiche; „Challenges“ (früher eigener Bereich) ist jetzt eine Ansicht unter „Ziele“.
@@ -59,7 +63,7 @@ const allHabitLogs = (user: string) =>
     supabase.from('habit_logs').select('habit_id, user_id, date, done', { count: 'exact' }).eq('user_id', user).order('date').order('habit_id').range(a, b),
   );
 
-export default function PartnerPage({ profile, partner, userId }: Props) {
+export default function PartnerPage({ profile, partner, userId, solo, onSolo }: Props) {
   const [mine, setMine] = useState<Activity[] | null>(null);
   const [theirs, setTheirs] = useState<Activity[] | null>(null);
   const [weightChange, setWeightChange] = useState<{ me: number | null; partner: number | null }>({ me: null, partner: null });
@@ -206,9 +210,13 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
     return (
       <>
         <h1>Wir</h1>
-        <div className="card empty-state">
-          <p>Sobald sich die zweite Person registriert hat, seht ihr hier eure Aktivitäten, Ziele und Challenges.</p>
-        </div>
+        <EmptyState
+          emoji="👫"
+          title="Zu zweit, wenn du magst"
+          second={onSolo ? { label: solo ? 'Gemeinsames wieder einblenden' : 'Gemeinsames ausblenden', onClick: () => onSolo(!solo) } : undefined}
+        >
+          FitDuo funktioniert komplett allein. Sobald sich eine zweite Person in dieser App registriert, erscheinen hier eure Aktivitäten, gemeinsame Ziele, Challenges und der gemeinsame Streak.
+        </EmptyState>
       </>
     );
   }
@@ -353,7 +361,7 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
             <div className="card-title">Was bei euch los war</div>
             {reactions.error && <p className="error small">{reactions.error}</p>}
             {feed.length === 0 ? (
-              <p className="muted small">Sobald eine oder einer von euch etwas einträgt, erscheint es hier.</p>
+              <p className="muted small">Hier erscheinen eure Trainings, Aktivitäten und Meilensteine. Trag über „+“ deine erste Aktivität ein, dann geht es los.</p>
             ) : (
               <ul className="plain feed">
                 {feed.slice(0, feedCount).map((item) => (
@@ -434,10 +442,9 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
                 <div><div className="stat-value">{theirPoints}</div><div className="stat-label">{pName}</div></div>
               </div>
               <p className="muted small">
-                Gewonnene Wochen (Mo–So)
                 {lastWeek
-                  ? ` · letzte Woche: ${lastWeek.winner === 'draw' ? 'unentschieden' : `${lastWeek.winner === 'me' ? meName : pName} vorn`} (${formatNumber(lastWeek.me)}${unit} : ${formatNumber(lastWeek.partner)}${unit})`
-                  : ' · erste Wertung nach dem ersten Sonntag'}{' '}
+                  ? `Gewonnene Wochen (Mo–So) · letzte Woche: ${lastWeek.winner === 'draw' ? 'unentschieden' : `${lastWeek.winner === 'me' ? meName : pName} vorn`} (${formatNumber(lastWeek.me)}${unit}:${formatNumber(lastWeek.partner)}${unit})`
+                  : 'Gewonnene Wochen (Mo–So) · erste Wertung nach dem ersten Sonntag'}{' '}
                 <InfoButton topic="wochenwertung" />
               </p>
               <table className="table">
@@ -496,6 +503,10 @@ export default function PartnerPage({ profile, partner, userId }: Props) {
               </div>
             )}
           </details>
+
+          {onSolo && (
+            <button className="btn-link center-link" onClick={() => onSolo(!solo)}>{solo ? 'Gemeinsames wieder einblenden' : 'Gemeinsames ausblenden'}</button>
+          )}
         </>
       )}
     </>

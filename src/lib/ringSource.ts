@@ -4,6 +4,7 @@ import type { StepContext } from './routines';
 import type { Profile } from './types';
 import { hasAnyValue } from './checkins';
 import { proteinByDay, sumByDay, trainingByDay, type RingSource } from './rings';
+import { resolvePrefs } from './prefs';
 import type { PartnerRaw, RingRaw } from './useRingData';
 
 export function ownSource(profile: Profile, health: HealthData, ctx: StepContext, supplementSet: Set<string>, raw: RingRaw): RingSource {
@@ -17,6 +18,7 @@ export function ownSource(profile: Profile, health: HealthData, ctx: StepContext
     proteinGoal: profile.protein_goal,
     weightKg: raw.weightKg,
     minutesByDay: t.minutes,
+    activeGoal: resolvePrefs(profile.dashboard_layout).activeMin,
     workoutDays: t.workoutDays,
     activeDays: t.activeDays,
     events: raw.events,
@@ -46,6 +48,7 @@ export function partnerSource(partner: Profile, p: PartnerRaw, protein: Map<stri
     proteinByDay: proteinByDay(p.meals, protein),
     proteinGoal: partner.protein_goal,
     minutesByDay: t.minutes,
+    activeGoal: resolvePrefs(partner.dashboard_layout).activeMin,
     workoutDays: t.workoutDays,
     activeDays: t.activeDays,
     events: p.events,

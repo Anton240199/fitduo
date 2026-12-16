@@ -17,6 +17,7 @@ import {
 import { formatTime } from '../../lib/format';
 import { burst } from '../../lib/confetti';
 import type { Health } from '../../lib/useHealth';
+import { goalRangeText, parseGoal } from '../../lib/goals';
 
 interface Props {
   health: Health;
@@ -24,6 +25,8 @@ interface Props {
   onGoal: (ml: number) => Promise<string | null>;
   /** Eigene Schnellmengen (Einrichtung) */
   quick?: number[];
+  /** false = noch kein eigenes Trinkziel, gerechnet wird mit dem Startwert */
+  ownGoal?: boolean;
 }
 
 /** Animiertes Glas: Füllhöhe folgt dem Anteil am Tagesziel */
@@ -47,7 +50,7 @@ function Glass({ pct, full }: { pct: number; full: boolean }) {
   );
 }
 
-export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS }: Props) {
+export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS, ownGoal = true }: Props) {
   const [custom, setCustom] = useState('');
   const [drink, setDrink] = useState<Drink>('wasser');
   const [showDrinks, setShowDrinks] = useState(false);
@@ -101,12 +104,13 @@ export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS }: Pro
         <div className="water-text" aria-live="polite">
           <div className="water-total">{formatMl(total)}</div>
           <div className="muted small">von {formatMl(goal)} · {Math.min(100, Math.round(pct * 100))}&nbsp;%</div>
-          {total >= goal && <div className="success small">Tagesziel erreicht 🎉</div>}
+          {!ownGoal && <div className="start-hint">Startwert, noch kein eigenes Ziel</div>}
+          {total >= goal && <div className="success small">{ownGoal ? 'Trinkziel erreicht 🎉' : 'Startwert erreicht'}</div>}
         </div>
       </div>
       <div className="quick-row">
         {quick.map((ml) => (
-          <button key={ml} className="chip" onClick={() => health.addWater(ml, drink)}>+{ml}</button>
+          <button key={ml} className="chip" onClick={() => health.addWater(ml, drink)}>+{ml}&nbsp;ml</button>
         ))}
         <input
           className="chip-input"
@@ -156,10 +160,10 @@ function WaterSheet({ health, goal, onGoal, onClose, quick = QUICK_AMOUNTS }: Pr
   const entries = health.data.water.filter((w) => w.date === date).sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   async function saveGoal() {
-    const n = Math.round(Number(goalInput));
-    if (!Number.isFinite(n) || n < 500 || n > 8000) return setGoalMsg('Bitte ein Ziel zwischen 500 und 8000\u00a0ml.');
+    const n = parseGoal('wasser', goalInput);
+    if (n === null) return setGoalMsg(goalRangeText('wasser'));
     const err = await onGoal(n);
-    setGoalMsg(err ?? 'Gespeichert.');
+    setGoalMsg(err ?? 'Trinkziel gespeichert.');
   }
 
   return (
@@ -217,19 +221,19 @@ function WaterSheet({ health, goal, onGoal, onClose, quick = QUICK_AMOUNTS }: Pr
       {date !== health.today && (
         <div className="quick-row">
           {quick.map((ml) => (
-            <button key={ml} className="chip" onClick={() => health.addWater(ml, 'wasser', date)}>+{ml} nachtragen</button>
+            <button key={ml} className="chip" onClick={() => health.addWater(ml, 'wasser', date)}>+{ml}&nbsp;ml nachtragen</button>
           ))}
         </div>
       )}
 
       <div className="row align-end">
         <label>
-          Tagesziel (ml)
+          Trinkziel pro Tag (ml)
           <input inputMode="numeric" value={goalInput} onChange={(e) => setGoalInput(e.target.value)} />
         </label>
         <button className="btn secondary small" onClick={saveGoal}>Ziel speichern</button>
       </div>
-      {goalMsg && <p className="muted small">{goalMsg}</p>}
+      {goalMsg && <p className="muted small" role="status">{goalMsg}</p>}
       {health.error && <p className="error small">{health.error}</p>}
 
       {editing && <WaterEdit health={health} log={editing} onClose={() => setEditing(null)} />}
