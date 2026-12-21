@@ -2288,3 +2288,100 @@ input[type='range']::-moz-range-thumb { background: var(--card); border: 2px sol
   .tab::before, .tab svg, .btn, .fab, .segmented button { transition: none; }
   .skeleton-line, .skel-block { animation: none; }
 }
+/* ---------- Wochenrückblick (Wir) und Rekorde (2026-12-21) ---------- */
+.week-headline {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.week-highlights {
+  display: grid;
+  gap: var(--sp-2);
+}
+ul.plain.week-highlights li {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 0;
+  border-bottom: none;
+  gap: var(--sp-2-5);
+  font-size: var(--fs-ui);
+  line-height: 1.4;
+}
+.week-hl-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.record-party {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.record-party-title {
+  font-weight: 800;
+  font-size: var(--fs-lg);
+  color: var(--accent-strong);
+  margin-bottom: var(--sp-1);
+}
+.record-party li {
+  font-size: var(--fs-ui);
+}
+.record-list {
+  display: grid;
+}
+ul.plain.record-list li.record-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2-5) 0;
+}
+.record-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--fs-lg);
+}
+.record-main,
+.record-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.record-side {
+  align-items: flex-end;
+  text-align: right;
+}
+.record-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.record-value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.record-new {
+  display: inline-block;
+  margin-left: var(--sp-1-5);
+  padding: 0 var(--sp-1-5);
+  border-radius: var(--radius-pill);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  vertical-align: 0.1em;
+}

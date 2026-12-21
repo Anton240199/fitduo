@@ -9,6 +9,7 @@ import SharedGoals from '../components/together/SharedGoals';
 import Challenges from '../components/together/Challenges';
 import SharedCalendar from '../components/together/SharedCalendar';
 import Bingo from '../components/together/Bingo';
+import WeekTogether from '../components/together/WeekTogether';
 import { ReactionBar, useReactions } from '../components/together/Reactions';
 import { reminderDue, SHARED_TYPES, type SharedActivityType } from '../lib/together';
 import { berlinNowTime } from '../lib/useTogether';
@@ -358,6 +359,7 @@ export default function PartnerPage({ profile, partner, userId, solo, onSolo }: 
           )}
 
           <Hint id="wir" />
+          <WeekTogether userId={userId} partnerId={partner.id} meName={meName} partnerName={pName} activities={[...mine, ...theirs]} />
           <section className="card" aria-label="Was bei euch los war" id="feed">
             <div className="card-title">Was bei euch los war</div>
             {reactions.error && <p className="error small">{reactions.error}</p>}

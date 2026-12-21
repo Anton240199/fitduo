@@ -7,6 +7,7 @@ import WorkoutHistory from '../components/WorkoutHistory';
 import HabitWeekCard from '../components/HabitWeekCard';
 import GlowupSection from '../components/glowup/GlowupSection';
 import AuswertungSection from '../components/insights/AuswertungSection';
+import RecordsCard from '../components/insights/RecordsCard';
 import SectionTabs, { useSection, useView } from '../components/SectionTabs';
 import { VIEW_KEYS } from '../lib/deeplink';
 import Hint from '../components/Hint';
@@ -86,6 +87,7 @@ export default function ProgressPage({ profile, userId, onAction, onToday, inten
       )}
       {section === 'auswertung' && (
         <>
+          <RecordsCard userId={userId} />
           <AuswertungSection profile={profile} onToday={onToday} />
           <HabitWeekCard userId={userId} />
         </>
