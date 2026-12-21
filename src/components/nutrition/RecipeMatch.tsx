@@ -7,6 +7,7 @@ import { refColumns, swipeDecision, swipeQueue, type AnyRecipe } from '../../lib
 import type { Profile } from '../../lib/types';
 import type { RecipesData } from '../../lib/useRecipes';
 import { RecipeThumb, recipeMeta } from './parts';
+import { Glyph } from '../Icon';
 
 interface Props {
   userId: string;
@@ -146,7 +147,7 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
       {swipes && view === 'swipen' && (
         <>
           <p className="muted small">
-            Wisch nach rechts (♥), wenn du es kochen würdest, nach links, wenn nicht. Ein Match gibt es nur, wenn {partner?.name || 'dein Partner'} auch ♥ gibt. Deine „Nein“ sieht niemand.
+            Wisch nach rechts (<Glyph e="♥" />), wenn du es kochen würdest, nach links, wenn nicht. Ein Match gibt es nur, wenn {partner?.name || 'dein Partner'} auch <Glyph e="♥" /> gibt. Deine „Nein“ sieht niemand.
           </p>
           {card ? (
             <div className="swipe-stage">
@@ -169,7 +170,7 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
                 aria-label={`Rezept: ${card.title}`}
               >
                 <RecipeThumb recipe={card} photos={data.photos} large />
-                {offset > 30 && <span className="swipe-stamp like" style={{ opacity: Math.min(1, offset / 90) }}>♥ Lecker</span>}
+                {offset > 30 && <span className="swipe-stamp like" style={{ opacity: Math.min(1, offset / 90) }}><Glyph e="♥" /> Lecker</span>}
                 {offset < -30 && <span className="swipe-stamp nope" style={{ opacity: Math.min(1, -offset / 90) }}>Eher nicht</span>}
                 <div className="swipe-info">
                   <span className="recipe-cat">{MEAL_LABELS[card.category]}{card.own ? (card.owner === userId ? ' · Eigenes' : ' · Vom Partner') : ''}</span>
@@ -181,16 +182,16 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
               <div className="swipe-actions">
                 <button className="swipe-btn nope" onClick={() => decide(false)} aria-label={`${card.title}: eher nicht`}>✕</button>
                 <button className="btn-link" onClick={() => onOpen(card.ref)}>Details</button>
-                <button className="swipe-btn like" onClick={() => decide(true)} aria-label={`${card.title}: lecker`}>♥</button>
+                <button className="swipe-btn like" onClick={() => decide(true)} aria-label={`${card.title}: lecker`}><Glyph e="♥" /></button>
               </div>
               <div className="row between">
-                <span className="muted small">Noch {queue.length} · {likes} ♥ · {nopes} ✕</span>
+                <span className="muted small">Noch {queue.length} · {likes} <Glyph e="♥" /> · {nopes} ✕</span>
                 {last && <button className="btn-link" onClick={undoLast}>↶ Rückgängig</button>}
               </div>
             </div>
           ) : (
             <div className="card stack empty-state">
-              <div className="empty-emoji">🎉</div>
+              <div className="empty-emoji"><Glyph e="🎉" /></div>
               <div className="card-title">Alle Rezepte bewertet</div>
               <p className="muted">
                 {likes} mit Herz, {matches.length} {matches.length === 1 ? 'Match' : 'Matches'}. Neue Rezepte (auch eigene) tauchen hier automatisch auf.
@@ -207,9 +208,9 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
         <>
           {matchRecipes.length === 0 ? (
             <div className="card stack empty-state">
-              <div className="empty-emoji">💞</div>
+              <div className="empty-emoji"><Glyph e="💞" /></div>
               <div className="card-title">Noch keine Matches</div>
-              <p className="muted">Sobald ihr beide bei einem Rezept ♥ gegeben habt, steht es hier – perfekt für den Wochenplan.</p>
+              <p className="muted">Sobald ihr beide bei einem Rezept <Glyph e="♥" /> gegeben habt, steht es hier – perfekt für den Wochenplan.</p>
             </div>
           ) : (
             <ul className="recipe-list">
@@ -218,7 +219,7 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
                   <button className="recipe-open" onClick={() => onOpen(r.ref)}>
                     <RecipeThumb recipe={r} photos={data.photos} />
                     <span className="recipe-main">
-                      <span className="recipe-cat">💞 Match · {MEAL_LABELS[r.category]}</span>
+                      <span className="recipe-cat"><Glyph e="💞" /> Match · {MEAL_LABELS[r.category]}</span>
                       <span className="recipe-title">{r.title}</span>
                       <span className="recipe-meta">{recipeMeta(r)}</span>
                     </span>
@@ -232,7 +233,7 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
 
       {newMatch && (
         <div className="pr-toast match-toast" role="status">
-          <strong>💞 Ihr habt ein Match!</strong>
+          <strong><Glyph e="💞" /> Ihr habt ein Match!</strong>
           <span className="small">Ihr beide mögt „{newMatch.title}“.</span>
           <div className="row">
             <button className="btn small" onClick={() => onOpen(newMatch.ref)}>Ansehen</button>

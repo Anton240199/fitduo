@@ -1,6 +1,7 @@
 // Karte „Einrichtung abschließen“ (Startseite) bzw. Übersicht aller Schritte (Profil)
 import type { Profile } from '../../lib/types';
 import { SETUP_STEPS, parseSetupState, setupProgress, type SetupStepId, type StepStatus } from '../../lib/setup';
+import { Glyph } from '../Icon';
 
 const STATUS_TEXT: Record<StepStatus | 'offen', string> = {
   erledigt: 'erledigt',
@@ -27,7 +28,7 @@ export default function SetupCard({ profile, onOpen, detailed }: { profile: Prof
       <section className="card setup-card setup-mini" aria-labelledby="setup-card-title">
         <div className="setup-mini-text">
           <div className="setup-mini-title" id="setup-card-title">Einrichtung abschließen ({p.handled} von {p.total} erledigt)</div>
-          {next && <div className="muted small">Als Nächstes: {next.emoji} {next.title}{state.steps[next.id] === 'unvollstaendig' ? ' – da fehlt noch etwas' : ''}</div>}
+          {next && <div className="muted small">Als Nächstes: <Glyph e={next.emoji} /> {next.title}{state.steps[next.id] === 'unvollstaendig' ? ' – da fehlt noch etwas' : ''}</div>}
         </div>
         <button className="btn small secondary" onClick={() => onOpen()}>Weiter einrichten</button>
       </section>
@@ -35,7 +36,7 @@ export default function SetupCard({ profile, onOpen, detailed }: { profile: Prof
 
   return (
     <section className="card stack setup-card" id="einrichtung" aria-labelledby="setup-card-title">
-      <div className="card-title" id="setup-card-title">⚙︎ Einrichtung</div>
+      <div className="card-title" id="setup-card-title"><Glyph e="⚙︎" /> Einrichtung</div>
       <p className="muted small">
         {p.complete
           ? p.done === p.total
@@ -53,7 +54,7 @@ export default function SetupCard({ profile, onOpen, detailed }: { profile: Prof
           return (
             <li key={s.id}>
               <button type="button" onClick={() => onOpen(s.id)}>
-                <span aria-hidden="true">{s.emoji}</span>
+                <span aria-hidden="true"><Glyph e={s.emoji} /></span>
                 <span className="setup-steps-name">{s.title}</span>
                 <span className={`summary-status ${st}`}>{STATUS_TEXT[st]}</span>
               </button>

@@ -32,6 +32,7 @@ import { WaterWidget } from '../components/health/Water';
 import { SupplementsWidget } from '../components/health/Supplements';
 import { RoutinesWidget } from '../components/health/Routines';
 import { DEFAULT_STEPS_GOAL, StepsWidget } from '../components/health/Steps';
+import { Glyph } from '../components/Icon';
 // Glow-up wird erst geladen, wenn das Widget sichtbar ist (kleineres Start-Bundle)
 const GlowupWidget = lazy(() => import('../components/glowup/GlowupWidget'));
 const InsightsWidget = lazy(() => import('../components/insights/InsightsWidget'));
@@ -543,7 +544,7 @@ export default function TodayPage({ profile, partner: anyPartner, solo, onAction
                   onAction(a.id);
                 }}
               >
-                <span className="today-action-emoji" aria-hidden="true">{a.emoji}</span>
+                <span className="today-action-emoji" aria-hidden="true"><Glyph e={a.emoji} /></span>
                 <span>{a.id === 'wasser' ? `+${glass}\u00a0ml` : a.label}{a.id === 'wasser' && <span className="sr-only"> Wasser eintragen</span>}</span>
               </button>
             ))}
@@ -583,7 +584,7 @@ export default function TodayPage({ profile, partner: anyPartner, solo, onAction
       <div className="today-head">
         <h2>Dein Tag</h2>
         {canCustomize && (
-          <button className="btn-link" onClick={() => setEditLayout(true)} aria-label="Dashboard anpassen">⚙︎ Anpassen</button>
+          <button className="btn-link" onClick={() => setEditLayout(true)} aria-label="Dashboard anpassen"><Glyph e="⚙︎" /> Anpassen</button>
         )}
       </div>
 

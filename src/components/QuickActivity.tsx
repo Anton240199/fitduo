@@ -6,6 +6,7 @@ import { INTENSITY_LABELS, type ActivityType, type Intensity } from '../lib/type
 import { parseDecimal, todayISO } from '../lib/format';
 import { isRun } from '../lib/running';
 import RunForm from './running/RunForm';
+import { Glyph } from './Icon';
 
 interface Props {
   userId: string;
@@ -117,7 +118,7 @@ export default function QuickActivity({ userId, onClose }: Props) {
         )}
         {runRecords && (
           <div className="stack">
-            <p className="card-title">🏆 Neuer Rekord!</p>
+            <p className="card-title"><Glyph e="🏆" /> Neuer Rekord!</p>
             <p>{runRecords.join(' · ')}</p>
             <button className="btn" onClick={() => onClose(true)}>Fertig</button>
           </div>

@@ -5,6 +5,7 @@ import { WEEKDAYS, addDaysB, berlinToday, formatDateB, isoWeekday } from '../../
 import { berlinDateOf } from '../../lib/strength';
 import { durationMinutes } from '../../lib/format';
 import Sheet from '../Sheet';
+import { Glyph } from '../Icon';
 
 const KIND_LABELS: Record<CalendarKind, string> = { training: 'Training', ruhetag: 'Ruhetag', termin: 'Termin', gemeinsam: 'Gemeinsam' };
 const KIND_EMOJI: Record<CalendarKind, string> = { training: '🏋️', ruhetag: '🛌', termin: '📌', gemeinsam: '👫' };
@@ -240,7 +241,7 @@ function DaySheet({
             return (
               <div className="entry-btn row-between" key={e.id}>
                 <span>
-                  {KIND_EMOJI[e.kind]} {e.title ?? KIND_LABELS[e.kind]}
+                  <Glyph e={KIND_EMOJI[e.kind]} /> {e.title ?? KIND_LABELS[e.kind]}
                   {e.note && <span className="muted small"> · {e.note}</span>}
                 </span>
                 <span className="sheet-actions">

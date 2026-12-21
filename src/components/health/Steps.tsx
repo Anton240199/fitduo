@@ -6,6 +6,7 @@ import { formatDateB, WEEKDAYS, isoWeekday } from '../../lib/habits';
 import { DEFAULT_STEPS_GOAL, parseSteps, stepsSeries, stepsStats } from '../../lib/steps';
 import type { Health } from '../../lib/useHealth';
 import { goalRangeText, parseGoal } from '../../lib/goals';
+import { Glyph } from '../Icon';
 
 export { DEFAULT_STEPS_GOAL };
 
@@ -25,7 +26,7 @@ export function StepsWidget({ health, goal, onGoal, userId, ownGoal = true }: { 
   return (
     <section className="card" aria-label="Schritte">
       <div className="card-head">
-        <div className="card-title">👟 Schritte</div>
+        <div className="card-title"><Glyph e="👟" /> Schritte</div>
         <div className="sheet-actions">
           <button className="btn-link" onClick={() => setDetail(true)}>Verlauf</button>
           <button className="btn-link" onClick={() => setEdit(true)}>{entry ? 'Ändern' : 'Eintragen'}</button>
@@ -41,7 +42,7 @@ export function StepsWidget({ health, goal, onGoal, userId, ownGoal = true }: { 
         </div>
         <div className="water-text">
           <div className="water-total">{fmt(steps)}</div>
-          <div className="muted small">von {fmt(goal)} Schritten{streak > 1 ? ` · 🔥 ${streak} Tage in Folge` : ''}</div>
+          <div className="muted small">von {fmt(goal)} Schritten{streak > 1 && <> · <Glyph e="🔥" /> {streak} Tage in Folge</>}</div>
           {!ownGoal && <div className="start-hint">Startwert, noch kein eigenes Ziel</div>}
           <div className="muted small">
             {entry

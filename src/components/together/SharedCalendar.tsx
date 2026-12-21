@@ -6,6 +6,7 @@ import { addDaysB, berlinToday, formatDateB } from '../../lib/habits';
 import { REMIND_OPTIONS, SHARED_TYPES, eventState, seriesDates, type SharedActivityType } from '../../lib/together';
 import { MISSING_009 } from '../../lib/useTogether';
 import type { CalendarEvent, Profile } from '../../lib/types';
+import { Glyph } from '../Icon';
 
 interface Props {
   userId: string;
@@ -109,7 +110,7 @@ export default function SharedCalendar({ userId, partner, onChanged }: Props) {
       {invites.map((e) => (
         <div key={e.id} className="card stack invite-card">
           <div className="card-head">
-            <div className="card-title">{SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} Einladung von {pName}</div>
+            <div className="card-title"><Glyph e={SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} /> Einladung von {pName}</div>
           </div>
           <EventLine e={e} />
           <div className="row">
@@ -137,7 +138,7 @@ export default function SharedCalendar({ userId, partner, onChanged }: Props) {
 
       {events && upcoming.length === 0 && invites.length === 0 && overdue.length === 0 && (
         <div className="card stack empty-state">
-          <div className="empty-emoji">📆</div>
+          <div className="empty-emoji"><Glyph e="📆" /></div>
           <div className="card-title">Nichts gemeinsam geplant</div>
           <p className="muted">Plant einen Spaziergang, eine Runde Tennis oder einen Kochabend – mit Uhrzeit, Ort und Erinnerung.</p>
         </div>
@@ -188,7 +189,7 @@ export default function SharedCalendar({ userId, partner, onChanged }: Props) {
             {done.slice(0, 15).map((e) => (
               <li key={e.id}>
                 <span>
-                  {SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} {e.title || SHARED_TYPES[e.activity_type as SharedActivityType]?.label}
+                  <Glyph e={SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} /> {e.title || SHARED_TYPES[e.activity_type as SharedActivityType]?.label}
                   <span className="muted small"> · {formatDateB(e.event_date)}</span>
                 </span>
                 {(e.user_id === userId || e.invite_status === 'angenommen') && e.done_at && Date.now() - Date.parse(e.done_at) < 7 * 86400000 ? (
@@ -248,7 +249,7 @@ function EventLine({ e }: { e: CalendarEvent }) {
   const t = SHARED_TYPES[e.activity_type as SharedActivityType] ?? SHARED_TYPES.sonstiges;
   return (
     <div className="event-line">
-      <strong>{t.emoji} {e.title || t.label}</strong>
+      <strong><Glyph e={t.emoji} /> {e.title || t.label}</strong>
       <span className="muted small">
         {formatDateB(e.event_date, { weekday: 'short', day: 'numeric', month: 'short' })}
         {time(e.start_time) ? `, ${time(e.start_time)}\u00a0Uhr` : ''}
@@ -311,7 +312,7 @@ function EventSheet({ userId, partner, event, onClose }: { userId: string; partn
       <div className="chips" role="group" aria-label="Art">
         {(Object.keys(SHARED_TYPES) as SharedActivityType[]).map((t) => (
           <button key={t} className={type === t ? 'chip active' : 'chip'} aria-pressed={type === t} onClick={() => setType(t)}>
-            {SHARED_TYPES[t].emoji} {SHARED_TYPES[t].label}
+            <Glyph e={SHARED_TYPES[t].emoji} /> {SHARED_TYPES[t].label}
           </button>
         ))}
       </div>

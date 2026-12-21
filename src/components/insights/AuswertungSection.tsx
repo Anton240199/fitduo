@@ -6,6 +6,7 @@ import { useDismissed, useRecentDataset } from '../../lib/useInsights';
 import type { Profile } from '../../lib/types';
 import EmptyState from '../EmptyState';
 import { InsightList, WeekReportView, useUndoDismiss, weekTitle } from './parts';
+import { Glyph } from '../Icon';
 
 const StoryViewer = lazy(() => import('./StoryViewer'));
 
@@ -61,7 +62,7 @@ export default function AuswertungSection({ profile, onToday }: { profile: Profi
 
       <section className="card stack">
         <div className="card-head">
-          <div className="card-title">💡 Für dich entdeckt</div>
+          <div className="card-title"><Glyph e="💡" /> Für dich entdeckt</div>
           {hiddenCount > 0 && (
             <button className="btn-link" onClick={() => restore()}>
               {hiddenCount} ausgeblendet – zeigen
@@ -81,7 +82,7 @@ export default function AuswertungSection({ profile, onToday }: { profile: Profi
       {report && (
         <section className="card stack">
           <div className="card-head">
-            <div className="card-title">📅 Wochenreport</div>
+            <div className="card-title"><Glyph e="📅" /> Wochenreport</div>
           </div>
           <div className="week-switch">
             <button className="icon-btn ghost" aria-label="Ältere Woche" disabled={week >= WEEKS - 1} onClick={() => setWeek(week + 1)}>‹</button>
@@ -114,7 +115,7 @@ export default function AuswertungSection({ profile, onToday }: { profile: Profi
       )}
 
       <section className="card stack">
-        <div className="card-title">🎞️ Monatsrückblick</div>
+        <div className="card-title"><Glyph e="🎞️" /> Monatsrückblick</div>
         {months.length ? (
           <>
             <p className="muted small">Dein Monat als Story zum Durchwischen – persönlich oder gemeinsam, jede Seite auch als Bild.</p>

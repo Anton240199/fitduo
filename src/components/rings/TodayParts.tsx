@@ -4,6 +4,7 @@ import { WEEKDAYS, formatDateB } from '../../lib/habits';
 import { formatDay } from '../../lib/format';
 import type { Activity } from '../../lib/types';
 import { plural } from '../../lib/text';
+import { Glyph } from '../Icon';
 
 const TONES: Tone[] = [1, 2, 3, 4];
 const DAY_NAMES = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -27,7 +28,7 @@ export function StreakWeek({ week, streak, longest, capped, today }: { week: Wee
   return (
     <section className="card streak-week" aria-label="Tagesstreak und Woche">
       <div className="card-head">
-        <div className="card-title"><span aria-hidden="true">🔥</span> <span className="tnum">{text}</span></div>
+        <div className="card-title"><span aria-hidden="true"><Glyph e="🔥" /></span> <span className="tnum">{text}</span></div>
         {longest > streak && <span className="muted small tnum">Rekord {longest}</span>}
       </div>
       {streak === 0 && <p className="muted small">Ein Tag zählt, wenn alle geplanten großen Ringe zu sind.</p>}
@@ -58,7 +59,7 @@ export function NextUp({ next, allClosed, onAction }: { next: NextStep | null; a
     if (!allClosed) return null;
     return (
       <section className="card next-up done">
-        <div className="card-title">Alles geschafft für heute 🎉</div>
+        <div className="card-title">Alles geschafft für heute <Glyph e="🎉" /></div>
         <p className="muted small">Alle Ringe sind zu. Morgen geht’s weiter.</p>
       </section>
     );
@@ -95,7 +96,7 @@ export function NextWorkout({ running, planned, doneToday, today, onStart, onPla
     return (
       <section className="card next-workout">
         <div>
-          <div className="card-title">🏋️ {doneToday ? 'Training erledigt' : 'Nächstes Workout'}</div>
+          <div className="card-title"><Glyph e="🏋️" /> {doneToday ? 'Training erledigt' : 'Nächstes Workout'}</div>
           <div className="muted small">Noch kein Training im Kalender geplant.</div>
         </div>
         <button className="btn secondary" onClick={onPlan}>Planen</button>
@@ -105,7 +106,7 @@ export function NextWorkout({ running, planned, doneToday, today, onStart, onPla
   return (
     <section className="card next-workout">
       <div>
-        <div className="card-title">🏋️ {planned.title ?? 'Training'}</div>
+        <div className="card-title"><Glyph e="🏋️" /> {planned.title ?? 'Training'}</div>
         <div className="muted small">Geplant {when}</div>
       </div>
       <button className={planned.date === today ? 'btn' : 'btn secondary'} onClick={onStart}>Starten</button>
@@ -121,7 +122,7 @@ export function PartnerRings({ name, rings, last, onOpen }: { name: string; ring
     <button className="card partner-rings" onClick={onOpen}>
       {rings && <MiniRings rings={rings} size={44} />}
       <span className="partner-text">
-        <span className="card-title"><span aria-hidden="true">👫 </span>{name}</span>
+        <span className="card-title"><span aria-hidden="true"><Glyph e="👫" /> </span>{name}</span>
         <span className="muted small tnum">
           {rings ? (planned ? `${closed} von ${planned} ${plural(planned, 'Ring', 'Ringen')} geschlossen` : 'heute nichts geplant') : 'Ringe gerade nicht verfügbar'}
           {rings && planned > 0 && closed === planned && rings.every((r) => isClosed(r.status) || r.status === 'nicht_geplant') ? ' 🎉' : ''}

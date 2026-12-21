@@ -22,6 +22,7 @@ import Sheet from './Sheet';
 import { confirmDialog } from './ConfirmDialog';
 import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
 import InfoButton from './InfoButton';
+import { Glyph } from './Icon';
 
 interface SetState {
   setNumber: number;
@@ -460,7 +461,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
   if (summary) {
     return (
       <>
-        <h1>Workout geschafft 💪</h1>
+        <h1>Workout geschafft <Glyph e="💪" /></h1>
         <div className="stats">
           <div className="stat">
             <div className="stat-value">{summary.minutes}</div>
@@ -483,7 +484,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
         </div>
         {prs.length > 0 && (
           <div className="card stack">
-            <div className="card-title">🏆 Rekorde</div>
+            <div className="card-title"><Glyph e="🏆" /> Rekorde</div>
             <ul className="plain">
               {prs.map((p, i) => (
                 <li key={i}>
@@ -640,7 +641,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
 
       {toast && (
         <div className="pr-toast" role="status">
-          <strong>🏆 Neuer Rekord!</strong>
+          <strong><Glyph e="🏆" /> Neuer Rekord!</strong>
           <span>
             {toast.exercise}: {PR_LABELS[toast.kinds[0]]}
           </span>

@@ -21,6 +21,7 @@ import {
 import ProgramWizard from './ProgramWizard';
 import TaskPicker, { draftKey, type TaskDraft } from './TaskPicker';
 import { PhotoPair, PhotoPickSheet, ProgramCalendar, ReflectionList, ReflectionSheet, Ring, SummaryView, TaskList, usePhotos } from './parts';
+import { Glyph } from '../Icon';
 
 interface Props {
   userId: string;
@@ -175,7 +176,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
 
       {!p && !recentShown && (
         <section className="card stack glow-intro">
-          <div className="empty-emoji" aria-hidden="true">✨</div>
+          <div className="empty-emoji" aria-hidden="true"><Glyph e="✨" /></div>
           <div className="card-title">Dein Glow-up-Programm</div>
           <p className="muted small">
             14, 30 oder 90 Tage für dich: Fitness, Schlaf, Hautpflege, Lesen und mehr. Verknüpfe deine Gewohnheiten und Routinen – was du dort abhakst, zählt automatisch. Ein Tag gilt ab 80&nbsp;% als geschafft, Pausen sind jederzeit möglich.
@@ -189,7 +190,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
           <section className="card stack glow-head">
             <div className="row between align-start">
               <div>
-                <div className="card-title">{p.emoji} {p.title}</div>
+                <div className="card-title"><Glyph e={p.emoji} /> {p.title}</div>
                 <div className="muted small">
                   {tl.state === 'geplant'
                     ? `Start am ${formatDateB(p.start_date, { weekday: 'long', day: 'numeric', month: 'long' })}`
@@ -230,7 +231,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
 
           {due.length > 0 && tl.state !== 'geplant' && (
             <section className="card stack invite-card">
-              <div className="card-title">📝 Woche {due[0]} geschafft</div>
+              <div className="card-title"><Glyph e="📝" /> Woche {due[0]} geschafft</div>
               <p className="muted small">Zwei Minuten Rückblick: Was lief gut, was war schwierig, worauf achtest du als Nächstes?</p>
               <button className="btn" onClick={() => setReflect({ week: due[0], existing: null })}>Reflexion schreiben</button>
             </section>
@@ -253,7 +254,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
 
           {tl.state === 'pausiert' && open && (
             <section className="card stack">
-              <div className="card-title">⏸ Pause seit {formatDateB(open.start_date, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+              <div className="card-title"><Glyph e="⏸" /> Pause seit {formatDateB(open.start_date, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
               <p className="muted small">Kein Druck – Pausentage zählen nicht und verlängern das Programm. Weiter geht es, wann du willst.</p>
               <button className="btn" disabled={busy} onClick={() => resume(open)}>Ab heute fortsetzen</button>
             </section>
@@ -271,7 +272,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
               <div className="card-title">Deine Ziele</div>
               <ul className="plain goal-list">
                 {p.goals.map((x) => (
-                  <li key={x}>🎯 {x}</li>
+                  <li key={x}><Glyph e="🎯" /> {x}</li>
                 ))}
               </ul>
             </section>
@@ -314,7 +315,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
 
       {!p && recentShown && (
         <section className="card stack">
-          <div className="card-title">{recentShown.status === 'abgeschlossen' ? '🎉' : '🌱'} {recentShown.emoji} {recentShown.title}</div>
+          <div className="card-title"><Glyph e={recentShown.status === 'abgeschlossen' ? '🎉' : '🌱'} /> <Glyph e={recentShown.emoji} /> {recentShown.title}</div>
           <ProgramSummary userId={userId} program={recentShown} today={today} />
           <button className="btn" onClick={() => setWizard(true)}>Neues Programm starten</button>
         </section>
@@ -326,7 +327,7 @@ export default function GlowupSection({ userId, onPhotos }: Props) {
           <ul className="plain history-list">
             {finished.map((x) => (
               <li key={x.id}>
-                <span>{x.emoji} {x.title}<br /><span className="muted small">{formatDateB(x.start_date)} – {formatDateB(x.ended_on ?? x.start_date)} · {x.status === 'abgeschlossen' ? 'abgeschlossen' : 'beendet'}</span></span>
+                <span><Glyph e={x.emoji} /> {x.title}<br /><span className="muted small">{formatDateB(x.start_date)} – {formatDateB(x.ended_on ?? x.start_date)} · {x.status === 'abgeschlossen' ? 'abgeschlossen' : 'beendet'}</span></span>
                 <button className="btn-link" onClick={() => setHistory(x)}>Übersicht</button>
               </li>
             ))}
@@ -423,7 +424,7 @@ function ManageTasks({ userId, program, tasks, today, onClose, onChanged }: {
           {active.map((t) => (
             <li key={t.id}>
               <span className="chosen-text">
-                {t.emoji} {t.title}
+                <Glyph e={t.emoji} /> {t.title}
                 <span className="muted small">{areaInfo(t.area).label}</span>
               </span>
               <button className="icon-btn ghost" aria-label={`${t.title} entfernen`} disabled={busy || active.length <= 1} onClick={() => remove(t)}>✕</button>

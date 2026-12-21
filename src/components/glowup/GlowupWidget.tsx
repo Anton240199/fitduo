@@ -4,6 +4,7 @@ import { firstTime } from '../../lib/useTogether';
 import { useGlowup } from '../../lib/useGlowup';
 import { dayResult, todayText, type Task } from '../../lib/glowup';
 import { Ring, TaskList } from './parts';
+import { Glyph } from '../Icon';
 
 /** Glow-up-Fortschritt auf „Heute“: Ring, heutige Aufgaben, Abhaken */
 export default function GlowupWidget({ userId, onOpen }: { userId: string; onOpen: () => void }) {
@@ -20,7 +21,7 @@ export default function GlowupWidget({ userId, onOpen }: { userId: string; onOpe
   if (!p || !tl)
     return (
       <div className="card stack">
-        <div className="card-title">✨ Glow-up</div>
+        <div className="card-title"><Glyph e="✨" /> Glow-up</div>
         <p className="muted small">Ein Programm über 14, 30 oder 90 Tage – mit deinen Gewohnheiten und Routinen.</p>
         <button className="btn secondary" onClick={onOpen}>Programm ansehen</button>
       </div>
@@ -38,7 +39,7 @@ export default function GlowupWidget({ userId, onOpen }: { userId: string; onOpe
   return (
     <div className="card stack">
       <div className="card-head">
-        <div className="card-title">{p.emoji} {p.title}</div>
+        <div className="card-title"><Glyph e={p.emoji} /> {p.title}</div>
         <button className="btn-link" onClick={onOpen}>Mehr</button>
       </div>
       <div className="glow-today">

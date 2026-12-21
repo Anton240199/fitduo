@@ -13,6 +13,7 @@ import TodayPage from './pages/TodayPage';
 import { parseDeepLink } from './lib/deeplink';
 import { ConfirmHost } from './components/ConfirmDialog';
 import { setupSupported, type SetupStepId } from './lib/setup';
+import { Glyph } from './components/Icon';
 const GoalsStart = lazy(() => import('./components/goals/GoalsStart'));
 const SetupWizard = lazy(() => import('./components/setup/SetupWizard'));
 const NotificationBell = lazy(() => import('./components/NotificationBell'));
@@ -247,7 +248,7 @@ function Shell({ session }: { session: Session }) {
     return (
       <div className="page center">
         <div className="card stack empty-state" role="alert">
-          <div className="empty-emoji" aria-hidden="true">{offline ? '📡' : '⚠️'}</div>
+          <div className="empty-emoji" aria-hidden="true"><Glyph e={offline ? '📡' : '⚠️'} /></div>
           <div className="card-title">{offline ? 'Keine Internetverbindung' : 'Profil konnte nicht geladen werden'}</div>
           <p className="muted">
             {offline

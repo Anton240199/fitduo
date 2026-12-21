@@ -14,6 +14,7 @@ import {
   weekCount,
   type Habit,
 } from '../lib/habits';
+import { Glyph } from './Icon';
 
 interface Props {
   habit: Habit;
@@ -70,7 +71,7 @@ export default function HabitDetail({ habit, map, today, onEdit, onUpdated, onRe
         </div>
 
         <div className="habit-hero">
-          <span className="habit-hero-emoji" aria-hidden="true">{habit.emoji}</span>
+          <span className="habit-hero-emoji" aria-hidden="true"><Glyph e={habit.emoji} /></span>
           <div>
             <h2 className="habit-h2">{habit.name}</h2>
             <div className="muted small">
@@ -82,13 +83,13 @@ export default function HabitDetail({ habit, map, today, onEdit, onUpdated, onRe
 
         {info.freshStart && (
           <div className="card fresh-start">
-            🌱 <strong>Neuer Start heute.</strong> Passiert jedem – dein bester Lauf von {info.longest} {unit(habit, info.longest)} bleibt.
+            <Glyph e="🌱" /> <strong>Neuer Start heute.</strong> Passiert jedem – dein bester Lauf von {info.longest} {unit(habit, info.longest)} bleibt.
           </div>
         )}
 
         <div className="stats three">
           <div className="stat">
-            <div className="stat-value">🔥 {info.current}</div>
+            <div className="stat-value"><Glyph e="🔥" /> {info.current}</div>
             <div className="stat-label">Aktuell ({unit(habit, info.current)})</div>
           </div>
           <div className="stat">

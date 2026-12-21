@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { WEEKDAYS, formatDateB } from '../lib/habits';
 import { WEEK_STATE_TEXT, type WeekDayPlan, type WeekOverviewData, type WeekState } from '../lib/week';
+import { Glyph } from './Icon';
 
 const MARK: Record<WeekState, string> = { erledigt: '✓', geplant: '', offen: '–', ruhetag: 'R', frei: '' };
 
@@ -32,7 +33,7 @@ export default function WeekOverview({ data, onGoal, onCalendar }: Props) {
   return (
     <section className="card stack week-overview" aria-label="Deine Woche">
       <div className="card-head">
-        <div className="card-title">🗓️ Deine Woche</div>
+        <div className="card-title"><Glyph e="🗓️" /> Deine Woche</div>
         <button type="button" className="btn-link" onClick={onCalendar}>Planen</button>
       </div>
 

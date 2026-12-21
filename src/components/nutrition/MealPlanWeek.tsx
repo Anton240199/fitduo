@@ -17,6 +17,7 @@ import type { MealCategory, Profile } from '../../lib/types';
 import type { RecipesData } from '../../lib/useRecipes';
 import { DayMealPicker, RecipeThumb, Stepper } from './parts';
 import { count } from '../../lib/text';
+import { Glyph } from '../Icon';
 
 interface Props {
   userId: string;
@@ -141,7 +142,7 @@ export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping
 
       {entries && mine.length === 0 && (
         <div className="card stack empty-state">
-          <div className="empty-emoji">📅</div>
+          <div className="empty-emoji"><Glyph e="📅" /></div>
           <div className="card-title">Noch nichts geplant</div>
           <p className="muted">Tippe bei einem Tag auf „+ Gericht“ oder öffne ein Rezept und wähle „In den Wochenplan“. Aus dem Plan entsteht per Knopfdruck die Einkaufsliste.</p>
         </div>
@@ -186,7 +187,7 @@ export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping
 
       {entries && (
         <div className="card stack">
-          <div className="card-title">🛒 Einkaufsliste</div>
+          <div className="card-title"><Glyph e="🛒" /> Einkaufsliste</div>
           <p className="muted small">
             Fasst die Zutaten deiner {recipeCount} geplanten {recipeCount === 1 ? 'Mahlzeit' : 'Mahlzeiten'} dieser Woche zusammen – umgerechnet auf die geplanten Portionen. Erstellst du sie neu, ersetzt sie deine noch offenen Plan-Zutaten dieser Woche; selbst eingetragene und abgehakte bleiben.
           </p>
@@ -241,7 +242,7 @@ function PlanRow({
   return (
     <li className="plan-row">
       <button className="plan-open" disabled={!recipe} onClick={() => recipe && onOpen(recipe.ref)}>
-        {recipe ? <RecipeThumb recipe={recipe} photos={photos} /> : <span className="recipe-emoji no-color" aria-hidden="true">🍴</span>}
+        {recipe ? <RecipeThumb recipe={recipe} photos={photos} /> : <span className="recipe-emoji no-color" aria-hidden="true"><Glyph e="🍴" /></span>}
         <span className="plan-text">
           <span className="muted small">{MEAL_SHORT[e.meal]}{partnerName ? ` · ${partnerName}` : ''}</span>
           <span className="plan-title">{title}</span>
@@ -316,7 +317,7 @@ function PlanEntrySheet({ userId, date: initialDate, data, onClose }: { userId: 
                 >
                   <span aria-hidden="true">{r.emoji}</span>
                   <span className="pick-title">{r.title}</span>
-                  <span className="muted small">{data.favs.has(r.ref) ? '♥' : r.own ? 'Eigenes' : ''}</span>
+                  <span className="muted small">{data.favs.has(r.ref) ? <Glyph e="♥" /> : r.own ? 'Eigenes' : ''}</span>
                 </button>
               </li>
             ))}

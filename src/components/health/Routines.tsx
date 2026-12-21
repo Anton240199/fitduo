@@ -22,6 +22,7 @@ import {
 } from '../../lib/routines';
 import { burst, celebrate } from '../../lib/confetti';
 import { newId, type Health } from '../../lib/useHealth';
+import { Glyph } from '../Icon';
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -41,7 +42,7 @@ export function RoutinesWidget({ health }: { health: Health }) {
   return (
     <section className="card stack" aria-label="Routinen">
       <div className="card-head">
-        <div className="card-title">☀️ Routinen</div>
+        <div className="card-title"><Glyph e="☀️" /> Routinen</div>
         <button className="btn-link" onClick={() => (active.length ? setManage(true) : setDraft({}))}>{active.length ? 'Verwalten' : '+ Eigene'}</button>
       </div>
 
@@ -50,7 +51,7 @@ export function RoutinesWidget({ health }: { health: Health }) {
           <p className="muted small">Leg eine Morgen- oder Abendroutine an. Schritte kannst du mit Gewohnheiten, Wasser, Supplements oder dem Check-in verknüpfen.</p>
           <div className="chips">
             {ROUTINE_TEMPLATES.map((t) => (
-              <button key={t.kind} className="chip" onClick={() => setDraft({ template: t })}>{KIND_EMOJI[t.kind]} {t.name}</button>
+              <button key={t.kind} className="chip" onClick={() => setDraft({ template: t })}><Glyph e={KIND_EMOJI[t.kind]} /> {t.name}</button>
             ))}
           </div>
         </>
@@ -67,7 +68,7 @@ export function RoutinesWidget({ health }: { health: Health }) {
             <div className="routine-head">
               <MiniRing done={p.done} total={p.total} />
               <button className="routine-title" onClick={() => setOpenId(open ? null : r.id)} aria-expanded={open}>
-                <span className="intake-name">{r.emoji} {r.name}</span>
+                <span className="intake-name"><Glyph e={r.emoji} /> {r.name}</span>
                 <span className="muted small">
                   {p.total === 0 ? 'Noch keine Schritte' : p.complete ? 'Geschafft ✓' : `${p.done} von ${p.total} Schritten`}
                   {st.current > 0 ? ` · 🔥 ${st.current}` : ''}
@@ -161,8 +162,8 @@ function RoutinesSheet({ health, onClose, onEdit, onNew }: { health: Health; onC
       <li key={r.id}>
         <button className="entry-btn" onClick={() => onEdit(r)}>
           <span className="row-between">
-            <span className="intake-name">{r.emoji} {r.name}</span>
-            <span className="muted small">🔥 {st.current} · längster {st.longest}</span>
+            <span className="intake-name"><Glyph e={r.emoji} /> {r.name}</span>
+            <span className="muted small"><Glyph e="🔥" /> {st.current} · längster {st.longest}</span>
           </span>
           <span className="muted small">{KIND_LABELS[r.kind]} · {n} Schritte · {r.days.length === 7 ? 'täglich' : r.days.map((d) => WEEKDAYS[d - 1]).join(', ')}</span>
         </button>
@@ -451,7 +452,7 @@ function RoutineGuide({ health, routine, onClose }: { health: Health; routine: R
       {health.error && <p className="error small" role="alert">{health.error}</p>}
       {showFinish ? (
         <div className="guide-body">
-          <div className="milestone-emoji" aria-hidden="true">{p.complete ? '🎉' : routine.emoji}</div>
+          <div className="milestone-emoji" aria-hidden="true"><Glyph e={p.complete ? '🎉' : routine.emoji} /></div>
           <h2>{p.complete ? `${routine.name} geschafft!` : 'Ende erreicht'}</h2>
           <p className="muted">{p.complete ? 'Stark – das zählt für deinen Routinen-Streak.' : p.total - p.done === 1 ? 'Einen Schritt hast du übersprungen. Du kannst ihn später noch abhaken.' : `${p.total - p.done} Schritte hast du übersprungen. Du kannst sie später noch abhaken.`}</p>
           <button className="btn" onClick={onClose}>Fertig</button>
@@ -465,7 +466,7 @@ function RoutineGuide({ health, routine, onClose }: { health: Health; routine: R
           {step.duration_min && (
             <div className="guide-timer">
               {left === null ? (
-                <button className="btn secondary" onClick={() => { setNow(Date.now()); setEndAt(Date.now() + step.duration_min! * 60000); }}>⏱ {step.duration_min}&nbsp;min starten</button>
+                <button className="btn secondary" onClick={() => { setNow(Date.now()); setEndAt(Date.now() + step.duration_min! * 60000); }}><Glyph e="⏱" /> {step.duration_min}&nbsp;min starten</button>
               ) : (
                 <div className={`timer-value${left === 0 ? ' over' : ''}`} aria-live="polite">
                   {left === 0 ? 'Zeit um ✓' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}

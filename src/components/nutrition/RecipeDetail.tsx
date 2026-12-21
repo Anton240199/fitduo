@@ -5,6 +5,7 @@ import { RECIPE_PHOTO_BUCKET } from '../../lib/useRecipes';
 import type { AnyRecipe } from '../../lib/nutrition';
 import type { Profile } from '../../lib/types';
 import { AddToPlanSheet, FitBadges, HeartButton, RecipeThumb } from './parts';
+import { Glyph } from '../Icon';
 
 interface Props {
   recipe: AnyRecipe;
@@ -81,7 +82,7 @@ export default function RecipeDetail({ recipe: r, userId, partner, fit, isFav, p
       </div>
       <FitBadges fit={fit} />
 
-      <button className="btn" onClick={() => setPlanning(true)}>📅 In den Wochenplan</button>
+      <button className="btn" onClick={() => setPlanning(true)}><Glyph e="📅" /> In den Wochenplan</button>
       {planned && <p className="success small" role="status">Eingeplant: {planned}</p>}
 
       {r.ingredients.length > 0 && (

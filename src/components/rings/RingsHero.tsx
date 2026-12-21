@@ -3,6 +3,7 @@ import RingGraphic, { type Tone } from './RingGraphic';
 import { closedCount, isClosed, plannedCount, type Ring } from '../../lib/rings';
 import { burst, celebrate } from '../../lib/confetti';
 import { prefersReducedMotion } from '../../lib/habits';
+import { Glyph } from '../Icon';
 
 // Hero oben auf "Heute": Begrüßung, darunter ein Board mit den vier großen
 // Ringen (Bewegung, Training, Ernährung, Trinken), dem Tagesstand und je einer
@@ -140,7 +141,7 @@ function ChipButton({ ring, onOpen, onQuick, pop }: { ring: Ring; onOpen: () => 
         </span>
       )}
       <span className="chip-text">
-        <span className="chip-label"><span aria-hidden="true">{ring.emoji} </span>{ring.label}</span>
+        <span className="chip-label"><span aria-hidden="true"><Glyph e={ring.emoji} /> </span>{ring.label}</span>
         {setup ? <span className="chip-value">{ring.text}</span> : <span className="chip-value tnum" aria-hidden="true">{ring.text}{ring.goalSource === 'vorschlag' ? ' · Startwert' : ''}</span>}
         {!setup && <span className="sr-only">, {ring.say}</span>}
       </span>
@@ -276,7 +277,7 @@ export default function RingsHero(p: Props) {
           <div className="board-side">
             <span className="rings-summary tnum" role="status">{summary}</span>
             <span className={`board-streak tnum${p.streak > 0 ? ' on' : ''}`}>
-              {p.streak > 0 && <span aria-hidden="true">🔥 </span>}
+              {p.streak > 0 && <span aria-hidden="true"><Glyph e="🔥" /> </span>}
               {streakText}
             </span>
           </div>
@@ -291,7 +292,7 @@ export default function RingsHero(p: Props) {
 
       {finale && (
         <div className="rings-finale" role="status">
-          <span className="finale-flame" aria-hidden="true">🔥</span>
+          <span className="finale-flame" aria-hidden="true"><Glyph e="🔥" /></span>
           <div>
             <div className="finale-title">Alle Ringe geschlossen!</div>
             <div className="muted small tnum">{shownStreak === 1 ? '1 Tag in Folge' : `${shownStreak} Tage in Folge`}</div>

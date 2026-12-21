@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { errorText, supabase } from '../../lib/supabase';
 import { isPantry, parseIngredientLine } from '../../lib/nutrition';
 import type { Profile } from '../../lib/types';
+import { Glyph } from '../Icon';
 
 interface Item {
   id: string;
@@ -135,7 +136,7 @@ export default function ShoppingList({ userId, partner }: { userId: string; part
 
       {items && open.length === 0 && (
         <div className="card stack empty-state">
-          <div className="empty-emoji">🛒</div>
+          <div className="empty-emoji"><Glyph e="🛒" /></div>
           <div className="card-title">{done.length ? 'Alles erledigt' : 'Die Liste ist leer'}</div>
           <p className="muted">Trag oben etwas ein oder erstelle die Liste aus dem Wochenplan.</p>
         </div>

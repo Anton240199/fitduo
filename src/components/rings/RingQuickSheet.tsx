@@ -8,6 +8,7 @@ import { QUICK_AMOUNTS, formatLiters, formatMl, lastEntry } from '../../lib/wate
 import { parseSteps } from '../../lib/steps';
 import { GOALS, formatGoal, goalRangeText, parseGoal, type GoalId } from '../../lib/goals';
 import { isClosed, RING_INFO, type Ring } from '../../lib/rings';
+import { Glyph } from '../Icon';
 
 // Schnelleingabe als Bottom Sheet: das Nötigste für den jeweiligen Ring,
 // ohne die Startseite zu verlassen. Alles schreibt über die bestehenden
@@ -116,7 +117,7 @@ function HabitsQuick({ health }: { health: Health }) {
           <li key={h.id}>
             <button className={`quick-toggle${done ? ' done' : ''}`} aria-pressed={done} onClick={() => health.setHabitDone(h.id, today, !done)}>
               <span className="quick-box" aria-hidden="true">{done ? '✓' : ''}</span>
-              <span>{h.emoji} {h.name}</span>
+              <span><Glyph e={h.emoji} /> {h.name}</span>
             </button>
           </li>
         );
@@ -133,7 +134,7 @@ function RoutineQuick({ health, kind, onCheckin }: { health: Health; kind: 'morg
     <div className="stack">
       {routines.map((r) => (
         <div key={r.id} className="stack">
-          <div className="small muted">{r.emoji} {r.name}</div>
+          <div className="small muted"><Glyph e={r.emoji} /> {r.name}</div>
           <ul className="plain quick-list">
             {activeSteps(health.data.steps, r.id, today).map((s) => {
               const done = stepDone(s, today, health.ctx);

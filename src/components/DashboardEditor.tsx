@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Sheet from './Sheet';
 import { defaultLayout, isDefaultLayout, moveWidget, toggleWidget, widgetInfo, type LayoutItem } from '../lib/dashboard';
 import { DEFAULT_HERO, HERO_CHOICES, RING_INFO, type RingId } from '../lib/rings';
+import { Glyph } from './Icon';
 
 interface Props {
   layout: LayoutItem[];
@@ -63,7 +64,7 @@ export default function DashboardEditor({ layout: initial, hero: initialHero, on
           return (
             <li key={item.id} className={item.visible ? '' : 'hidden-widget'}>
               <label className="switch-row dash-switch">
-                <span><span className="switch-title">{w.emoji} {w.title}</span></span>
+                <span><span className="switch-title"><Glyph e={w.emoji} /> {w.title}</span></span>
                 <input type="checkbox" className="switch" checked={item.visible} onChange={() => setLayout((l) => toggleWidget(l, item.id))} />
               </label>
               <button className="icon-btn" disabled={i === 0} onClick={() => move(item.id, -1)} aria-label={`${w.title} nach oben`}>↑</button>

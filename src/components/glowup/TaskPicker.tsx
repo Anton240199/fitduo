@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { WEEKDAYS, type Habit } from '../../lib/habits';
 import type { Routine } from '../../lib/routines';
 import { ALL_DAYS, KIND_HINT, MAX_TASKS, areaInfo, suggestionsFor, type Area, type TaskKind } from '../../lib/glowup';
+import { Glyph } from '../Icon';
 
 /** Aufgabe vor dem Speichern */
 export interface TaskDraft {
@@ -96,7 +97,7 @@ export default function TaskPicker({ userId, areas, chosen, count, onAdd, onRemo
                 <button className={`pick-row${on ? ' on' : ''}`} aria-pressed={on} disabled={on ? !onRemove : full} onClick={() => toggle({ ...s, ref_id: null })}>
                   <span className="pick-check" aria-hidden="true">{on ? '✓' : '+'}</span>
                   <span className="pick-text">
-                    <span>{s.emoji} {s.title}</span>
+                    <span><Glyph e={s.emoji} /> {s.title}</span>
                     <span className="muted small">{areaInfo(s.area).label} · {dayText(s.days)} · {KIND_HINT[s.kind]}</span>
                   </span>
                 </button>
@@ -129,7 +130,7 @@ export default function TaskPicker({ userId, areas, chosen, count, onAdd, onRemo
                   <button className={`pick-row${on ? ' on' : ''}`} aria-pressed={on} disabled={!on && full} onClick={() => toggle(d)}>
                     <span className="pick-check" aria-hidden="true">{on ? '✓' : '+'}</span>
                     <span className="pick-text">
-                      <span>{h.emoji} {h.name}</span>
+                      <span><Glyph e={h.emoji} /> {h.name}</span>
                       <span className="muted small">Gewohnheit · {dayText(d.days)}</span>
                     </span>
                   </button>
@@ -144,7 +145,7 @@ export default function TaskPicker({ userId, areas, chosen, count, onAdd, onRemo
                   <button className={`pick-row${on ? ' on' : ''}`} aria-pressed={on} disabled={!on && full} onClick={() => toggle(d)}>
                     <span className="pick-check" aria-hidden="true">{on ? '✓' : '+'}</span>
                     <span className="pick-text">
-                      <span>{r.emoji} {r.name}</span>
+                      <span><Glyph e={r.emoji} /> {r.name}</span>
                       <span className="muted small">Routine · {dayText(r.days)}</span>
                     </span>
                   </button>

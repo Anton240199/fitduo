@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { errorText, supabase } from '../lib/supabase';
 import { CATEGORIES, DEFAULT_SETTINGS, fromRow, isOn, timeOf, type NotifyCategory, type NotifySettings, type PushEnv } from '../lib/notify';
 import { currentPushEnv, currentSubscription, disablePush, enablePush } from '../lib/push';
+import { Glyph } from './Icon';
 
 const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -47,7 +48,7 @@ export default function NotificationSettings({ userId, pushLabel = 'Push auf die
   if (!settings) {
     return (
       <div className="card stack" aria-busy="true">
-        <div className="card-title">🔔 Mitteilungen</div>
+        <div className="card-title"><Glyph e="🔔" /> Mitteilungen</div>
         <span className="skeleton-line" />
         <span className="skeleton-line short" />
       </div>
@@ -126,14 +127,14 @@ export default function NotificationSettings({ userId, pushLabel = 'Push auf die
 
   return (
     <div className="card stack" id="benachrichtigungen">
-      <div className="card-title">🔔 Mitteilungen</div>
+      <div className="card-title"><Glyph e="🔔" /> Mitteilungen</div>
 
       <div className="stack tight">
         <div className="switch-title">Push auf diesem Gerät</div>
         {env.kind === 'ios-browser' && (
           <p className="muted small">Auf iPhone und iPad gehen Push-Mitteilungen nur, wenn FitDuo über „Teilen → Zum Home-Bildschirm“ installiert ist (ab iOS 16.4). Öffne die App danach vom Home-Bildschirm und schalte Push hier ein.</p>
         )}
-        {env.kind === 'unsupported' && <p className="muted small">Dieser Browser unterstützt keine Push-Mitteilungen. Alles erscheint trotzdem unter 🔔 in der App.</p>}
+        {env.kind === 'unsupported' && <p className="muted small">Dieser Browser unterstützt keine Push-Mitteilungen. Alles erscheint trotzdem unter <Glyph e="🔔" /> in der App.</p>}
         {env.kind === 'denied' && <p className="muted small">Mitteilungen sind für FitDuo in den Browser- bzw. Geräte-Einstellungen blockiert. Erlaube sie dort, dann kannst du Push hier einschalten.</p>}
         {env.kind === 'ready' && (
           pushOnHere ? (
@@ -142,7 +143,7 @@ export default function NotificationSettings({ userId, pushLabel = 'Push auf die
             <button className="btn" onClick={turnOn} disabled={busy}>{busy ? 'Einen Moment …' : pushLabel}</button>
           )
         )}
-        <p className="muted small">Ohne Push siehst du alle Mitteilungen unter 🔔 oben rechts, sobald du die App öffnest.</p>
+        <p className="muted small">Ohne Push siehst du alle Mitteilungen unter <Glyph e="🔔" /> oben rechts, sobald du die App öffnest.</p>
       </div>
 
       {devices.length > 0 && (
@@ -168,7 +169,7 @@ export default function NotificationSettings({ userId, pushLabel = 'Push auf die
           <div key={c.id} className="notify-cat">
             <label className="switch-row">
               <span>
-                <span className="switch-title">{c.emoji} {c.label}</span>
+                <span className="switch-title"><Glyph e={c.emoji} /> {c.label}</span>
                 <span className="muted small">{c.hint}</span>
               </span>
               <input type="checkbox" className="switch" checked={isOn(settings, c.id)} onChange={() => toggle(c.id)} />
@@ -203,7 +204,7 @@ export default function NotificationSettings({ userId, pushLabel = 'Push auf die
           <input type="time" value={settings.quiet_to} onChange={(e) => e.target.value && save({ ...settings, quiet_to: e.target.value })} />
         </label>
       </div>
-      <p className="muted small">In der Ruhezeit (deutsche Zeit) kommt kein Push – die Mitteilung landet nur unter 🔔.</p>
+      <p className="muted small">In der Ruhezeit (deutsche Zeit) kommt kein Push – die Mitteilung landet nur unter <Glyph e="🔔" />.</p>
 
       <div className="stack tight">
         <div className="label">Höchstens so viele Push pro Tag</div>

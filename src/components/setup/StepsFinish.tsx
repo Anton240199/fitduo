@@ -8,6 +8,7 @@ import { GOAL_LABELS, LEVEL_LABELS } from '../../lib/types';
 import { PLACE_LABELS, SETUP_STEPS, fmt, type SetupStepId } from '../../lib/setup';
 import RingGraphic from '../rings/RingGraphic';
 import { ChipPick, StepError, StepSkeleton, useRegister, type StepProps, type StepResult } from './ui';
+import { Glyph } from '../Icon';
 const NotificationSettings = lazy(() => import('../NotificationSettings'));
 
 const POSITIONS = ['Außen', 'Zweiter Ring', 'Dritter Ring', 'Innen'];
@@ -109,7 +110,7 @@ export function BenachrichtigungenStep({ userId, register }: StepProps) {
           Wähle unten, woran FitDuo dich erinnern darf – mit Uhrzeiten, Wochentagen, Ruhezeiten und einem Tageslimit. Dein Gerät fragt erst nach der Erlaubnis für Push-Mitteilungen, wenn du selbst auf „Erinnerungen aktivieren“ tippst.
         </p>
         <p className="muted small">
-          📱 Auf dem iPhone gehen Push-Mitteilungen nur, wenn FitDuo über „Teilen → Zum Home-Bildschirm“ installiert ist. Ohne Push siehst du alle Erinnerungen in der Glocke oben rechts – die App bleibt voll nutzbar.
+          <Glyph e="📱" /> Auf dem iPhone gehen Push-Mitteilungen nur, wenn FitDuo über „Teilen → Zum Home-Bildschirm“ installiert ist. Ohne Push siehst du alle Erinnerungen in der Glocke oben rechts – die App bleibt voll nutzbar.
         </p>
       </div>
       <Suspense fallback={<StepSkeleton />}>
@@ -192,10 +193,10 @@ export function PartnerStep({ partner, userId, register }: StepProps) {
       <div className="card stack">
         <div className="card-title">Was {name} sieht</div>
         <ul className="setup-visible">
-          <li>✅ Wie viele deiner Ringe zu sind, Schritte, Wasser und Training</li>
-          <li>✅ Aktivitäten, Workouts und euren gemeinsamen Kalender</li>
-          <li>✅ Gewohnheiten, die du ausdrücklich teilst</li>
-          <li>🔒 Nicht: Gewicht, Körpermaße, Fotos, Check-ins und private Gewohnheiten</li>
+          <li><Glyph e="✅" /> Wie viele deiner Ringe zu sind, Schritte, Wasser und Training</li>
+          <li><Glyph e="✅" /> Aktivitäten, Workouts und euren gemeinsamen Kalender</li>
+          <li><Glyph e="✅" /> Gewohnheiten, die du ausdrücklich teilst</li>
+          <li><Glyph e="🔒" /> Nicht: Gewicht, Körpermaße, Fotos, Check-ins und private Gewohnheiten</li>
         </ul>
       </div>
       {error && <StepError text={error} onRetry={load} />}
@@ -209,12 +210,12 @@ export function PartnerStep({ partner, userId, register }: StepProps) {
             <>
               {running > 0 && <p className="muted small">Ihr habt schon {running === 1 ? 'eine laufende Challenge bzw. ein Ziel' : `${running} laufende Challenges und Ziele`}. Noch eins?</p>}
               <button type="button" className="choice" disabled={busy} onClick={() => create('duell')}>
-                <span className="choice-emoji" aria-hidden="true">👟</span>
+                <span className="choice-emoji" aria-hidden="true"><Glyph e="👟" /></span>
                 <span className="choice-label">Wochen-Duell: Schrittziel</span>
                 <span className="choice-hint">7 Tage, wer erreicht öfter sein eigenes Schrittziel? {name} bekommt eine Einladung.</span>
               </button>
               <button type="button" className="choice" disabled={busy} onClick={() => create('ziel')}>
-                <span className="choice-emoji" aria-hidden="true">🤝</span>
+                <span className="choice-emoji" aria-hidden="true"><Glyph e="🤝" /></span>
                 <span className="choice-label">Gemeinsames Wochenziel: 6 Trainings</span>
                 <span className="choice-hint">Zählt eure Trainings dieser Woche zusammen.</span>
               </button>
@@ -305,7 +306,7 @@ export function SummaryStep({ profile, userId, state, register, goTo, weight }: 
         return (
           <button type="button" key={r.id} className="card summary-card" onClick={() => goTo(r.id)}>
             <div className="summary-head">
-              <span className="card-title"><span aria-hidden="true">{info.emoji}</span> {info.title}<span className="sr-only"> ändern</span></span>
+              <span className="card-title"><span aria-hidden="true"><Glyph e={info.emoji} /></span> {info.title}<span className="sr-only"> ändern</span></span>
               <span className={`summary-status ${state.steps[r.id] ?? 'offen'}`}>{statusText(r.id)}</span>
             </div>
             {r.lines.map(([k, v]) => (
@@ -322,7 +323,7 @@ export function SummaryStep({ profile, userId, state, register, goTo, weight }: 
           const info = SETUP_STEPS.find((s) => s.id === id)!;
           return (
             <button type="button" key={id} className="chip" onClick={() => goTo(id)}>
-              {info.emoji} {info.title} · {statusText(id)}
+              <Glyph e={info.emoji} /> {info.title} · {statusText(id)}
             </button>
           );
         })}

@@ -3,6 +3,7 @@ import { errorText, supabase } from '../lib/supabase';
 import { CATEGORY_EMOJI, timeAgo, type NotifyCategory } from '../lib/notify';
 import { ensureServerSchedule } from '../lib/push';
 import Sheet from './Sheet';
+import { Glyph } from './Icon';
 
 interface Notice {
   id: string;
@@ -107,7 +108,7 @@ export default function NotificationBell({ onOpen, onSettings, shifted }: Props)
   return (
     <>
       <button className={shifted ? 'bell-btn shifted' : 'bell-btn'} onClick={() => setOpen(true)} aria-label={unread ? `Mitteilungen, ${unread} ungelesen` : 'Mitteilungen'}>
-        <span aria-hidden="true">🔔</span>
+        <span aria-hidden="true"><Glyph e="🔔" /></span>
         {unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
       </button>
 
@@ -127,7 +128,7 @@ export default function NotificationBell({ onOpen, onSettings, shifted }: Props)
             <div className="stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>
           ) : visible.length === 0 ? (
             <div className="stack empty-state">
-              <div className="empty-emoji" aria-hidden="true">🔔</div>
+              <div className="empty-emoji" aria-hidden="true"><Glyph e="🔔" /></div>
               <p>Noch keine Mitteilungen.</p>
               <p className="muted small">Hier landen Erinnerungen, Einladungen, Anstupser und Meilensteine – auch wenn Push auf diesem Gerät aus ist.</p>
             </div>
@@ -136,7 +137,7 @@ export default function NotificationBell({ onOpen, onSettings, shifted }: Props)
               {visible.map((n) => (
                 <li key={n.id} className={n.read_at ? 'notice' : 'notice unread'}>
                   <button className="notice-main" onClick={() => openItem(n)}>
-                    <span className="notice-emoji" aria-hidden="true">{CATEGORY_EMOJI[n.category] ?? '🔔'}</span>
+                    <span className="notice-emoji" aria-hidden="true"><Glyph e={CATEGORY_EMOJI[n.category] ?? '🔔'} /></span>
                     <span className="notice-text">
                       <span className="notice-title">{plainTitle(n)}</span>
                       {n.body && <span className="notice-body">{n.body}</span>}

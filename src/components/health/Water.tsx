@@ -18,6 +18,7 @@ import { formatTime } from '../../lib/format';
 import { burst } from '../../lib/confetti';
 import type { Health } from '../../lib/useHealth';
 import { goalRangeText, parseGoal } from '../../lib/goals';
+import { Glyph } from '../Icon';
 
 interface Props {
   health: Health;
@@ -94,7 +95,7 @@ export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS, ownGo
   return (
     <section className={`card stack water${justFull ? ' celebrate' : ''}`} aria-label="Wasser">
       <div className="card-head">
-        <div className="card-title">💧 Wasser</div>
+        <div className="card-title"><Glyph e="💧" /> Wasser</div>
         <button className="btn-link" onClick={() => setSheet(true)}>Übersicht</button>
       </div>
       <div className="water-main">
@@ -105,7 +106,7 @@ export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS, ownGo
           <div className="water-total">{formatMl(total)}</div>
           <div className="muted small">von {formatMl(goal)} · {Math.min(100, Math.round(pct * 100))}&nbsp;%</div>
           {!ownGoal && <div className="start-hint">Startwert, noch kein eigenes Ziel</div>}
-          {total >= goal && <div className="success small">{ownGoal ? 'Trinkziel erreicht 🎉' : 'Startwert erreicht'}</div>}
+          {total >= goal && <div className="success small">{ownGoal ? <>Trinkziel erreicht <Glyph e="🎉" /></> : 'Startwert erreicht'}</div>}
         </div>
       </div>
       <div className="quick-row">
@@ -125,7 +126,7 @@ export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS, ownGo
       </div>
       <div className="row actions water-foot">
         <button className="btn-link" onClick={() => setShowDrinks((s) => !s)}>
-          {drinkOf(drink).emoji} {drinkOf(drink).label} ▾
+          <Glyph e={drinkOf(drink).emoji} /> {drinkOf(drink).label} ▾
         </button>
         {last && (
           <button className="btn-link" onClick={() => health.removeWater(last.id)}>
@@ -137,7 +138,7 @@ export function WaterWidget({ health, goal, onGoal, quick = QUICK_AMOUNTS, ownGo
         <div className="chips">
           {DRINKS.map((d) => (
             <button key={d.id} className={`chip${drink === d.id ? ' active' : ''}`} onClick={() => { setDrink(d.id); setShowDrinks(false); }}>
-              {d.emoji} {d.label}
+              <Glyph e={d.emoji} /> {d.label}
             </button>
           ))}
         </div>
@@ -211,7 +212,7 @@ function WaterSheet({ health, goal, onGoal, onClose, quick = QUICK_AMOUNTS }: Pr
           {entries.map((w) => (
             <li key={w.id}>
               <button className="entry-btn row-between" onClick={() => setEditing(w)}>
-                <span>{drinkOf(w.drink).emoji} {formatMl(w.amount_ml)} {drinkOf(w.drink).label}</span>
+                <span><Glyph e={drinkOf(w.drink).emoji} /> {formatMl(w.amount_ml)} {drinkOf(w.drink).label}</span>
                 <span className="muted small">{formatTime(w.created_at)}{w.routine_step_id ? ' · Routine' : ''}</span>
               </button>
             </li>
@@ -261,7 +262,7 @@ function WaterEdit({ health, log, onClose }: { health: Health; log: WaterLog; on
       </label>
       <div className="chips">
         {DRINKS.map((d) => (
-          <button key={d.id} className={`chip${drink === d.id ? ' active' : ''}`} onClick={() => setDrink(d.id)}>{d.emoji} {d.label}</button>
+          <button key={d.id} className={`chip${drink === d.id ? ' active' : ''}`} onClick={() => setDrink(d.id)}><Glyph e={d.emoji} /> {d.label}</button>
         ))}
       </div>
       {log.routine_step_id && <p className="muted small">Dieser Eintrag stammt aus einer Routine. Löschst du ihn, ist der Routinen-Schritt wieder offen.</p>}

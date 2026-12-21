@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import type { Profile } from '../../lib/types';
 import { dayGoals, formatGoal, goalPatch, goalRangeText, parseGoal, type DayGoal, type GoalId } from '../../lib/goals';
 import { Stepper, StepSkeleton } from '../setup/ui';
+import { Glyph } from '../Icon';
 
 interface Props {
   profile: Profile;
@@ -94,7 +95,7 @@ function Form({ profile, onSave, onDone, children, goals }: Props & { goals: Day
           return (
             <li key={g.id} className={own ? 'goal-row own' : 'goal-row'}>
               <div className="goal-row-head">
-                <span className="goal-row-title"><span aria-hidden="true">{g.emoji}</span> {g.label}</span>
+                <span className="goal-row-title"><span aria-hidden="true"><Glyph e={g.emoji} /></span> {g.label}</span>
                 <span className={own ? 'goal-badge own' : 'goal-badge'}>{own ? '✓ Dein Ziel' : 'Vorschlag'}</span>
               </div>
               <Stepper label={`${g.label} pro Tag`} unit={g.unit} value={r.text} onChange={(v) => patchRow(g.id, { text: v, set: true, removed: false })} step={g.step} min={g.min} max={g.max} />

@@ -4,6 +4,7 @@ import { loadDataset, type Loaded } from '../../lib/useInsights';
 import { monthLabel, monthStory, nextMonth, type StoryMode } from '../../lib/story';
 import { exportStoryPage } from '../../lib/storyImage';
 import type { Profile } from '../../lib/types';
+import { Glyph } from '../Icon';
 
 interface Props {
   profile: Profile;
@@ -104,13 +105,13 @@ export default function StoryViewer({ profile, month, onClose }: Props) {
         {error && <p className="error">{error}</p>}
         {loaded && !pages.length && (
           <div className="empty-state">
-            <div className="empty-emoji" aria-hidden="true">🌱</div>
+            <div className="empty-emoji" aria-hidden="true"><Glyph e="🌱" /></div>
             <p className="muted">Für {monthLabel(month)} gibt es zu wenig Einträge für einen Rückblick.</p>
           </div>
         )}
         {page && (
           <div className="story-page" key={`${mode}:${page.id}`} aria-live="polite">
-            <div className="story-emoji" aria-hidden="true">{page.emoji}</div>
+            <div className="story-emoji" aria-hidden="true"><Glyph e={page.emoji} /></div>
             <div className="story-title">{page.title}</div>
             <div className="story-big">{page.big}</div>
             {page.sub && <div className="story-sub">{page.sub}</div>}

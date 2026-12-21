@@ -20,6 +20,7 @@ import {
   type Task,
 } from '../../lib/glowup';
 import { count } from '../../lib/text';
+import { Glyph } from '../Icon';
 
 const R = 24;
 const C = 2 * Math.PI * R;
@@ -60,7 +61,7 @@ export function TaskList({ tasks, day, done, pop, onToggle }: TaskListProps) {
         const inner = (
           <>
             <span className="habit-check" aria-hidden="true">{isDone ? '✓' : ''}</span>
-            <span className="habit-emoji" aria-hidden="true">{t.emoji}</span>
+            <span className="habit-emoji" aria-hidden="true"><Glyph e={t.emoji} /></span>
             <span className="habit-text">
               <span className="habit-name">{t.title}</span>
               <span className="habit-sub">
@@ -338,7 +339,7 @@ export function SummaryView({ program, tl, tasks, done, reflections, today, user
       </div>
       {s.best && (
         <p>
-          🏅 Am beständigsten: <strong>{s.best.task.emoji} {s.best.task.title}</strong> ({s.best.done} von {s.best.planned} Tagen)
+          <Glyph e="🏅" /> Am beständigsten: <strong><Glyph e={s.best.task.emoji} /> {s.best.task.title}</strong> ({s.best.done} von {s.best.planned} Tagen)
         </p>
       )}
       {s.perArea.length > 0 && (
@@ -347,7 +348,7 @@ export function SummaryView({ program, tl, tasks, done, reflections, today, user
           {s.perArea.map((a) => (
             <div key={a.area}>
               <div className="row between small">
-                <span>{areaInfo(a.area).emoji} {areaInfo(a.area).label}</span>
+                <span><Glyph e={areaInfo(a.area).emoji} /> {areaInfo(a.area).label}</span>
                 <span>{a.rate}&nbsp;%</span>
               </div>
               <div className="bar"><span style={{ width: `${a.rate}%` }} /></div>
@@ -361,7 +362,7 @@ export function SummaryView({ program, tl, tasks, done, reflections, today, user
           <ul className="plain">
             {s.perTask.map((t) => (
               <li key={t.task.id}>
-                <span>{t.task.emoji} {t.task.title}</span>
+                <span><Glyph e={t.task.emoji} /> {t.task.title}</span>
                 <span className="muted">{t.done}/{t.planned}</span>
               </li>
             ))}
@@ -373,7 +374,7 @@ export function SummaryView({ program, tl, tasks, done, reflections, today, user
           <div className="card-title small-title">Deine Ziele</div>
           <ul className="plain goal-list">
             {program.goals.map((g) => (
-              <li key={g}>🎯 {g}</li>
+              <li key={g}><Glyph e="🎯" /> {g}</li>
             ))}
           </ul>
         </div>

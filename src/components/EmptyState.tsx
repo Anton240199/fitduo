@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Glyph } from './Icon';
 
 /**
  * Leerer Bereich: was hier erscheint, sobald es Daten gibt, und genau ein
@@ -19,7 +20,7 @@ export default function EmptyState({
 }) {
   return (
     <div className="card stack empty-state">
-      <div className="empty-emoji" aria-hidden="true">{emoji}</div>
+      <div className="empty-emoji" aria-hidden="true"><Glyph e={emoji} /></div>
       <div className="card-title">{title}</div>
       <p className="muted">{children}</p>
       {action && <button type="button" className="btn" onClick={action.onClick}>{action.label}</button>}

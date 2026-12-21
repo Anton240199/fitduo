@@ -6,6 +6,7 @@ import { addDaysB, berlinToday, formatDateB, isMissingTable, mondayOf } from '..
 import { GOAL_SOURCES, formatAmount, goalStatus, monthEnd, sourceTotals, type GoalSource, type SourceData } from '../../lib/together';
 import { MISSING_009, firstTime, loadSourceData } from '../../lib/useTogether';
 import type { Profile } from '../../lib/types';
+import { Glyph } from '../Icon';
 
 interface Goal {
   id: string;
@@ -123,7 +124,7 @@ export default function SharedGoals({ userId, profile, partner }: Props) {
 
       {goals && active.length === 0 && (
         <div className="card stack empty-state">
-          <div className="empty-emoji">🎯</div>
+          <div className="empty-emoji"><Glyph e="🎯" /></div>
           <div className="card-title">Noch kein gemeinsames Ziel</div>
           <p className="muted">Zum Beispiel „100&nbsp;km im Januar“ oder „20 Spaziergänge bis Ostern“. Der Fortschritt kommt automatisch aus euren Einträgen.</p>
         </div>
@@ -136,7 +137,7 @@ export default function SharedGoals({ userId, profile, partner }: Props) {
           <div key={g.id} className="card stack goal-card">
             <div className="card-head">
               <div>
-                <div className="card-title">{src.emoji} {g.title}</div>
+                <div className="card-title"><Glyph e={src.emoji} /> {g.title}</div>
                 <div className="muted small">
                   {formatDateB(g.start_date)} – {formatDateB(g.end_date)}
                   {p ? ` · ${p.status.daysLeft === 1 ? 'letzter Tag' : `noch ${p.status.daysLeft} Tage`}` : ''}
@@ -165,7 +166,7 @@ export default function SharedGoals({ userId, profile, partner }: Props) {
                 ))}
               </div>
             )}
-            {g.reward && <div className="small">🎁 Belohnung: {g.reward}</div>}
+            {g.reward && <div className="small"><Glyph e="🎁" /> Belohnung: {g.reward}</div>}
             <div className="row between">
               <span className="muted small">{src.hint}</span>
               <button className="btn-link danger-text" onClick={() => cancel(g)}>Abbrechen</button>
@@ -181,7 +182,7 @@ export default function SharedGoals({ userId, profile, partner }: Props) {
             {history.slice(0, 20).map((g) => (
               <li key={g.id}>
                 <span>
-                  {GOAL_SOURCES[g.source].emoji} {g.title}
+                  <Glyph e={GOAL_SOURCES[g.source].emoji} /> {g.title}
                   <span className="muted small"> · {formatAmount(g.target, g.source)} {GOAL_SOURCES[g.source].unit}</span>
                 </span>
                 <span className={g.status === 'erreicht' ? 'success small' : 'muted small'}>{STATUS_LABEL[g.status]}</span>
@@ -203,7 +204,7 @@ export default function SharedGoals({ userId, profile, partner }: Props) {
 
       {toast && (
         <div className="pr-toast" role="status">
-          <strong>🎉 Geschafft!</strong>
+          <strong><Glyph e="🎉" /> Geschafft!</strong>
           <span className="small">{toast}</span>
           <button className="btn-link" onClick={() => setToast(null)}>Schließen</button>
         </div>
@@ -257,7 +258,7 @@ function GoalSheet({ userId, onClose }: { userId: string; onClose: (saved: boole
       <div className="chips" role="group" aria-label="Datenquelle">
         {(Object.keys(GOAL_SOURCES) as GoalSource[]).map((s) => (
           <button key={s} className={source === s ? 'chip active' : 'chip'} aria-pressed={source === s} onClick={() => setSource(s)}>
-            {GOAL_SOURCES[s].emoji} {GOAL_SOURCES[s].label}
+            <Glyph e={GOAL_SOURCES[s].emoji} /> {GOAL_SOURCES[s].label}
           </button>
         ))}
       </div>

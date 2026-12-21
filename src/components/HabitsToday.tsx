@@ -25,6 +25,7 @@ import { burst, celebrate } from '../lib/confetti';
 import HabitEditor from './HabitEditor';
 import HabitDetail from './HabitDetail';
 import { HABITS_CHANGED, notifyHabits } from '../lib/useHealth';
+import { Glyph } from './Icon';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -230,7 +231,7 @@ export default function HabitsToday({ userId }: { userId: string }) {
 
       {status === 'ready' && habits.filter((h) => !h.archived).length === 0 && (
         <div className="card stack empty">
-          <div className="empty-emoji">🌱</div>
+          <div className="empty-emoji"><Glyph e="🌱" /></div>
           <p>Noch keine Gewohnheiten – leg die erste an.</p>
           <p className="muted small">Zum Beispiel „Genug Wasser trinken“ oder „Keine Süßigkeiten“ – mit einem Fingertipp.</p>
           <button className="btn" onClick={() => setEditor({})}>+ Gewohnheit anlegen</button>
@@ -290,7 +291,7 @@ export default function HabitsToday({ userId }: { userId: string }) {
               {free.map((h, i) => (
                 <span key={h.id}>
                   {i > 0 && ', '}
-                  <button className="link-inline" onClick={() => setDetailId(h.id)}>{h.emoji} {h.name}</button>
+                  <button className="link-inline" onClick={() => setDetailId(h.id)}><Glyph e={h.emoji} /> {h.name}</button>
                   {h.schedule.kind === 'weekly' ? ' (Wochenziel erreicht)' : ''}
                 </span>
               ))}
@@ -306,7 +307,7 @@ export default function HabitsToday({ userId }: { userId: string }) {
                 <ul className="plain">
                   {archived.map((h) => (
                     <li key={h.id}>
-                      <button className="link-inline" onClick={() => setDetailId(h.id)}>{h.emoji} {h.name}</button>
+                      <button className="link-inline" onClick={() => setDetailId(h.id)}><Glyph e={h.emoji} /> {h.name}</button>
                       <span className="muted small">längster Streak {streakInfo(h, mapOf(h.id), today).longest}</span>
                     </li>
                   ))}
@@ -320,7 +321,7 @@ export default function HabitsToday({ userId }: { userId: string }) {
       {moment && (
         <div className="milestone" role="status" aria-live="assertive">
           <div className="milestone-card">
-            <div className="milestone-emoji" aria-hidden="true">{moment.emoji}</div>
+            <div className="milestone-emoji" aria-hidden="true"><Glyph e={moment.emoji} /></div>
             <div className="milestone-text">{moment.text}</div>
             <div className="milestone-sub">Meilenstein erreicht – weiter so!</div>
           </div>
@@ -381,7 +382,7 @@ function HabitRow({ habit: h, map, date, today, pop, onToggle, onOpen }: RowProp
     <li ref={ref} className={`habit-row${done ? ' done' : ''}${v === false ? ' relapse' : ''}${pop ? ' pop' : ''}`}>
       <button className="habit-toggle" aria-pressed={done} onClick={() => onToggle(ref.current)}>
         <span className="habit-check" aria-hidden="true">{done ? '✓' : ''}</span>
-        <span className="habit-emoji" aria-hidden="true">{h.emoji}</span>
+        <span className="habit-emoji" aria-hidden="true"><Glyph e={h.emoji} /></span>
         <span className="habit-text">
           <span className="habit-name">{h.name}</span>
           <span className="habit-sub">{sub}</span>
@@ -429,7 +430,7 @@ function Streak({ value, label }: { value: number; label: string }) {
   if (value === 0 && shown === 0) return <span className="streak zero" aria-hidden="true" />;
   return (
     <span className={`streak${bump ? ' bump' : ''}`} aria-label={`Streak: ${value} ${label}`}>
-      <span className="flame" aria-hidden="true">🔥</span>
+      <span className="flame" aria-hidden="true"><Glyph e="🔥" /></span>
       <span className="streak-num" key={shown}>{shown}</span>
     </span>
   );

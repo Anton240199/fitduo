@@ -12,6 +12,7 @@ import {
   type HabitSchedule,
   type HabitType,
 } from '../lib/habits';
+import { Glyph } from './Icon';
 
 interface Props {
   userId: string;
@@ -96,7 +97,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
                   disabled={busy}
                   onClick={() => insert({ name: x.name, emoji: x.emoji, type: x.type, schedule: DAILY, start_date: berlinToday() })}
                 >
-                  {x.emoji} {x.name}
+                  <Glyph e={x.emoji} /> {x.name}
                 </button>
               ))}
             </div>
@@ -114,7 +115,7 @@ export default function HabitEditor({ userId, habit, existing, onClose }: Props)
           <div className="emoji-pick">
             {EMOJI_CHOICES.map((e) => (
               <button key={e} type="button" aria-pressed={emoji === e} className={emoji === e ? 'active' : ''} onClick={() => setEmoji(e)} aria-label={`Emoji ${e}`}>
-                {e}
+                <Glyph e={e} />
               </button>
             ))}
             <input

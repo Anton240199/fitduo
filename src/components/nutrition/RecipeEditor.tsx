@@ -6,6 +6,7 @@ import { RECIPE_PHOTO_BUCKET } from '../../lib/useRecipes';
 import { MEAL_SHORT, parseIngredientLine, type AnyRecipe } from '../../lib/nutrition';
 import type { MealCategory, RecipeTag } from '../../lib/types';
 import { Stepper } from './parts';
+import { Glyph } from '../Icon';
 
 const EMOJIS = ['🍽️', '🥗', '🍲', '🍝', '🍛', '🥘', '🌯', '🥪', '🍳', '🥣', '🥞', '🍗', '🐟', '🥦', '🍠', '🍰'];
 const CATEGORIES = Object.keys(MEAL_LABELS) as MealCategory[];
@@ -180,7 +181,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
           ) : (
             <>
               <label className="btn secondary file-btn">
-                📷 Foto wählen
+                <Glyph e="📷" /> Foto wählen
                 <input type="file" accept="image/*" onChange={(e) => pickPhoto(e.target.files?.[0])} />
               </label>
               <p className="muted small">Wird vor dem Hochladen verkleinert (max. 1200 px, ca. 300 KB). Ihr könnt es beide sehen.</p>

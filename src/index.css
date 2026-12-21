@@ -2265,6 +2265,25 @@ input[type='range']::-moz-range-thumb { background: var(--card); border: 2px sol
 /* Anmeldung: Marke mittig und größer */
 .brand { padding-right: 0 !important; font-size: 44px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: var(--sp-2); }
 
+/* Linien-Icons statt Emojis */
+.icon { display: inline-block; flex: none; vertical-align: -0.14em; overflow: visible; }
+.card-title .icon, .switch-title .icon, .section-head .icon { color: var(--accent-strong); }
+.empty-emoji { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto var(--sp-1); border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); font-size: 34px; }
+.empty-emoji .icon { vertical-align: 0; }
+.today-action-emoji, .quick-emoji, .notice-emoji, .insight-emoji, .setup-emoji, .choice-emoji, .area-emoji { color: var(--accent-strong); }
+.today-action-emoji .icon, .quick-emoji .icon { vertical-align: 0; }
+.quick-emoji { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); font-size: 24px; }
+.habit-emoji, .habit-hero-emoji, .milestone-emoji, .story-emoji { color: var(--accent-strong); }
+.recipe-emoji, .recipe-hero-emoji { color: var(--accent-strong); }
+.recipe-emoji .icon, .recipe-hero-emoji .icon { vertical-align: 0; stroke-width: 1.5; }
+.flame, .finale-flame, .flame .icon { color: var(--warn); }
+.card-title .icon[class*='glyph'] + * { margin-left: 0; }
+.bell-btn .icon { color: var(--text); font-size: 22px; vertical-align: 0; }
+.hint > span[aria-hidden] { color: var(--accent-strong); }
+.swipe-btn.like .icon, .swipe-stamp.like .icon { color: inherit; }
+.chip .icon { color: inherit; }
+.chip:not(.active) .icon { color: var(--accent-strong); }
+.setup-hint .icon { color: var(--accent-strong); }
 @media (prefers-reduced-motion: reduce) {
   .tab::before, .tab svg, .btn, .fab, .segmented button { transition: none; }
   .skeleton-line, .skel-block { animation: none; }

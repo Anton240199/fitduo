@@ -21,6 +21,7 @@ import { GOALS, formatGoal, goalPatch, parseGoal } from '../../lib/goals';
 import { resolvePrefs } from '../../lib/prefs';
 import { ACTIVE_GOAL_MIN } from '../../lib/rings';
 import { ChipPick, Choices, Stepper, SuggestCard, decOf, intOf, toInput, useRegister, type StepProps, type StepResult } from './ui';
+import { Glyph } from '../Icon';
 const StepsImport = lazy(() => import('../health/StepsImport'));
 const PlanGenerator = lazy(() => import('../training/PlanGenerator'));
 
@@ -157,7 +158,7 @@ export function ProfilStep({ profile, userId, updateProfile, register, weight, o
             <input type="date" value={targetDate} min={today} onChange={(e) => setTargetDate(e.target.value)} />
           </label>
         </div>
-        {hint && <p className="setup-hint" role="status">💡 {hint}</p>}
+        {hint && <p className="setup-hint" role="status"><Glyph e="💡" /> {hint}</p>}
       </div>
     </div>
   );
@@ -241,7 +242,7 @@ export function ErnaehrungStep({ profile, updateProfile, register, weight, goTo 
           </div>
         )}
         <Stepper label="Kalorienziel pro Tag" unit="kcal" value={kcal} onChange={setKcal} step={50} min={1200} max={5000} placeholder="2.200" />
-        {kcalLow && <p className="setup-hint" role="status">💡 Unter 1.200&nbsp;kcal am Tag ist auf Dauer zu wenig. Sprich so ein Ziel bitte mit einer Ärztin oder einem Arzt ab.</p>}
+        {kcalLow && <p className="setup-hint" role="status"><Glyph e="💡" /> Unter 1.200&nbsp;kcal am Tag ist auf Dauer zu wenig. Sprich so ein Ziel bitte mit einer Ärztin oder einem Arzt ab.</p>}
       </div>
 
       <div className="card stack">
@@ -382,7 +383,7 @@ export function SchritteStep({ profile, userId, updateProfile, register }: StepP
         {health === 'kurzbefehl' && (
           <>
             <p className="setup-hint">
-              💡 Je nach iOS-Version heißen Menüs etwas anders. Automatisch jeden Abend klappt über „Automation → Tageszeit“ in der Kurzbefehle-App; ältere iOS-Versionen fragen vor jedem Lauf nach.
+              <Glyph e="💡" /> Je nach iOS-Version heißen Menüs etwas anders. Automatisch jeden Abend klappt über „Automation → Tageszeit“ in der Kurzbefehle-App; ältere iOS-Versionen fragen vor jedem Lauf nach.
             </p>
             <Suspense fallback={<span className="skeleton-line" />}>
               <StepsImport userId={userId} />
@@ -478,7 +479,7 @@ export function TrainingStep({ profile, userId, updateProfile, register }: StepP
           </button>
         )}
         {days && weekdays.length > 0 && weekdays.length !== days && (
-          <p className="setup-hint" role="status">💡 Du hast {weekdays.length} Tage gewählt, aber {days} pro Woche geplant.</p>
+          <p className="setup-hint" role="status"><Glyph e="💡" /> Du hast {weekdays.length} Tage gewählt, aber {days} pro Woche geplant.</p>
         )}
         <p className="muted small">An diesen Tagen zählt der Training-Ring, an den anderen ist Ruhetag.</p>
       </div>

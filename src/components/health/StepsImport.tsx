@@ -3,6 +3,7 @@ import { supabase, errorText, publicAnonKey, publicSupabaseUrl } from '../../lib
 import { relativeTime } from '../../lib/format';
 import { isMissingTable } from '../../lib/habits';
 import type { ImportToken } from '../../lib/types';
+import { Glyph } from '../Icon';
 
 /**
  * Import-Schlüssel für den iPhone-Kurzbefehl verwalten und die Einrichtung
@@ -72,7 +73,7 @@ export default function StepsImport({ userId }: { userId: string }) {
 
   return (
     <div className="stack">
-      <div className="card-title">📲 Automatisch vom iPhone</div>
+      <div className="card-title"><Glyph e="📲" /> Automatisch vom iPhone</div>
       <p className="muted small">
         Ein Kurzbefehl liest deine Schritte aus der Health-App und schickt den Tageswert an FitDuo. Dafür brauchst du einen persönlichen Import-Schlüssel. Er kann nur Schritte eintragen, sonst nichts, und du kannst ihn jederzeit widerrufen.
       </p>

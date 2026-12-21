@@ -13,6 +13,7 @@ import {
   type HabitLog,
 } from '../lib/habits';
 import { loadOwnHabits } from './HabitsToday';
+import { Glyph } from './Icon';
 
 /** Kurze Wochenübersicht aller aktiven Gewohnheiten (Tab "Fortschritt"). */
 export default function HabitWeekCard({ userId }: { userId: string }) {
@@ -54,7 +55,7 @@ export default function HabitWeekCard({ userId }: { userId: string }) {
             return (
               <tr key={h.id}>
                 <td className="wk-name">
-                  <span aria-hidden="true">{h.emoji}</span> {h.name}
+                  <span aria-hidden="true"><Glyph e={h.emoji} /></span> {h.name}
                   {h.schedule.kind === 'weekly' && (
                     <span className="muted small"> · {weekCount(map, monday)}/{h.schedule.times}</span>
                   )}

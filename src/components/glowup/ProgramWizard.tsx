@@ -16,6 +16,7 @@ import {
   type Area,
 } from '../../lib/glowup';
 import TaskPicker, { draftKey, type TaskDraft } from './TaskPicker';
+import { Glyph } from '../Icon';
 
 const EMOJIS = ['✨', '🌸', '🔥', '🌱', '💪', '🌞', '💎', '🦋'];
 const STEPS = ['Dauer', 'Bereiche', 'Aufgaben', 'Ziele'] as const;
@@ -172,7 +173,7 @@ export default function ProgramWizard({ userId, today, onClose, onCreated }: Pro
                 const on = areas.includes(a.id);
                 return (
                   <button key={a.id} className={`area-tile${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleArea(a.id)}>
-                    <span className="area-emoji" aria-hidden="true">{a.emoji}</span>
+                    <span className="area-emoji" aria-hidden="true"><Glyph e={a.emoji} /></span>
                     {a.label}
                   </button>
                 );
@@ -190,7 +191,7 @@ export default function ProgramWizard({ userId, today, onClose, onCreated }: Pro
                   {drafts.map((d) => (
                     <li key={draftKey(d)}>
                       <span className="chosen-text">
-                        {d.emoji} {d.title}
+                        <Glyph e={d.emoji} /> {d.title}
                         <span className="muted small">
                           {areaInfo(d.area).label} · {d.days.length === 7 ? 'täglich' : [...d.days].sort((a, b) => a - b).map((x) => WEEKDAYS[x - 1]).join(', ')}
                         </span>

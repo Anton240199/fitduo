@@ -6,6 +6,7 @@ import { DAILY, TYPE_LABELS, WEEKDAYS, berlinToday, type Habit, type HabitSchedu
 import { KIND_EMOJI, KIND_LABELS, ROUTINE_TEMPLATES, type Routine, type RoutineKind, type StepLink } from '../../lib/routines';
 import { fmt } from '../../lib/setup';
 import { ChipPick, StepError, StepSkeleton, useRegister, type StepProps, type StepResult } from './ui';
+import { Glyph } from '../Icon';
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 let counter = 0;
@@ -84,7 +85,7 @@ export function SupplementsStep({ userId, register }: StepProps) {
           <div className="label">Schon angelegt</div>
           <div className="chips">
             {existing.items.map((s) => (
-              <span key={s.id} className="chip static">💊 {s.name}</span>
+              <span key={s.id} className="chip static"><Glyph e="💊" /> {s.name}</span>
             ))}
           </div>
         </div>
@@ -117,7 +118,7 @@ export function SupplementsStep({ userId, register }: StepProps) {
       {drafts.map((d) => (
         <div className="card stack" key={d.key}>
           <div className="row between">
-            <div className="card-title">💊 {d.name}</div>
+            <div className="card-title"><Glyph e="💊" /> {d.name}</div>
             <button type="button" className="btn-link" onClick={() => setDrafts((ds) => ds.filter((x) => x.key !== d.key))} aria-label={`${d.name} entfernen`}>Entfernen</button>
           </div>
           <label className="setup-field">
@@ -208,7 +209,7 @@ export function GewohnheitenStep({ userId, register }: StepProps) {
           <div className="label">Schon dabei</div>
           <div className="chips">
             {existing.items.map((h) => (
-              <span key={h.id} className="chip static">{h.emoji} {h.name}</span>
+              <span key={h.id} className="chip static"><Glyph e={h.emoji} /> {h.name}</span>
             ))}
           </div>
         </div>
@@ -217,7 +218,7 @@ export function GewohnheitenStep({ userId, register }: StepProps) {
         <div className="label">Vorschläge antippen</div>
         <div className="chips">
           {HABIT_IDEAS.filter((h) => !taken.has(h.name.toLowerCase())).map((h) => (
-            <button type="button" key={h.name} className="chip" onClick={() => add(h.name, h.emoji, h.type)}>+ {h.emoji} {h.name}</button>
+            <button type="button" key={h.name} className="chip" onClick={() => add(h.name, h.emoji, h.type)}>+ <Glyph e={h.emoji} /> {h.name}</button>
           ))}
         </div>
         <form
@@ -241,7 +242,7 @@ export function GewohnheitenStep({ userId, register }: StepProps) {
       {drafts.map((d) => (
         <div className="card stack" key={d.key}>
           <div className="row between">
-            <div className="card-title">{d.emoji} {d.name}</div>
+            <div className="card-title"><Glyph e={d.emoji} /> {d.name}</div>
             <button type="button" className="btn-link" onClick={() => setDrafts((ds) => ds.filter((x) => x.key !== d.key))} aria-label={`${d.name} entfernen`}>Entfernen</button>
           </div>
           <div className="segmented small-seg" role="group" aria-label={`${d.name}: Typ`}>
@@ -407,7 +408,7 @@ export function RoutinenStep({ profile, userId, register }: StepProps) {
       <p className="muted small">Routinen bündeln mehrere kleine Schritte. Verknüpfte Schritte haken sich von selbst ab, wenn du z. B. Wasser einträgst oder ein Supplement nimmst.</p>
       {(['morgen', 'abend'] as const).map((kind) => (
         <div className="card stack" key={kind}>
-          <div className="card-title">{KIND_EMOJI[kind]} {KIND_LABELS[kind]}</div>
+          <div className="card-title"><Glyph e={KIND_EMOJI[kind]} /> {KIND_LABELS[kind]}</div>
           {has(kind) ? (
             <p className="muted small">✓ Schon angelegt. Ändern kannst du sie im Routinen-Widget auf „Heute“.</p>
           ) : (

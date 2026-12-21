@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import type { Profile } from '../../lib/types';
 import type { SetupState, SetupStepId } from '../../lib/setup';
+import { Glyph } from '../Icon';
 
 /** Ergebnis eines Schritts beim Speichern */
 export type StepResult = 'erledigt' | 'unvollstaendig' | 'uebersprungen';
@@ -131,7 +132,7 @@ export function Choices<T extends string>({
       <div className={columns === 1 ? 'choice-grid one' : 'choice-grid'}>
         {options.map((o) => (
           <button type="button" key={o.value} className={value === o.value ? 'choice active' : 'choice'} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
-            {o.emoji && <span className="choice-emoji" aria-hidden="true">{o.emoji}</span>}
+            {o.emoji && <span className="choice-emoji" aria-hidden="true"><Glyph e={o.emoji} /></span>}
             <span className="choice-label">{o.label}</span>
             {o.hint && <span className="choice-hint">{o.hint}</span>}
           </button>

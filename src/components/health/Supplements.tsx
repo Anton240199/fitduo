@@ -14,6 +14,7 @@ import {
   type Supplement,
 } from '../../lib/supplements';
 import type { Health } from '../../lib/useHealth';
+import { Glyph } from '../Icon';
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -36,7 +37,7 @@ export function SupplementsWidget({ health }: { health: Health }) {
   return (
     <section className="card stack" aria-label="Supplements">
       <div className="card-head">
-        <div className="card-title">💊 Supplements</div>
+        <div className="card-title"><Glyph e="💊" /> Supplements</div>
         <button className="btn-link" onClick={() => setManage(true)}>{active.length ? 'Verwalten' : '+ Anlegen'}</button>
       </div>
       {active.length === 0 ? (

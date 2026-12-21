@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatDateB } from '../../lib/habits';
 import { fmt1, fmtInt, formatMinutes, isoWeekNo, prText, type Insight, type WeekReport } from '../../lib/insights';
+import { Glyph } from '../Icon';
 
 // ---------- Insights ----------
 
@@ -9,7 +10,7 @@ export function InsightList({ items, onDismiss }: { items: Insight[]; onDismiss:
     <ul className="plain insight-list">
       {items.map((i) => (
         <li key={i.key} className="insight">
-          <span className="insight-emoji" aria-hidden="true">{i.emoji}</span>
+          <span className="insight-emoji" aria-hidden="true"><Glyph e={i.emoji} /></span>
           <div className="insight-text">
             <strong>{i.title}</strong>
             <span className="small">{i.text}</span>
@@ -56,7 +57,7 @@ export function WeekReportView({ r }: { r: WeekReport }) {
   if (!r.hasData)
     return (
       <div className="empty-state">
-        <div className="empty-emoji" aria-hidden="true">🗓️</div>
+        <div className="empty-emoji" aria-hidden="true"><Glyph e="🗓️" /></div>
         <p className="muted small">In dieser Woche ist noch nichts eingetragen. Trainings, Schritte, Wasser, Gewohnheiten und Check-ins erscheinen hier automatisch.</p>
       </div>
     );
@@ -109,7 +110,7 @@ export function WeekReportView({ r }: { r: WeekReport }) {
           <div className="card-title small-title">Rekorde</div>
           <ul className="plain check-list">
             {r.prs.slice(0, 5).map((p) => (
-              <li key={`${p.date}:${p.exercise}`}>🏆 {prText(p)} <span className="muted small">({formatDateB(p.date, { weekday: 'short' })})</span></li>
+              <li key={`${p.date}:${p.exercise}`}><Glyph e="🏆" /> {prText(p)} <span className="muted small">({formatDateB(p.date, { weekday: 'short' })})</span></li>
             ))}
           </ul>
         </div>
@@ -131,7 +132,7 @@ export function WeekReportView({ r }: { r: WeekReport }) {
       {r.potential && (
         <div className="stack tight">
           <div className="card-title small-title">Potenzial</div>
-          <p className="small">💡 {r.potential}</p>
+          <p className="small"><Glyph e="💡" /> {r.potential}</p>
         </div>
       )}
       {r.compare.length > 0 && (

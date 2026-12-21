@@ -4,6 +4,7 @@ import { addDaysB, formatDateB } from '../../lib/habits';
 import { CHECKIN_FIELDS, formatAvg, hasAnyValue, periodAverages, type Checkin, type CheckinField } from '../../lib/checkins';
 import { numToInput, parseDecimal } from '../../lib/format';
 import type { Health } from '../../lib/useHealth';
+import { Glyph } from '../Icon';
 
 /** Widget auf "Heute": Check-in starten oder heutigen Eintrag zeigen */
 export function CheckinWidget({ health }: { health: Health }) {
@@ -15,7 +16,7 @@ export function CheckinWidget({ health }: { health: Health }) {
   return (
     <section className="card stack" aria-label="Check-in">
       <div className="card-head">
-        <div className="card-title">📝 Check-in</div>
+        <div className="card-title"><Glyph e="📝" /> Check-in</div>
         <button className="btn-link" onClick={() => setHistory(true)}>Verlauf</button>
       </div>
       {entry ? (
@@ -43,11 +44,11 @@ export function CheckinChips({ c }: { c: Checkin }) {
     <div className="checkin-chips">
       {parts.map((f) => (
         <span key={f.key} className="checkin-chip" title={f.label}>
-          <span aria-hidden="true">{f.emoji}</span> {f.label} <b>{c[f.key]}</b>
+          <span aria-hidden="true"><Glyph e={f.emoji} /></span> {f.label} <b>{c[f.key]}</b>
         </span>
       ))}
       {c.sleep_hours != null && (
-        <span className="checkin-chip"><span aria-hidden="true">🛏️</span> <b>{numToInput(c.sleep_hours)}&nbsp;h</b></span>
+        <span className="checkin-chip"><span aria-hidden="true"><Glyph e="🛏️" /></span> <b>{numToInput(c.sleep_hours)}&nbsp;h</b></span>
       )}
     </div>
   );
@@ -99,7 +100,7 @@ export function CheckinSheet({ health, date: initialDate, onClose }: { health: H
       {CHECKIN_FIELDS.map((f) => (
         <div key={f.key} className="scale-row">
           <div className="scale-label">
-            <span><span aria-hidden="true">{f.emoji}</span> {f.label}</span>
+            <span><span aria-hidden="true"><Glyph e={f.emoji} /></span> {f.label}</span>
             <span className="muted small">{f.low} – {f.high}</span>
           </div>
           <div className="scale" role="radiogroup" aria-label={f.label}>
@@ -148,7 +149,7 @@ export function CheckinHistory({ health, onClose, onEdit }: { health: Health; on
     <Sheet title="Check-in-Verlauf" onClose={onClose}>
       {list.length === 0 ? (
         <div className="empty stack">
-          <div className="empty-emoji">📝</div>
+          <div className="empty-emoji"><Glyph e="📝" /></div>
           <p>Noch keine Check-ins.</p>
           <button className="btn" onClick={() => onEdit(health.today)}>Ersten Check-in machen</button>
         </div>
@@ -161,13 +162,13 @@ export function CheckinHistory({ health, onClose, onEdit }: { health: Health; on
             <tbody>
               {CHECKIN_FIELDS.map((f) => (
                 <tr key={f.key}>
-                  <td>{f.emoji} {f.label}</td>
+                  <td><Glyph e={f.emoji} /> {f.label}</td>
                   <td>{formatAvg(week[f.key])}</td>
                   <td>{formatAvg(month[f.key])}</td>
                 </tr>
               ))}
               <tr>
-                <td>🛏️ Schlaf (Std.)</td>
+                <td><Glyph e="🛏️" /> Schlaf (Std.)</td>
                 <td>{formatAvg(week.sleep_hours)}</td>
                 <td>{formatAvg(month.sleep_hours)}</td>
               </tr>

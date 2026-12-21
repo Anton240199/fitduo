@@ -11,6 +11,7 @@ import RecipeEditor from '../components/nutrition/RecipeEditor';
 import MealPlanWeek from '../components/nutrition/MealPlanWeek';
 import ShoppingList from '../components/nutrition/ShoppingList';
 import RecipeMatch from '../components/nutrition/RecipeMatch';
+import { Glyph } from '../components/Icon';
 
 interface Props {
   profile: Profile;
@@ -277,7 +278,7 @@ function RecipeBrowser({
 
       {showFilters && (
         <div className="chips" role="group" aria-label="Eigenschaften">
-          <button className={onlyFavs ? 'chip active' : 'chip'} onClick={() => setOnlyFavs(!onlyFavs)} aria-pressed={onlyFavs}>♥ Nur Favoriten</button>
+          <button className={onlyFavs ? 'chip active' : 'chip'} onClick={() => setOnlyFavs(!onlyFavs)} aria-pressed={onlyFavs}><Glyph e="♥" /> Nur Favoriten</button>
           {data.own.length > 0 && (
             <button className={onlyOwn ? 'chip active' : 'chip'} onClick={() => setOnlyOwn(!onlyOwn)} aria-pressed={onlyOwn}>Eigene</button>
           )}
@@ -320,7 +321,7 @@ function RecipeBrowser({
 
       {list.length === 0 ? (
         <div className="card stack empty">
-          <div className="empty-emoji" aria-hidden="true">{onlyFavs && favs.size === 0 ? '♡' : '🔍'}</div>
+          <div className="empty-emoji" aria-hidden="true"><Glyph e={onlyFavs && favs.size === 0 ? '♡' : '🔍'} /></div>
           <p className="muted">
             {onlyFavs && favs.size === 0
               ? 'Noch keine Favoriten. Tippe bei einem Gericht auf das Herz, um es hier zu sammeln.'

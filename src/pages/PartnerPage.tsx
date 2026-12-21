@@ -40,6 +40,7 @@ import {
   type Habit,
   type HabitLog,
 } from '../lib/habits';
+import { Glyph } from '../components/Icon';
 
 interface Props {
   profile: Profile;
@@ -337,7 +338,7 @@ export default function PartnerPage({ profile, partner, userId, solo, onSolo }: 
               <div className="card-title">Für dich</div>
               {forYou.reminders.map((e) => (
                 <p key={e.id} className="small">
-                  🔔 {SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} {e.title || SHARED_TYPES[e.activity_type as SharedActivityType]?.label}{' '}
+                  <Glyph e="🔔" /> <Glyph e={SHARED_TYPES[e.activity_type as SharedActivityType]?.emoji} /> {e.title || SHARED_TYPES[e.activity_type as SharedActivityType]?.label}{' '}
                   {e.event_date === today ? 'heute' : 'morgen'}
                   {e.start_time ? ` um ${e.start_time.slice(0, 5)}\u00a0Uhr` : ''}
                   {e.location ? ` · ${e.location}` : ''}
@@ -345,12 +346,12 @@ export default function PartnerPage({ profile, partner, userId, solo, onSolo }: 
               ))}
               {forYou.challenges > 0 && (
                 <button className="btn secondary" onClick={openChallenges}>
-                  ⚔️ {forYou.challenges} {forYou.challenges === 1 ? 'Einladung' : 'Einladungen'} zu Challenges ansehen
+                  <Glyph e="⚔️" /> {forYou.challenges} {forYou.challenges === 1 ? 'Einladung' : 'Einladungen'} zu Challenges ansehen
                 </button>
               )}
               {forYou.invites.length > 0 && (
                 <button className="btn secondary" onClick={() => chooseSection('kalender')}>
-                  📆 {forYou.invites.length} {forYou.invites.length === 1 ? 'Termin-Einladung' : 'Termin-Einladungen'} ansehen
+                  <Glyph e="📆" /> {forYou.invites.length} {forYou.invites.length === 1 ? 'Termin-Einladung' : 'Termin-Einladungen'} ansehen
                 </button>
               )}
             </div>
@@ -481,10 +482,10 @@ export default function PartnerPage({ profile, partner, userId, solo, onSolo }: 
                   const info = streakInfo(h, logMap(partnerLogs, h.id), today);
                   return (
                     <li key={h.id}>
-                      <span><span aria-hidden="true">{h.emoji}</span> {h.name}</span>
+                      <span><span aria-hidden="true"><Glyph e={h.emoji} /></span> {h.name}</span>
                       <span className={info.current > 0 ? 'streak' : 'muted small'}>
                         {info.current > 0 ? (
-                          <><span className="flame" aria-hidden="true">🔥</span><span className="streak-num">{info.current}</span><span className="muted small"> {habitUnit(h, info.current)}</span></>
+                          <><span className="flame" aria-hidden="true"><Glyph e="🔥" /></span><span className="streak-num">{info.current}</span><span className="muted small"> {habitUnit(h, info.current)}</span></>
                         ) : info.freshStart ? 'Neuer Start 🌱' : 'startet gerade'}
                       </span>
                     </li>

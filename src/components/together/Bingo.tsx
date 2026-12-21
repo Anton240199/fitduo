@@ -19,6 +19,7 @@ import {
 } from '../../lib/together';
 import { MISSING_009, firstTime, loadSourceData } from '../../lib/useTogether';
 import type { Profile } from '../../lib/types';
+import { Glyph } from '../Icon';
 
 interface Card {
   id: string;
@@ -191,7 +192,7 @@ export default function Bingo({ userId, partner }: Props) {
 
       {cards && !card && (
         <div className="card stack empty-state">
-          <div className="empty-emoji">🎲</div>
+          <div className="empty-emoji"><Glyph e="🎲" /></div>
           <div className="card-title">Bingo für {formatDateB(month, { month: 'long' })}</div>
           <p className="muted">
             16 moderate Aufgaben für diesen Monat – viele werden automatisch aus euren Einträgen abgehakt, der Rest per Tipp. {mode === 'gemeinsam' ? 'Die gemeinsame Karte füllt ihr zusammen.' : 'Die persönliche Karte gehört nur dir.'}
@@ -247,7 +248,7 @@ export default function Bingo({ userId, partner }: Props) {
               return (
                 <li key={c.id}>
                   <span>{c.mode === 'gemeinsam' ? '👫' : '🙋'} {formatDateB(c.month, { month: 'long', year: 'numeric' })}</span>
-                  <span className="small">{d.filter(Boolean).length}/16 · {bingoLines(d).length} Bingo{bingoFull(d) ? ' · voll 🏆' : ''}</span>
+                  <span className="small">{d.filter(Boolean).length}/16 · {bingoLines(d).length} Bingo{bingoFull(d) && <> · voll <Glyph e="🏆" /></>}</span>
                 </li>
               );
             })}
@@ -261,7 +262,7 @@ export default function Bingo({ userId, partner }: Props) {
 
       {toast && (
         <div className="pr-toast" role="status">
-          <strong>🎲 Bingo!</strong>
+          <strong><Glyph e="🎲" /> Bingo!</strong>
           <span className="small">{toast}</span>
           <button className="btn-link" onClick={() => setToast(null)}>Schließen</button>
         </div>

@@ -9,6 +9,7 @@ import { STREAK_MILESTONES, streakRestartText, togetherStreak } from '../../lib/
 import { firstTime } from '../../lib/useTogether';
 import type { Profile } from '../../lib/types';
 import InfoButton from '../InfoButton';
+import { Glyph } from '../Icon';
 
 type Kind = 'schritte' | 'wasser' | 'training' | 'checkin' | 'routine' | 'gewohnheit';
 
@@ -127,7 +128,7 @@ export default function TogetherStreak({ userId, profile, partner }: Props) {
   return (
     <div className="card stack streak-card">
       <div className="card-head">
-        <div className="card-title">🔥 Gemeinsamer Streak</div>
+        <div className="card-title"><Glyph e="🔥" /> Gemeinsamer Streak</div>
         <button className="btn-link" onClick={() => setEditing(true)}>Anpassen</button>
       </div>
       {error && <p className="error small">{error}</p>}
@@ -213,7 +214,7 @@ export default function TogetherStreak({ userId, profile, partner }: Props) {
 
       {milestone && (
         <div className="pr-toast" role="status">
-          <strong>🔥 {milestone} Tage gemeinsam!</strong>
+          <strong><Glyph e="🔥" /> {milestone} Tage gemeinsam!</strong>
           <span className="small">Ihr habt {milestone} Tage in Folge beide alles geschafft.</span>
           <button className="btn-link" onClick={() => setMilestone(null)}>Schließen</button>
         </div>
@@ -320,7 +321,7 @@ function RequirementsSheet({
       <ul className="plain">
         {mine.map((r) => (
           <li key={r.id} className="row between">
-            <span>{KIND_EMOJI[r.kind]} {r.label}</span>
+            <span><Glyph e={KIND_EMOJI[r.kind]} /> {r.label}</span>
             <button className="icon-btn ghost" disabled={busy} onClick={() => remove(r)} aria-label={`${r.label} entfernen`}>✕</button>
           </li>
         ))}
@@ -329,7 +330,7 @@ function RequirementsSheet({
         <div className="chips" role="group" aria-label="Anforderung hinzufügen">
           {options.filter((o) => !has(o)).map((o) => (
             <button key={`${o.kind}:${o.ref_id ?? ''}`} className="chip" disabled={busy} onClick={() => add(o)}>
-              + {KIND_EMOJI[o.kind]} {o.label}
+              + <Glyph e={KIND_EMOJI[o.kind]} /> {o.label}
             </button>
           ))}
         </div>
@@ -348,7 +349,7 @@ function RequirementsSheet({
         <ul className="plain">
           {upcoming.map((p) => (
             <li key={p.id} className="row between">
-              <span>⏸️ {formatDateB(p.day, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+              <span><Glyph e="⏸️" /> {formatDateB(p.day, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
               {p.user_id === userId && (
                 <button className="icon-btn ghost" disabled={busy} onClick={() => removePause(p)} aria-label="Pausentag entfernen">✕</button>
               )}

@@ -21,6 +21,7 @@ import {
 import { MISSING_009, firstTime, loadSourceData } from '../../lib/useTogether';
 import type { Profile } from '../../lib/types';
 import InfoButton from '../InfoButton';
+import { Glyph } from '../Icon';
 
 type Mode = 'persoenlich' | 'gemeinsam' | 'wettbewerb' | 'duell';
 type Status = 'eingeladen' | 'aktiv' | 'abgelehnt' | 'abgebrochen' | 'beendet';
@@ -213,7 +214,7 @@ export default function Challenges({ userId, profile, partner, onChanged }: Prop
 
       {list && running.length === 0 && invitesForMe.length === 0 && waiting.length === 0 && (
         <div className="card stack empty-state">
-          <div className="empty-emoji">🏁</div>
+          <div className="empty-emoji"><Glyph e="🏁" /></div>
           <div className="card-title">Keine laufende Challenge</div>
           <p className="muted">Fordere {names[partner.id]} zu einem fairen Duell heraus oder setzt euch ein gemeinsames Ziel für die nächsten Tage.</p>
         </div>
@@ -265,7 +266,7 @@ export default function Challenges({ userId, profile, partner, onChanged }: Prop
                 )}
               </>
             )}
-            {c.reward && <div className="small">🎁 {c.reward}</div>}
+            {c.reward && <div className="small"><Glyph e="🎁" /> {c.reward}</div>}
             {(c.user_id === userId || c.opponent === userId) &&
               (confirmCancel === c.id ? (
                 <div className="row">
@@ -309,7 +310,7 @@ export default function Challenges({ userId, profile, partner, onChanged }: Prop
 
       {toast && (
         <div className="pr-toast" role="status">
-          <strong>🏁 Ergebnis</strong>
+          <strong><Glyph e="🏁" /> Ergebnis</strong>
           <span className="small">{toast}</span>
           <button className="btn-link" onClick={() => setToast(null)}>Schließen</button>
         </div>
@@ -367,7 +368,7 @@ function InviteCard({ c, from, onAccept, onDecline }: { c: Challenge; from: stri
       <div className="rules">
         <div className="small"><strong>Regeln:</strong> {c.mode === 'duell' ? DUEL_METRICS[c.metric as DuelMetric].rule : `${GOAL_SOURCES[c.metric as GoalSource].label}: ${c.mode === 'gemeinsam' ? 'ihr sammelt zusammen' : 'wer mehr schafft, gewinnt'}${c.target ? ` – Ziel ${formatAmount(c.target, c.metric)} ${GOAL_SOURCES[c.metric as GoalSource].unit}` : ''}.`}</div>
         {c.mode === 'duell' && <div className="small muted">Ziel erreicht = 100&nbsp;% – für beide gleich viele Punkte. Gleiche Prozent = Unentschieden.</div>}
-        {c.reward && <div className="small">🎁 {c.reward}</div>}
+        {c.reward && <div className="small"><Glyph e="🎁" /> {c.reward}</div>}
       </div>
       {needsTarget && (
         <label>

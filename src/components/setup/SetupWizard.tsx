@@ -9,6 +9,7 @@ import { StepError, StepSkeleton, type StepProps, type StepResult } from './ui';
 import { ErnaehrungStep, ProfilStep, SchritteStep, TrainingStep, WasserStep } from './StepsBasics';
 import { GewohnheitenStep, RoutinenStep, SupplementsStep } from './StepsDaily';
 import { BenachrichtigungenStep, DashboardStep, PartnerStep, SummaryStep } from './StepsFinish';
+import { Glyph } from '../Icon';
 
 interface Props {
   profile: Profile;
@@ -165,7 +166,7 @@ export default function SetupWizard({ profile, partner, userId, start, onProfile
 
       <section className={dir > 0 ? 'setup-body enter-fwd' : 'setup-body enter-back'} key={step} aria-labelledby="setup-title">
         <div className="setup-q">
-          <span className="setup-emoji" aria-hidden="true">{info.emoji}</span>
+          <span className="setup-emoji" aria-hidden="true"><Glyph e={info.emoji} /></span>
           <div>
             <p className="setup-kicker">{info.title}</p>
             <h1 id="setup-title" ref={titleRef} tabIndex={-1}>{info.question}</h1>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Sheet from './Sheet';
 import { PRIMARY_COUNT, loadUsage, rankActions, recordUse, type QuickActionId } from '../lib/quickadd';
+import { Glyph } from './Icon';
 
 /**
  * „+“ unten rechts (über der Tab-Leiste, mit dem Daumen erreichbar) und das
@@ -34,7 +35,7 @@ export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) =
           <div className="quick-grid">
             {primary.map((a) => (
               <button key={a.id} className="quick-tile" onClick={() => pick(a.id)}>
-                <span className="quick-emoji" aria-hidden="true">{a.emoji}</span>
+                <span className="quick-emoji" aria-hidden="true"><Glyph e={a.emoji} /></span>
                 <span>{a.label}</span>
               </button>
             ))}
@@ -42,7 +43,7 @@ export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) =
           <div className="chips quick-more" aria-label="Weitere">
             {rest.map((a) => (
               <button key={a.id} className="chip" onClick={() => pick(a.id)}>
-                <span aria-hidden="true">{a.emoji}</span> {a.label}
+                <span aria-hidden="true"><Glyph e={a.emoji} /></span> {a.label}
               </button>
             ))}
           </div>

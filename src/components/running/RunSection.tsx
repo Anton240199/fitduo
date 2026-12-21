@@ -22,6 +22,7 @@ import {
   weeklyRunKm,
   type RunType,
 } from '../../lib/running';
+import { Glyph } from '../Icon';
 
 type Editing = { kind: 'new' } | { kind: 'edit'; run: Activity } | null;
 const PAGE = 15;
@@ -139,7 +140,7 @@ export default function RunSection({ userId, startNew }: { userId: string; /** S
 
           {runs.length === 0 && (
             <div className="card stack empty-state">
-              <div className="empty-emoji">🏃</div>
+              <div className="empty-emoji"><Glyph e="🏃" /></div>
               <div className="card-title">Noch keine Läufe</div>
               <p className="muted">Trag Distanz und Zeit ein, die Pace rechnet FitDuo aus. Rekorde entstehen nur aus Läufen, die wirklich so lang waren.</p>
             </div>
@@ -254,7 +255,7 @@ export default function RunSection({ userId, startNew }: { userId: string; /** S
 
       {toast && (
         <div className="pr-toast" role="status">
-          <strong>🏆 Neuer Rekord!</strong>
+          <strong><Glyph e="🏆" /> Neuer Rekord!</strong>
           <span className="small">{toast.join(' · ')}</span>
         </div>
       )}
