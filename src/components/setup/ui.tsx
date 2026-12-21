@@ -179,7 +179,7 @@ export function ChipPick<T extends string | number>({
 
 export function StepSkeleton() {
   return (
-    <div className="card stack" aria-busy="true" aria-label="Lädt">
+    <div className="card stack" role="status" aria-busy="true" aria-label="Lädt">
       <span className="skeleton-line" />
       <span className="skeleton-line short" />
       <span className="skeleton-line" />
