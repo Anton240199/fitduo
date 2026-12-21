@@ -12,7 +12,7 @@ interface Props {
   solo?: boolean;
 }
 
-const POSITIONS = ['Außen', 'Mitte', 'Innen'];
+const POSITIONS = ['Außen', 'Zweiter Ring', 'Dritter Ring', 'Innen'];
 
 /** Große Ringe wählen, Widgets ein-/ausblenden und mit Hoch/Runter sortieren */
 export default function DashboardEditor({ layout: initial, hero: initialHero, onSave, onClose, solo }: Props) {
@@ -74,7 +74,7 @@ export default function DashboardEditor({ layout: initial, hero: initialHero, on
       </ul>
       <div className="stack">
         <div className="card-title">Große Ringe</div>
-        <p className="muted small">Diese drei Tagesziele stehen ganz oben. Die übrigen erscheinen als kleine Ringe darunter.</p>
+        <p className="muted small">Diese vier Tagesziele stehen ganz oben. Ein Tag zählt für deinen Streak, wenn alle vier zu sind. Die übrigen erscheinen als kleine Ringe darunter.</p>
         {POSITIONS.map((label, pos) => (
           <label key={label} className="field hero-pick">
             <span>{label}</span>

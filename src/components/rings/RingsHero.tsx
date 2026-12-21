@@ -4,8 +4,9 @@ import { closedCount, isClosed, plannedCount, type Ring } from '../../lib/rings'
 import { burst, celebrate } from '../../lib/confetti';
 import { prefersReducedMotion } from '../../lib/habits';
 
-// Hero oben auf "Heute": drei Ringe neben der Begrüßung, die Tagesziele als
-// Legende mit "+", häufige Aktionen und darunter die kleinen Ringe als Chips.
+// Hero oben auf "Heute": Begrüßung, darunter ein Board mit den vier großen
+// Ringen (Bewegung, Training, Ernährung, Trinken), dem Tagesstand und je einer
+// Kachel pro Ziel mit "+". Danach häufige Aktionen und die kleinen Ringe.
 // Belohnung: Glanz am Ringende, Häkchen-Pop und Funken beim Schließen; sind
 // alle Ringe zu, einmal pro Tag ein Abschluss-Moment mit Streak-Flamme.
 
@@ -51,7 +52,7 @@ function writeMemory(userId: string, m: Memory) {
   }
 }
 
-const TONES: Tone[] = [1, 2, 3];
+const TONES: Tone[] = [1, 2, 3, 4];
 
 /** Antippen = onTap, lange drücken (oder Kontextmenü/Rechtsklick) = onLong */
 export function useLongPress(onTap: () => void, onLong: () => void, ms = 480) {
@@ -99,17 +100,23 @@ export function useLongPress(onTap: () => void, onLong: () => void, ms = 480) {
 export function RingsSkeleton() {
   return (
     <section className="rings-hero" aria-busy="true" aria-label="Ringe werden geladen">
-      <div className="rings-stage">
-        <RingGraphic rings={TONES.map((t) => ({ progress: 0, tone: t, muted: true }))} size={132} stroke={11} gap={3} className="skeleton-rings" />
-        <div className="rings-center">
-          <span className="skeleton-line short" />
-          <span className="skeleton-line" />
-        </div>
-      </div>
-      <div className="card rings-panel stack">
-        <span className="skeleton-line" />
+      <div className="hero-head">
         <span className="skeleton-line short" />
         <span className="skeleton-line" />
+      </div>
+      <div className="card ring-board">
+        <div className="rings-stage">
+          <div className="board-rings">
+            <RingGraphic rings={TONES.map((t) => ({ progress: 0, tone: t, muted: true }))} size={144} stroke={11} gap={2.5} className="skeleton-rings" />
+          </div>
+          <div className="board-side">
+            <span className="skeleton-line" />
+            <span className="skeleton-line short" />
+          </div>
+        </div>
+        <div className="goal-tiles">
+          {TONES.map((t) => <span key={t} className="skel-block tile-skel" />)}
+        </div>
       </div>
     </section>
   );
@@ -141,22 +148,29 @@ function ChipButton({ ring, onOpen, onQuick, pop }: { ring: Ring; onOpen: () => 
   );
 }
 
-function LegendRow({ ring, tone, onOpen, onQuick, pop }: { ring: Ring; tone: Tone; onOpen: () => void; onQuick: () => void; pop: boolean }) {
+/** Ein Tagesziel als Kachel: Name, Stand, Fortschrittsbalken und „+“ */
+function GoalTile({ ring, tone, onOpen, onQuick, pop }: { ring: Ring; tone: Tone; onOpen: () => void; onQuick: () => void; pop: boolean }) {
   const press = useLongPress(onOpen, onQuick);
-  const off = ring.status === 'nicht_geplant';
+  const off = ring.status === 'nicht_geplant' || ring.status === 'einrichten';
+  const closed = isClosed(ring.status);
   return (
-    <li className={`ring-legend tone-${tone}`}>
-      <button className="legend-main" {...press}>
-        <span className="legend-dot" aria-hidden="true" />
-        <span className="legend-name">
-          <span className="legend-label">{ring.label}</span>
-          {ring.goalSource === 'vorschlag' && !off && <span className="legend-hint">Startwert, kein eigenes Ziel</span>}
+    <li className={`goal-tile tone-${tone}${closed ? ' closed' : ''}${off ? ' off' : ''}`}>
+      <button className="tile-main" {...press}>
+        <span className="tile-head">
+          <span className="legend-dot" aria-hidden="true" />
+          <span className="tile-label">{ring.label}</span>
         </span>
-        <span className="legend-value tnum" aria-hidden="true">{ring.text}</span>
+        <span className="tile-value tnum" aria-hidden="true">
+          {ring.text}
+          {closed && <span className={`legend-check${pop ? ' pop' : ''}`}> ✓</span>}
+        </span>
+        <span className="tile-bar" aria-hidden="true">
+          <span style={{ width: `${off ? 0 : Math.min(100, Math.round(ring.progress * 100))}%` }} />
+        </span>
+        {ring.goalSource === 'vorschlag' && !off && <span className="legend-hint" aria-hidden="true">Startwert</span>}
         <span className="sr-only">, {ring.say}</span>
-        {isClosed(ring.status) && <span className={`legend-check${pop ? ' pop' : ''}`} aria-hidden="true">✓</span>}
       </button>
-      <button className="legend-plus" onClick={onQuick} aria-label={`${ring.label}: Schnelleingabe`}>+</button>
+      <button className="tile-plus" onClick={onQuick} aria-label={`${ring.label}: Schnelleingabe`}>+</button>
     </li>
   );
 }
@@ -235,21 +249,44 @@ export default function RingsHero(p: Props) {
     );
 
   const summary = planned === 0 ? 'Heute ist nichts geplant' : `${closed} von ${planned} ${planned === 1 ? 'Ring' : 'Ringen'} geschlossen`;
+  const streakText = p.streak > 0 ? `${p.streak} ${p.streak === 1 ? 'Tag' : 'Tage'} in Folge` : 'Schließe alle Ringe, dann startet dein Streak.';
   return (
     <section ref={heroRef} className={`rings-hero${allClosed ? ' all-closed' : ''}`} aria-label="Dein Tag in Ringen">
-      <div className="rings-stage">
-        <RingGraphic
-          rings={big.map((r, i) => ({ progress: r.progress, tone: TONES[i], glint: glints.has(r.id), muted: r.status === 'nicht_geplant' }))}
-          size={132}
-          stroke={11}
-          gap={3}
-          from={big.map((r) => mem.progress[r.id] ?? 0)}
-        />
-        <div className="rings-center">
-          <span className="rings-date">{p.dateText}</span>
-          <h1 className="rings-greeting">{p.greeting}</h1>
-          <span className="rings-summary tnum" role="status">{summary}</span>
+      <div className="hero-head">
+        <span className="rings-date">{p.dateText}</span>
+        <h1 className="rings-greeting">{p.greeting}</h1>
+      </div>
+
+      <div className="card ring-board">
+        <div className="rings-stage">
+          <div className="board-rings">
+            <RingGraphic
+              rings={big.map((r, i) => ({ progress: r.progress, tone: TONES[i], glint: glints.has(r.id), muted: r.status === 'nicht_geplant' || r.status === 'einrichten' }))}
+              size={144}
+              stroke={11}
+              gap={2.5}
+              from={big.map((r) => mem.progress[r.id] ?? 0)}
+            />
+            {planned > 0 && (
+              <span className="board-count tnum" aria-hidden="true">
+                {closed}<small>/{planned}</small>
+              </span>
+            )}
+          </div>
+          <div className="board-side">
+            <span className="rings-summary tnum" role="status">{summary}</span>
+            <span className={`board-streak tnum${p.streak > 0 ? ' on' : ''}`}>
+              {p.streak > 0 && <span aria-hidden="true">🔥 </span>}
+              {streakText}
+            </span>
+          </div>
         </div>
+
+        <ul className="goal-tiles plain">
+          {big.map((r, i) => (
+            <GoalTile key={r.id} ring={r} tone={TONES[i]} pop={pops.has(r.id)} onOpen={() => p.onOpen(r)} onQuick={() => p.onQuick(r)} />
+          ))}
+        </ul>
       </div>
 
       {finale && (
@@ -262,14 +299,6 @@ export default function RingsHero(p: Props) {
           <button className="btn-link" onClick={() => setFinale(false)}>Weiter</button>
         </div>
       )}
-
-      <div className="card rings-panel">
-      <ul className="rings-legend plain">
-        {big.map((r, i) => (
-          <LegendRow key={r.id} ring={r} tone={TONES[i]} pop={pops.has(r.id)} onOpen={() => p.onOpen(r)} onQuick={() => p.onQuick(r)} />
-        ))}
-      </ul>
-      </div>
 
       {p.actions}
 

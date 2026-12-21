@@ -265,8 +265,12 @@ describe('Als Nächstes', () => {
 
 describe('Auswahl der großen Ringe', () => {
   it('Standard, gültige Auswahl, ungültige fällt zurück', () => {
-    expect(resolveHero(null)).toEqual(['bewegung', 'training', 'ernaehrung']);
-    expect(resolveHero([{ id: 'wasser', visible: true }, { hero: ['wasser', 'bewegung', 'gewohnheiten'] }])).toEqual(['wasser', 'bewegung', 'gewohnheiten']);
-    expect(resolveHero([{ hero: ['wasser', 'wasser', 'bewegung'] }])).toEqual(['bewegung', 'training', 'ernaehrung']);
+    expect(resolveHero(null)).toEqual(['bewegung', 'training', 'ernaehrung', 'wasser']);
+    expect(resolveHero([{ id: 'wasser', visible: true }, { hero: ['gewohnheiten', 'wasser', 'bewegung', 'training'] }])).toEqual(['gewohnheiten', 'wasser', 'bewegung', 'training']);
+    expect(resolveHero([{ hero: ['wasser', 'wasser', 'bewegung'] }])).toEqual(['bewegung', 'training', 'ernaehrung', 'wasser']);
+  });
+  it('Gespeicherte Auswahl mit drei Ringen bekommt den Trinkring dazu', () => {
+    expect(resolveHero([{ hero: ['training', 'bewegung', 'gewohnheiten'] }])).toEqual(['training', 'bewegung', 'gewohnheiten', 'wasser']);
+    expect(resolveHero([{ hero: ['wasser', 'bewegung', 'gewohnheiten'] }])).toEqual(['wasser', 'bewegung', 'gewohnheiten', 'training']);
   });
 });

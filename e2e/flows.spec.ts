@@ -160,7 +160,7 @@ test('Ringe: Schnelleingabe schließt den Bewegungsring, Rückgängig öffnet ih
 test('Ringe: "Als Nächstes" bucht Wasser mit einem Tipp', async () => {
   await openTab(page, 'Heute');
   const next = page.getByRole('region', { name: 'Als Nächstes' });
-  const water = page.getByRole('button', { name: /^Wasser\b/ });
+  const water = page.getByRole('region', { name: 'Dein Tag in Ringen' }).getByRole('button', { name: /^Wasser\b/ }).first();
   const old = await water.innerText();
   if (await next.getByRole('button', { name: '+250 ml' }).isVisible()) {
     const saved = page.waitForResponse((r) => r.url().includes('/water_logs') && r.request().method() === 'POST');

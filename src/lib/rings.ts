@@ -42,7 +42,9 @@ export interface Ring {
 
 /** Ringe, die als große Ringe oben wählbar sind */
 export const HERO_CHOICES: RingId[] = ['bewegung', 'training', 'ernaehrung', 'wasser', 'gewohnheiten'];
-export const DEFAULT_HERO: RingId[] = ['bewegung', 'training', 'ernaehrung'];
+/** Vier große Ringe: Trinken gehört fest dazu und muss zum Schließen des Tages mit zu */
+export const DEFAULT_HERO: RingId[] = ['bewegung', 'training', 'ernaehrung', 'wasser'];
+export const HERO_SIZE = 4;
 /** Startwert für Aktivminuten, solange kein eigenes Ziel festgelegt ist */
 export const ACTIVE_GOAL_MIN = 30;
 export const DEFAULT_PROTEIN_GOAL = 100;
@@ -394,7 +396,7 @@ export function ringFor(id: RingId, date: string, src: RingSource): Ring | null 
 
 export const CHIP_ORDER: RingId[] = ['wasser', 'gewohnheiten', 'routine_morgen', 'routine_abend', 'checkin', 'supplements', 'bewegung', 'training', 'ernaehrung'];
 
-/** Große Ringe (immer drei) und kleine Ringe darunter */
+/** Große Ringe (vier) und kleine Ringe darunter */
 export function dayRings(date: string, src: RingSource, hero: RingId[]) {
   const big = hero.map((id) => ringFor(id, date, src)!).filter(Boolean);
   const chips: Ring[] = [];
@@ -519,6 +521,9 @@ export function resolveHero(stored: unknown): RingId[] {
   const entry = stored.find((x) => x && typeof x === 'object' && Array.isArray((x as { hero?: unknown }).hero)) as { hero: unknown[] } | undefined;
   if (!entry) return DEFAULT_HERO;
   const ids = [...new Set(entry.hero.filter((x): x is RingId => typeof x === 'string' && (HERO_CHOICES as string[]).includes(x)))];
-  if (ids.length !== 3) return DEFAULT_HERO;
-  return ids;
+  if (ids.length === HERO_SIZE) return ids;
+  // Ältere Auswahl mit drei Ringen: Reihenfolge bleibt, der Trinkring kommt dazu
+  // (oder, wenn er schon dabei ist, der erste fehlende Standardring)
+  if (ids.length === 3) return [...ids, (['wasser', ...DEFAULT_HERO, ...HERO_CHOICES] as RingId[]).find((id) => !ids.includes(id))!];
+  return DEFAULT_HERO;
 }

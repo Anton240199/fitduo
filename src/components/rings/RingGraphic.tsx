@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '../../lib/habits';
 // eine zweite Runde in dunklerem Ton weiter. Die Füllung animiert per CSS
 // vom letzten Stand zum aktuellen; bei "Bewegung reduzieren" sofort.
 
-export type Tone = 1 | 2 | 3 | 'chip';
+export type Tone = 1 | 2 | 3 | 4 | 'chip';
 
 export interface RingSpec {
   progress: number;

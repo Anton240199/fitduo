@@ -10,8 +10,8 @@ import RingGraphic from '../rings/RingGraphic';
 import { ChipPick, StepError, StepSkeleton, useRegister, type StepProps, type StepResult } from './ui';
 const NotificationSettings = lazy(() => import('../NotificationSettings'));
 
-const POSITIONS = ['Außen', 'Mitte', 'Innen'];
-const PREVIEW = [0.72, 0.48, 0.3];
+const POSITIONS = ['Außen', 'Zweiter Ring', 'Dritter Ring', 'Innen'];
+const PREVIEW = [0.72, 0.48, 0.3, 0.6];
 
 // ---------------------------------------------------------------------
 // 9. Dashboard
@@ -43,7 +43,7 @@ export function DashboardStep({ profile, updateProfile, register }: StepProps) {
     <div className="stack">
       <div className="card setup-preview" aria-label="Vorschau von Heute">
         <div className="setup-preview-rings" aria-hidden="true">
-          <RingGraphic size={112} stroke={11} gap={3} rings={hero.map((_, i) => ({ progress: PREVIEW[i], tone: (i + 1) as 1 | 2 | 3 }))} />
+          <RingGraphic size={112} stroke={11} gap={3} rings={hero.map((_, i) => ({ progress: PREVIEW[i], tone: (i + 1) as 1 | 2 | 3 | 4 }))} />
         </div>
         <div className="setup-preview-list">
           <div className="label">Vorschau</div>
@@ -59,7 +59,7 @@ export function DashboardStep({ profile, updateProfile, register }: StepProps) {
       </div>
 
       <div className="card stack">
-        <div className="card-title">Die drei großen Ringe</div>
+        <div className="card-title">Die vier großen Ringe</div>
         {POSITIONS.map((label, pos) => (
           <ChipPick
             key={label}

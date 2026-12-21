@@ -5,16 +5,18 @@ import { formatDay } from '../../lib/format';
 import type { Activity } from '../../lib/types';
 import { plural } from '../../lib/text';
 
-const TONES: Tone[] = [1, 2, 3];
+const TONES: Tone[] = [1, 2, 3, 4];
 const DAY_NAMES = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
 export function MiniRings({ rings, size = 34 }: { rings: Ring[] | null; size?: number }) {
+  // Vier Ringe brauchen schmalere Linien, damit der innerste noch Platz hat
+  const four = (rings?.length ?? TONES.length) > 3;
   return (
     <RingGraphic
       rings={rings ? rings.map((r, i) => ({ progress: r.progress, tone: TONES[i] ?? 'chip', muted: r.status === 'nicht_geplant' })) : TONES.map((t) => ({ progress: 0, tone: t, muted: true }))}
       size={size}
-      stroke={Math.max(3, Math.round(size / 9))}
-      gap={1.5}
+      stroke={four ? Math.max(3, Math.round(size / 11)) : Math.max(3, Math.round(size / 9))}
+      gap={four ? 1 : 1.5}
     />
   );
 }

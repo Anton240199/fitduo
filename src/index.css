@@ -33,6 +33,9 @@
   --ring-3: #B98A2E;
   --ring-3-lap: #85611A;
   --ring-3-track: rgba(217, 164, 65, 0.2);
+  --ring-4: #4A7F9C;
+  --ring-4-lap: #2C5A73;
+  --ring-4-track: rgba(74, 127, 156, 0.16);
   --ring-chip: var(--accent);
   --ring-chip-lap: var(--accent-strong);
   --ring-chip-track: rgba(124, 139, 92, 0.18);
@@ -1526,6 +1529,7 @@ input::-webkit-datetime-edit { padding: 0; }
 .tone-1 { --t: var(--ring-1); --t-lap: var(--ring-1-lap); --t-track: var(--ring-1-track); }
 .tone-2 { --t: var(--ring-2); --t-lap: var(--ring-2-lap); --t-track: var(--ring-2-track); }
 .tone-3 { --t: var(--ring-3); --t-lap: var(--ring-3-lap); --t-track: var(--ring-3-track); }
+.tone-4 { --t: var(--ring-4); --t-lap: var(--ring-4-lap); --t-track: var(--ring-4-track); }
 .tone-chip { --t: var(--ring-chip); --t-lap: var(--ring-chip-lap); --t-track: var(--ring-chip-track); }
 .ring-svg { display: block; overflow: visible; }
 .ring-track { fill: none; stroke: var(--t-track); }
@@ -1977,4 +1981,64 @@ html:has(.setup-wizard) { scroll-padding-top: 96px; scroll-padding-bottom: 150px
   .water .quick-row .chip-input { min-width: 0; flex: 1 1 60%; }
   .water .quick-row .add-chip { flex: 0 0 44px; }
   .water-foot { flex-wrap: wrap; }
+}
+/* =====================================================================
+   Startseite (2026-12): Board mit vier großen Ringen und Zielkacheln
+   ===================================================================== */
+.rings-hero { gap: var(--sp-3); }
+.hero-head { display: flex; flex-direction: column; justify-content: center; gap: var(--sp-0-5); min-height: 56px; padding-right: 112px; }
+.hero-head .rings-date { font-size: var(--fs-sm); color: var(--muted); }
+.hero-head .rings-greeting { font-size: var(--fs-3xl); line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+
+.ring-board { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-4); box-shadow: var(--shadow); background: linear-gradient(165deg, var(--card) 55%, var(--accent-soft) 150%); }
+.ring-board .rings-stage { display: flex; align-items: center; gap: var(--sp-4); min-height: 0; width: auto; aspect-ratio: auto; margin: 0; }
+.board-rings { position: relative; flex: none; width: 144px; height: 144px; }
+.board-rings .ring-svg { width: 100%; height: 100%; }
+.board-count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-lg); font-weight: 700; color: var(--text); pointer-events: none; }
+.board-count small { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.board-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.board-side .rings-summary { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; color: var(--text); }
+.all-closed .board-side .rings-summary { color: var(--accent-strong); }
+.board-side .skeleton-line { width: 100%; }
+.board-streak { font-size: var(--fs-sm); color: var(--muted); line-height: 1.35; }
+.board-streak.on { color: var(--warn); font-weight: 600; }
+
+.goal-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.goal-tile { position: relative; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); transition: background 0.3s, border-color 0.3s; }
+.goal-tile.closed { background: var(--t-track); border-color: transparent; }
+.goal-tile.off { opacity: 0.7; }
+.tile-main { width: 100%; min-height: 92px; display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-1-5); padding: var(--sp-2-5) var(--sp-3); border: none; border-radius: inherit; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-touch-callout: none; user-select: none; }
+.tile-head { display: flex; align-items: center; gap: var(--sp-1-5); min-height: 26px; padding-right: 34px; }
+.tile-label { min-width: 0; font-weight: 600; font-size: var(--fs-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-value { font-size: var(--fs-md); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.tile-value .legend-check { color: var(--t-lap); }
+.tile-bar { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--t-track); overflow: hidden; }
+.goal-tile.closed .tile-bar { background: rgba(255, 255, 255, 0.55); }
+.tile-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--t); transition: width 0.8s cubic-bezier(0.22, 0.8, 0.25, 1); }
+.goal-tile .legend-hint { margin-top: calc(-1 * var(--sp-0-5)); font-size: var(--fs-xs); font-weight: 600; color: var(--ring-1-lap); }
+.tile-plus { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: none; border-radius: 50%; background: none; color: var(--t-lap); font-size: 26px; font-weight: 400; line-height: 1; cursor: pointer; }
+.tile-plus::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--t-track); z-index: -1; }
+.tile-plus { isolation: isolate; }
+.tile-skel { height: 92px; border-radius: var(--radius-md); }
+
+/* Häufige Aktionen: ruhige Kacheln mit Symbol im Kreis */
+.today-action { min-height: 76px; gap: var(--sp-1); border-color: var(--border); background: var(--card); box-shadow: var(--shadow); }
+.today-action-emoji { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); font-size: var(--fs-lg); }
+.ring-chip { background: var(--card); }
+
+@media (max-width: 359px) {
+  .ring-board { padding: var(--sp-3); }
+  .board-rings { width: 116px; height: 116px; }
+  .goal-tiles { grid-template-columns: 1fr; }
+  /* Eine Spalte: Name links, Stand rechts, Balken darunter */
+  .tile-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-2); row-gap: var(--sp-1); min-height: 60px; padding: var(--sp-2) 50px var(--sp-2) var(--sp-3); }
+  .tile-head { padding-right: 0; }
+  .tile-bar, .goal-tile .legend-hint { grid-column: 1 / -1; }
+  .tile-plus { top: 50%; transform: translateY(-50%); }
+  .tile-skel { height: 64px; }
+  .hero-head .rings-greeting { font-size: var(--fs-2xl); }
+  .today-action-emoji { width: 30px; height: 30px; font-size: var(--fs-md); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-bar > span, .goal-tile { transition: none; }
 }

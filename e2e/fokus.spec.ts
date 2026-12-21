@@ -53,7 +53,7 @@ test('Erster Start: nur bestätigte Ziele werden gespeichert', async ({ page }) 
 
   const hero = page.getByRole('region', { name: 'Dein Tag in Ringen' });
   await expect(hero).toContainText('/ 45 min');
-  await expect(hero.getByText('Startwert, kein eigenes Ziel', { exact: true })).toHaveCount(1); // Ernährung
+  await expect(hero.getByText('Startwert', { exact: true })).toHaveCount(2); // Ernährung und Trinken
   await expect(page.getByRole('region', { name: 'Tagesziele festlegen' })).toContainText('2 von 4 Zielen');
   expect(errors).toEqual([]);
 });

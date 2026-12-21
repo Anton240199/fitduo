@@ -39,7 +39,7 @@ describe('Persönliche Ziele', () => {
     const stored = serializeLayout([{ id: 'wasser', visible: false }], ['wasser', 'bewegung', 'training']);
     const patch = goalPatch({ ...base, dashboard_layout: stored } as unknown as Profile, { training: 45 });
     expect(resolvePrefs(patch.dashboard_layout).activeMin).toBe(45);
-    expect(resolveHero(patch.dashboard_layout)).toEqual(['wasser', 'bewegung', 'training']);
+    expect(resolveHero(patch.dashboard_layout)).toEqual(['wasser', 'bewegung', 'training', 'ernaehrung']);
     expect(resolveLayout(patch.dashboard_layout).find((l) => l.id === 'wasser')!.visible).toBe(false);
   });
 
