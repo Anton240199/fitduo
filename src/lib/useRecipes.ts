@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { errorText, supabase } from './supabase';
 import type { Recipe } from './types';
-import { fromBuiltin, fromUser, type AnyRecipe, type UserRecipe } from './nutrition';
+import { fromUser, type AnyRecipe, type UserRecipe } from './nutrition';
+import { withHouseRecipes } from './recipeCatalog';
 
 export const RECIPE_PHOTO_BUCKET = 'recipe-photos';
 
@@ -62,8 +63,10 @@ export function useRecipes(userId: string) {
     load();
   }, [load]);
 
-  const all = useMemo<AnyRecipe[]>(() => [...own.map(fromUser), ...builtin.map(fromBuiltin)], [own, builtin]);
+  const all = useMemo<AnyRecipe[]>(() => [...own.map(fromUser), ...withHouseRecipes(builtin)], [own, builtin]);
   const byRef = useMemo(() => new Map(all.map((r) => [r.ref, r])), [all]);
+  /** Rezepte, die Wochenplan, Favoriten und Matching speichern können */
+  const linkable = useMemo(() => all.filter((r) => !r.pending), [all]);
 
   async function toggleFav(id: string) {
     const isFav = favs.has(id);
@@ -80,7 +83,7 @@ export function useRecipes(userId: string) {
     }
   }
 
-  return { status, error, setError, all, byRef, builtin, own, ownReady, favs, toggleFav, photos, reload: load };
+  return { status, error, setError, all, byRef, linkable, builtin, own, ownReady, favs, toggleFav, photos, reload: load };
 }
 
 export type RecipesData = ReturnType<typeof useRecipes>;

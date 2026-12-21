@@ -56,6 +56,9 @@ export interface AnyRecipe {
   source_name: string | null;
   source_url: string | null;
   sort: number;
+  /** Rezept der FitDuo-Küche, das in der Datenbank noch fehlt (Migration 014):
+   *  lesbar, aber nicht als Favorit, im Wochenplan oder im Matching nutzbar */
+  pending?: boolean;
 }
 
 export const fromBuiltin = (r: Recipe): AnyRecipe => ({

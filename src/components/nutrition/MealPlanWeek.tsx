@@ -268,11 +268,11 @@ function PlanEntrySheet({ userId, date: initialDate, data, onClose }: { userId: 
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = data.all.filter((r) => !q || r.title.toLowerCase().includes(q) || r.ingredients.some((i) => i.name.toLowerCase().includes(q)));
+    const list = data.linkable.filter((r) => !q || r.title.toLowerCase().includes(q) || r.ingredients.some((i) => i.name.toLowerCase().includes(q)));
     // passende Mahlzeit, Favoriten und eigene zuerst
     const score = (r: AnyRecipe) => (r.category === meal ? 4 : 0) + (data.favs.has(r.ref) ? 2 : 0) + (r.own ? 1 : 0);
     return list.sort((a, b) => score(b) - score(a) || a.sort - b.sort).slice(0, 12);
-  }, [query, data.all, data.favs, meal]);
+  }, [query, data.linkable, data.favs, meal]);
 
   async function save() {
     setError(null);

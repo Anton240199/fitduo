@@ -116,8 +116,9 @@ export default function RecipesPage({ profile, partner, solo, userId, intent, on
         fit={goalFit(current, profile)}
         isFav={data.favs.has(current.ref)}
         photos={data.photos}
-        onFav={current.own ? undefined : () => data.toggleFav(current.ref)}
+        onFav={current.own || current.pending ? undefined : () => data.toggleFav(current.ref)}
         onEdit={current.own && current.owner === userId ? () => setEditing(current) : undefined}
+        onCopy={data.ownReady && !(current.own && current.owner === userId) ? () => setEditing(current) : undefined}
         onDeleted={() => {
           setSelected(null);
           data.reload();
@@ -273,7 +274,7 @@ function RecipeBrowser({
         <button className={extraFilters > 0 ? 'btn secondary small active' : 'btn secondary small'} aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
           Filter{extraFilters > 0 ? ` (${extraFilters})` : ''}
         </button>
-        {onNew && <button className="btn secondary small" onClick={onNew}>+ Eigenes Rezept</button>}
+        {onNew && <button className="btn small" onClick={onNew}>+ Eigenes Rezept erstellen</button>}
       </div>
 
       {showFilters && (
@@ -347,7 +348,7 @@ function RecipeBrowser({
                   <FitBadges fit={fits.get(r.ref)} />
                 </span>
               </button>
-              {!r.own && <HeartButton active={favs.has(r.ref)} onClick={() => data.toggleFav(r.ref)} title={r.title} />}
+              {!r.own && !r.pending && <HeartButton active={favs.has(r.ref)} onClick={() => data.toggleFav(r.ref)} title={r.title} />}
             </li>
           ))}
         </ul>

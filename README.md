@@ -216,6 +216,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/011_benachrichtigungen.sql`](supabase/migrations/011_benachrichtigungen.sql) | 011 – notification_settings, push_subscriptions, notifications (privat), push_keys (gesperrt); Ereignis-Trigger, queue_due_notifications, claim_notifications, ensure_push_cron; pg_cron + pg_net |
 | [`supabase/migrations/012_qa_indizes.sql`](supabase/migrations/012_qa_indizes.sql) | 012 – Indizes für 25 Fremdschlüssel (rein additiv, keine Datenänderung); Kontrolle `fk_ohne_index = 0` |
 | [`supabase/migrations/013_einrichtung.sql`](supabase/migrations/013_einrichtung.sql) | 013 – neue optionale Profilfelder für die Einrichtung (Geburtsjahr, Geschlecht, Kohlenhydrate/Fett, Trinkmengen, Trainingstage/-ort/Equipment, Standards fürs Training), `setup_state`, Ziel „Fitness halten“; Kontrolle `einrichtung_spalten = 15` |
+| [`supabase/migrations/014_mehr_rezepte.sql`](supabase/migrations/014_mehr_rezepte.sql) | 014 – 30 weitere Rezepte der FitDuo-Küche (aus `data/recipes-more.json`, erzeugt mit `npm run recipes:sql`). Optional: Die App zeigt sie auch ohne; erst mit 014 lassen sie sich als Favorit merken, einplanen und matchen |
 | [`supabase/functions/push-dispatch/`](supabase/functions/push-dispatch/) | Edge Function: Erinnerungen anlegen, Web Push verschicken (VAPID + aes128gcm in `webpush.ts`) |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.

@@ -52,7 +52,7 @@ export default function RecipeMatch({ userId, partner, data, onOpen }: Props) {
     load();
   }, [load]);
 
-  const queue = useMemo(() => (swipes ? swipeQueue(data.all, new Set(swipes.keys()), userId) : []), [swipes, data.all, userId]);
+  const queue = useMemo(() => (swipes ? swipeQueue(data.linkable, new Set(swipes.keys()), userId) : []), [swipes, data.linkable, userId]);
   const card = queue[0];
   const next = queue[1];
   const matchRecipes = useMemo(() => matches.map((m) => data.byRef.get(m.ref)).filter((r): r is AnyRecipe => !!r), [matches, data.byRef]);

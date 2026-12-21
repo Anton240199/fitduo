@@ -1,0 +1,810 @@
+[
+  {
+    "id": "avocado-ei-brot",
+    "title": "Vollkornbrot mit Avocado und Ei",
+    "category": "fruehstueck",
+    "tags": ["vegetarisch", "schnell"],
+    "emoji": "🥑",
+    "color": "#DDE6C8",
+    "description": "Cremige Avocado, ein weiches Ei und knuspriges Brot – in einer Viertelstunde fertig.",
+    "time_min": 15,
+    "kcal": 430,
+    "protein_g": 20,
+    "ingredients": [
+      { "amount": "4 Scheiben", "name": "Vollkornbrot" },
+      { "amount": "1", "name": "reife Avocado" },
+      { "amount": "4", "name": "Eier" },
+      { "amount": "6", "name": "Kirschtomaten" },
+      { "amount": "1 TL", "name": "Zitronensaft" },
+      { "amount": "", "name": "Salz, Pfeffer, Chiliflocken" }
+    ],
+    "steps": [
+      "Eier in kochendes Wasser geben und 6–7 Minuten wachsweich kochen, dann kalt abschrecken.",
+      "Brot toasten. Avocado mit Zitronensaft, Salz und Pfeffer grob zerdrücken.",
+      "Brot mit der Avocado bestreichen, Tomaten halbieren und darauflegen.",
+      "Eier pellen, halbieren, auf die Brote setzen und mit Chiliflocken bestreuen."
+    ]
+  },
+  {
+    "id": "bircher-muesli",
+    "title": "Bircher-Müsli mit Apfel",
+    "category": "fruehstueck",
+    "tags": ["vegetarisch", "meal-prep"],
+    "emoji": "🍏",
+    "color": "#E4E9C9",
+    "description": "Der Klassiker zum Vorbereiten: über Nacht eingeweichte Haferflocken mit frisch geriebenem Apfel.",
+    "time_min": 10,
+    "kcal": 360,
+    "protein_g": 14,
+    "ingredients": [
+      { "amount": "80 g", "name": "Haferflocken" },
+      { "amount": "200 ml", "name": "Milch" },
+      { "amount": "150 g", "name": "Naturjoghurt" },
+      { "amount": "1", "name": "Apfel" },
+      { "amount": "1 EL", "name": "Zitronensaft" },
+      { "amount": "2 EL", "name": "Haselnüsse, gehackt" },
+      { "amount": "1 TL", "name": "Honig" }
+    ],
+    "steps": [
+      "Haferflocken mit Milch und Joghurt verrühren und abgedeckt über Nacht kalt stellen.",
+      "Morgens den Apfel grob reiben und sofort mit dem Zitronensaft mischen.",
+      "Apfel unter die Haferflocken heben und mit Honig abschmecken.",
+      "Mit gehackten Haselnüssen bestreuen."
+    ]
+  },
+  {
+    "id": "kraeuterquark-brot",
+    "title": "Kräuterquark-Brot mit Radieschen",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch", "schnell"],
+    "emoji": "🥪",
+    "color": "#F0DCD8",
+    "description": "Herzhaftes Frühstück mit viel Eiweiß: frischer Kräuterquark und knackige Radieschen.",
+    "time_min": 10,
+    "kcal": 330,
+    "protein_g": 25,
+    "ingredients": [
+      { "amount": "4 Scheiben", "name": "Vollkornbrot" },
+      { "amount": "250 g", "name": "Magerquark" },
+      { "amount": "2 EL", "name": "Milch" },
+      { "amount": "1 Bund", "name": "Radieschen" },
+      { "amount": "½ Bund", "name": "Schnittlauch" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Quark mit Milch glatt rühren und mit Salz und Pfeffer würzen.",
+      "Schnittlauch in feine Röllchen schneiden und unter den Quark mischen.",
+      "Radieschen in dünne Scheiben hobeln.",
+      "Brot dick mit Kräuterquark bestreichen und mit Radieschen belegen."
+    ]
+  },
+  {
+    "id": "pilz-omelett",
+    "title": "Pilz-Omelett mit Bergkäse",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "low-carb", "vegetarisch", "schnell"],
+    "emoji": "🥚",
+    "color": "#EFE3C2",
+    "description": "Saftiges Omelett mit gebratenen Champignons und würzigem Käse.",
+    "time_min": 15,
+    "kcal": 340,
+    "protein_g": 26,
+    "ingredients": [
+      { "amount": "6", "name": "Eier" },
+      { "amount": "200 g", "name": "Champignons" },
+      { "amount": "2", "name": "Frühlingszwiebeln" },
+      { "amount": "30 g", "name": "Bergkäse, gerieben" },
+      { "amount": "1 TL", "name": "Butter" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Champignons in Scheiben, Frühlingszwiebeln in Ringe schneiden.",
+      "Butter in einer Pfanne erhitzen und die Pilze 4 Minuten kräftig anbraten.",
+      "Eier mit Salz und Pfeffer verquirlen, über die Pilze gießen und bei mittlerer Hitze stocken lassen.",
+      "Käse und Frühlingszwiebeln darüberstreuen, Omelett zusammenklappen und halbieren."
+    ]
+  },
+  {
+    "id": "beeren-smoothie-bowl",
+    "title": "Beeren-Smoothie-Bowl",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch", "schnell"],
+    "emoji": "🍇",
+    "color": "#E6D8E6",
+    "description": "Dicker Beeren-Smoothie zum Löffeln, mit Skyr cremig und eiweißreich.",
+    "time_min": 10,
+    "kcal": 300,
+    "protein_g": 20,
+    "ingredients": [
+      { "amount": "300 g", "name": "TK-Beeren" },
+      { "amount": "1", "name": "Banane" },
+      { "amount": "250 g", "name": "Skyr natur" },
+      { "amount": "100 ml", "name": "Milch" },
+      { "amount": "2 EL", "name": "Haferflocken" },
+      { "amount": "1 EL", "name": "Kokoschips" }
+    ],
+    "steps": [
+      "Beeren 5 Minuten antauen lassen.",
+      "Mit der halben Banane, Skyr und Milch zu einem dicken Smoothie mixen.",
+      "In zwei Schalen füllen.",
+      "Mit restlicher Banane in Scheiben, Haferflocken und Kokoschips belegen."
+    ]
+  },
+  {
+    "id": "tofu-ruehrei",
+    "title": "Tofu-Rührei mit Paprika",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegan", "vegetarisch", "schnell"],
+    "emoji": "🥬",
+    "color": "#F1E6B8",
+    "description": "Veganes Rührei aus zerbröseltem Tofu, mit Kurkuma goldgelb gewürzt.",
+    "time_min": 15,
+    "kcal": 290,
+    "protein_g": 22,
+    "ingredients": [
+      { "amount": "400 g", "name": "Naturtofu" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "2", "name": "Frühlingszwiebeln" },
+      { "amount": "1 Handvoll", "name": "Babyspinat" },
+      { "amount": "1 TL", "name": "Kurkuma" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Tofu gut ausdrücken und mit einer Gabel grob zerbröseln.",
+      "Paprika würfeln, Frühlingszwiebeln in Ringe schneiden.",
+      "Paprika im Öl 3 Minuten braten, Tofu und Kurkuma dazugeben und 5 Minuten weiterbraten.",
+      "Spinat und Frühlingszwiebeln unterheben, mit Salz und Pfeffer abschmecken."
+    ]
+  },
+  {
+    "id": "protein-french-toast",
+    "title": "French Toast mit Quark und Beeren",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch"],
+    "emoji": "🍞",
+    "color": "#F2DFC4",
+    "description": "Goldbraun gebratener Toast mit Zimt, dazu Vanillequark und frische Beeren.",
+    "time_min": 20,
+    "kcal": 380,
+    "protein_g": 26,
+    "ingredients": [
+      { "amount": "4 Scheiben", "name": "Vollkorntoast" },
+      { "amount": "3", "name": "Eier" },
+      { "amount": "100 ml", "name": "Milch" },
+      { "amount": "1 TL", "name": "Zimt" },
+      { "amount": "150 g", "name": "Magerquark" },
+      { "amount": "150 g", "name": "Beeren" },
+      { "amount": "1 TL", "name": "Butter" }
+    ],
+    "steps": [
+      "Eier mit Milch und Zimt in einem tiefen Teller verquirlen.",
+      "Toastscheiben darin kurz von beiden Seiten einweichen.",
+      "Butter in einer Pfanne erhitzen und die Scheiben je Seite 2–3 Minuten goldbraun braten.",
+      "Mit glatt gerührtem Quark und Beeren servieren."
+    ]
+  },
+  {
+    "id": "schoko-erdnuss-oats",
+    "title": "Schoko-Erdnuss-Overnight-Oats",
+    "category": "fruehstueck",
+    "tags": ["high-protein", "vegetarisch", "meal-prep"],
+    "emoji": "🥜",
+    "color": "#E8D6C2",
+    "description": "Schmeckt wie Nachtisch, macht aber lange satt: Kakao, Erdnussmus und Skyr.",
+    "time_min": 10,
+    "kcal": 420,
+    "protein_g": 28,
+    "ingredients": [
+      { "amount": "80 g", "name": "Haferflocken" },
+      { "amount": "250 g", "name": "Skyr natur" },
+      { "amount": "200 ml", "name": "Milch" },
+      { "amount": "1 EL", "name": "Kakaopulver" },
+      { "amount": "1 EL", "name": "Erdnussmus" },
+      { "amount": "1", "name": "Banane" }
+    ],
+    "steps": [
+      "Haferflocken, Skyr, Milch und Kakao glatt rühren.",
+      "Auf zwei Gläser verteilen und über Nacht kalt stellen.",
+      "Morgens Banane in Scheiben schneiden und mit dem Erdnussmus darauf verteilen."
+    ]
+  },
+  {
+    "id": "linsensalat-rucola-feta",
+    "title": "Linsensalat mit Rucola und Feta",
+    "category": "mittag",
+    "tags": ["vegetarisch", "meal-prep"],
+    "emoji": "🥗",
+    "color": "#DCE3CB",
+    "description": "Bissfeste Belugalinsen mit Paprika, Rucola und einem Senf-Balsamico-Dressing.",
+    "time_min": 30,
+    "kcal": 450,
+    "protein_g": 24,
+    "ingredients": [
+      { "amount": "150 g", "name": "Belugalinsen" },
+      { "amount": "1", "name": "rote Paprika" },
+      { "amount": "½", "name": "rote Zwiebel" },
+      { "amount": "50 g", "name": "Rucola" },
+      { "amount": "100 g", "name": "Feta" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "1 EL", "name": "Balsamico" },
+      { "amount": "1 TL", "name": "Senf" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Linsen in reichlich Wasser 20–25 Minuten bissfest garen, abgießen und abkühlen lassen.",
+      "Paprika würfeln und die Zwiebel fein hacken.",
+      "Öl, Balsamico, Senf, Salz und Pfeffer verrühren und mit Linsen und Gemüse mischen.",
+      "Rucola unterheben und den Feta darüberbröseln. Ohne Rucola hält der Salat 2 Tage."
+    ]
+  },
+  {
+    "id": "leichter-caesar-haehnchen",
+    "title": "Leichter Caesar Salad mit Hähnchen",
+    "category": "mittag",
+    "tags": ["high-protein"],
+    "emoji": "🥬",
+    "color": "#E2E8CE",
+    "description": "Knackiger Romana, gebratenes Hähnchen und ein Joghurt-Dressing statt Mayonnaise.",
+    "time_min": 25,
+    "kcal": 420,
+    "protein_g": 44,
+    "ingredients": [
+      { "amount": "300 g", "name": "Hähnchenbrust" },
+      { "amount": "1", "name": "Romanasalat" },
+      { "amount": "2 Scheiben", "name": "Vollkornbrot" },
+      { "amount": "150 g", "name": "Naturjoghurt" },
+      { "amount": "20 g", "name": "Parmesan" },
+      { "amount": "1 TL", "name": "Senf" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1 EL", "name": "Zitronensaft" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Hähnchen salzen, pfeffern und im Öl 6–8 Minuten durchbraten, dann in Streifen schneiden.",
+      "Brot würfeln und in derselben Pfanne zu Croûtons rösten.",
+      "Joghurt mit Senf, gepresstem Knoblauch, Zitronensaft und der Hälfte des Parmesans verrühren.",
+      "Salat zerpflücken, mit Dressing mischen und mit Hähnchen, Croûtons und restlichem Parmesan anrichten."
+    ]
+  },
+  {
+    "id": "gnocchi-tomaten-mozzarella",
+    "title": "Gnocchi-Pfanne mit Tomaten und Mozzarella",
+    "category": "mittag",
+    "tags": ["vegetarisch", "schnell"],
+    "emoji": "🍅",
+    "color": "#F2D6C6",
+    "description": "Knusprig gebratene Gnocchi mit Zucchini, Kirschtomaten und schmelzendem Mozzarella.",
+    "time_min": 20,
+    "kcal": 520,
+    "protein_g": 20,
+    "ingredients": [
+      { "amount": "400 g", "name": "Gnocchi (Kühlregal)" },
+      { "amount": "1", "name": "Zucchini" },
+      { "amount": "250 g", "name": "Kirschtomaten" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "125 g", "name": "Mozzarella light" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "", "name": "Basilikum, Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Gnocchi im Öl 5–6 Minuten goldbraun braten.",
+      "Zucchini würfeln, Tomaten halbieren und mit dem gehackten Knoblauch 4 Minuten mitbraten.",
+      "Mit Salz und Pfeffer würzen und den zerzupften Mozzarella darauf verteilen.",
+      "Kurz zugedeckt schmelzen lassen und mit Basilikum servieren."
+    ]
+  },
+  {
+    "id": "vollkornpasta-thunfisch",
+    "title": "Vollkornpasta mit Thunfisch-Tomaten-Soße",
+    "category": "mittag",
+    "tags": ["high-protein", "schnell"],
+    "emoji": "🍝",
+    "color": "#F0D4C4",
+    "description": "Vorratsschrank-Pasta mit Kapern und Petersilie – schnell, günstig und eiweißreich.",
+    "time_min": 20,
+    "kcal": 520,
+    "protein_g": 36,
+    "ingredients": [
+      { "amount": "160 g", "name": "Vollkornspaghetti" },
+      { "amount": "1 Dose (ca. 140 g abgetropft)", "name": "Thunfisch im eigenen Saft" },
+      { "amount": "1 Dose (400 g)", "name": "stückige Tomaten" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "1 EL", "name": "Kapern" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "", "name": "Petersilie, Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Spaghetti nach Packungsangabe in Salzwasser garen.",
+      "Zwiebel und Knoblauch fein würfeln und im Öl glasig dünsten.",
+      "Tomaten dazugeben und 8 Minuten köcheln lassen, dann Thunfisch und Kapern unterrühren.",
+      "Mit Salz und Pfeffer abschmecken, mit den Nudeln mischen und mit Petersilie bestreuen."
+    ]
+  },
+  {
+    "id": "suesskartoffel-kichererbsen-bowl",
+    "title": "Süßkartoffel-Kichererbsen-Bowl mit Tahini",
+    "category": "mittag",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🍠",
+    "color": "#F3D9BE",
+    "description": "Geröstete Süßkartoffeln und knusprige Kichererbsen auf Spinat, dazu cremiges Tahini-Dressing.",
+    "time_min": 35,
+    "kcal": 560,
+    "protein_g": 17,
+    "ingredients": [
+      { "amount": "500 g", "name": "Süßkartoffeln" },
+      { "amount": "1 Dose (240 g abgetropft)", "name": "Kichererbsen" },
+      { "amount": "100 g", "name": "Babyspinat" },
+      { "amount": "2 EL", "name": "Tahini (Sesammus)" },
+      { "amount": "1 EL", "name": "Zitronensaft" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Paprikapulver" },
+      { "amount": "", "name": "Salz" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C vorheizen. Süßkartoffeln würfeln, Kichererbsen abspülen und trocken tupfen.",
+      "Beides mit Öl, Paprikapulver und Salz mischen und 25 Minuten auf dem Blech rösten.",
+      "Tahini mit Zitronensaft, Salz und 3–4 EL Wasser zu einem cremigen Dressing rühren.",
+      "Spinat in Schalen verteilen, Ofengemüse daraufgeben und mit Dressing beträufeln."
+    ]
+  },
+  {
+    "id": "soba-nudelsalat-edamame",
+    "title": "Soba-Nudelsalat mit Edamame",
+    "category": "mittag",
+    "tags": ["vegan", "vegetarisch", "meal-prep"],
+    "emoji": "🥢",
+    "color": "#DDE5D2",
+    "description": "Kalter Buchweizennudel-Salat mit Gemüse und einem Soja-Sesam-Dressing – ideal für die Lunchbox.",
+    "time_min": 20,
+    "kcal": 460,
+    "protein_g": 21,
+    "ingredients": [
+      { "amount": "150 g", "name": "Soba-Nudeln" },
+      { "amount": "150 g", "name": "TK-Edamame, geschält" },
+      { "amount": "1", "name": "Möhre" },
+      { "amount": "½", "name": "Salatgurke" },
+      { "amount": "2", "name": "Frühlingszwiebeln" },
+      { "amount": "2 EL", "name": "Sojasauce" },
+      { "amount": "1 EL", "name": "Sesamöl" },
+      { "amount": "1 EL", "name": "Reisessig" },
+      { "amount": "1 TL", "name": "Sesam" }
+    ],
+    "steps": [
+      "Nudeln nach Packungsangabe kochen, Edamame in den letzten 3 Minuten mitgaren, alles kalt abspülen.",
+      "Möhre und Gurke in feine Streifen, Frühlingszwiebeln in Ringe schneiden.",
+      "Sojasauce, Sesamöl und Reisessig verrühren.",
+      "Alles mischen und mit Sesam bestreuen. Hält gekühlt 2 Tage."
+    ]
+  },
+  {
+    "id": "haehnchen-gemuese-suppe",
+    "title": "Hähnchen-Gemüse-Suppe",
+    "category": "mittag",
+    "tags": ["high-protein", "meal-prep"],
+    "emoji": "🍜",
+    "color": "#EFE2C4",
+    "description": "Klare, wärmende Suppe mit zartem Hähnchen, viel Gemüse und ein paar Nudeln.",
+    "time_min": 35,
+    "kcal": 340,
+    "protein_g": 36,
+    "ingredients": [
+      { "amount": "250 g", "name": "Hähnchenbrust" },
+      { "amount": "2", "name": "Möhren" },
+      { "amount": "2 Stangen", "name": "Staudensellerie" },
+      { "amount": "1 Stange", "name": "Lauch" },
+      { "amount": "1 l", "name": "Gemüsebrühe" },
+      { "amount": "60 g", "name": "Suppennudeln" },
+      { "amount": "", "name": "Petersilie, Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Brühe aufkochen, das ganze Hähnchen hineingeben und 15 Minuten leise sieden lassen.",
+      "Inzwischen Möhren, Sellerie und Lauch in Scheiben schneiden.",
+      "Hähnchen herausnehmen, Gemüse und Nudeln in die Brühe geben und 8 Minuten garen.",
+      "Hähnchen zerzupfen, zurück in die Suppe geben, abschmecken und mit Petersilie servieren."
+    ]
+  },
+  {
+    "id": "poke-bowl-raeucherlachs",
+    "title": "Poke-Bowl mit Räucherlachs",
+    "category": "mittag",
+    "tags": ["high-protein"],
+    "emoji": "🍱",
+    "color": "#F2D8CC",
+    "description": "Reis, Räucherlachs, Avocado und knackiges Gemüse – bunt geschichtet mit Soja-Dressing.",
+    "time_min": 25,
+    "kcal": 600,
+    "protein_g": 33,
+    "ingredients": [
+      { "amount": "120 g", "name": "Reis (roh)" },
+      { "amount": "200 g", "name": "Räucherlachs" },
+      { "amount": "1", "name": "Avocado" },
+      { "amount": "½", "name": "Salatgurke" },
+      { "amount": "1", "name": "Möhre" },
+      { "amount": "100 g", "name": "TK-Edamame, geschält" },
+      { "amount": "2 EL", "name": "Sojasauce" },
+      { "amount": "1 TL", "name": "Sesam" }
+    ],
+    "steps": [
+      "Reis nach Packungsangabe garen und etwas abkühlen lassen. Edamame kurz in kochendem Wasser garen.",
+      "Gurke und Avocado in Scheiben schneiden, Möhre raspeln, Lachs in Streifen schneiden.",
+      "Reis in Schalen verteilen und alle Zutaten nebeneinander darauflegen.",
+      "Mit Sojasauce beträufeln und mit Sesam bestreuen."
+    ]
+  },
+  {
+    "id": "putengeschnetzeltes-champignons",
+    "title": "Putengeschnetzeltes mit Champignons",
+    "category": "abend",
+    "tags": ["high-protein", "low-carb"],
+    "emoji": "🍄",
+    "color": "#EADCC8",
+    "description": "Zarte Putenstreifen in einer leichten Frischkäse-Senf-Soße mit vielen Pilzen.",
+    "time_min": 25,
+    "kcal": 380,
+    "protein_g": 44,
+    "ingredients": [
+      { "amount": "300 g", "name": "Putenbrust" },
+      { "amount": "250 g", "name": "Champignons" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "150 ml", "name": "Milch" },
+      { "amount": "100 g", "name": "Frischkäse light" },
+      { "amount": "1 TL", "name": "Senf" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "", "name": "Petersilie, Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Pute in Streifen, Pilze in Scheiben schneiden und die Zwiebel würfeln.",
+      "Fleisch im Öl rundum 3–4 Minuten anbraten und herausnehmen.",
+      "Zwiebel und Pilze 5 Minuten braten, Milch, Frischkäse und Senf einrühren.",
+      "Fleisch zurückgeben, 2 Minuten ziehen lassen, abschmecken und mit Petersilie bestreuen."
+    ]
+  },
+  {
+    "id": "ofen-feta-kichererbsen",
+    "title": "Ofen-Feta mit Tomaten und Kichererbsen",
+    "category": "abend",
+    "tags": ["vegetarisch"],
+    "emoji": "🧀",
+    "color": "#F1DCC6",
+    "description": "Ein Block Feta schmilzt im Ofen zwischen Tomaten und Kichererbsen – einfach umrühren und essen.",
+    "time_min": 30,
+    "kcal": 520,
+    "protein_g": 25,
+    "ingredients": [
+      { "amount": "200 g", "name": "Feta" },
+      { "amount": "400 g", "name": "Kirschtomaten" },
+      { "amount": "1 Dose (240 g abgetropft)", "name": "Kichererbsen" },
+      { "amount": "1", "name": "rote Zwiebel" },
+      { "amount": "2", "name": "Knoblauchzehen" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Oregano" },
+      { "amount": "", "name": "Pfeffer, Basilikum" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C vorheizen.",
+      "Tomaten, abgespülte Kichererbsen, Zwiebelspalten und Knoblauch in eine Auflaufform geben, mit Öl und Oregano mischen.",
+      "Feta in die Mitte legen und alles 25 Minuten backen.",
+      "Feta mit einer Gabel zerdrücken, alles verrühren und mit Pfeffer und Basilikum servieren."
+    ]
+  },
+  {
+    "id": "zitronen-haehnchen-kartoffeln",
+    "title": "Zitronen-Hähnchen mit Ofenkartoffeln",
+    "category": "abend",
+    "tags": ["high-protein"],
+    "emoji": "🍋",
+    "color": "#F2E8BC",
+    "description": "Ein-Blech-Gericht mit Rosmarin, Knoblauch und frischer Zitrone, dazu grüne Bohnen.",
+    "time_min": 45,
+    "kcal": 480,
+    "protein_g": 40,
+    "ingredients": [
+      { "amount": "300 g", "name": "Hähnchenbrust" },
+      { "amount": "500 g", "name": "kleine Kartoffeln" },
+      { "amount": "200 g", "name": "grüne Bohnen" },
+      { "amount": "1", "name": "Bio-Zitrone" },
+      { "amount": "2", "name": "Knoblauchzehen" },
+      { "amount": "2 EL", "name": "Olivenöl" },
+      { "amount": "1 TL", "name": "Rosmarin" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Ofen auf 200 °C vorheizen. Kartoffeln halbieren, mit 1 EL Öl, Rosmarin und Salz mischen und 20 Minuten rösten.",
+      "Restliches Öl mit Zitronenabrieb, Zitronensaft und gepresstem Knoblauch verrühren.",
+      "Hähnchen und Bohnen darin wenden, zu den Kartoffeln aufs Blech legen.",
+      "Weitere 18–20 Minuten garen, bis das Hähnchen durch ist."
+    ]
+  },
+  {
+    "id": "haehnchen-fajita-pfanne",
+    "title": "Hähnchen-Fajita-Pfanne",
+    "category": "abend",
+    "tags": ["high-protein", "schnell"],
+    "emoji": "🌮",
+    "color": "#F1D8C2",
+    "description": "Würzige Hähnchenstreifen mit Paprika in warmen Tortillas, dazu ein Limetten-Joghurt.",
+    "time_min": 25,
+    "kcal": 520,
+    "protein_g": 42,
+    "ingredients": [
+      { "amount": "300 g", "name": "Hähnchenbrust" },
+      { "amount": "2", "name": "Paprika (rot und gelb)" },
+      { "amount": "1", "name": "rote Zwiebel" },
+      { "amount": "1 TL", "name": "Paprikapulver" },
+      { "amount": "1 TL", "name": "Kreuzkümmel" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "4 kleine", "name": "Vollkorn-Tortillas" },
+      { "amount": "100 g", "name": "Naturjoghurt" },
+      { "amount": "½", "name": "Limette" }
+    ],
+    "steps": [
+      "Hähnchen, Paprika und Zwiebel in Streifen schneiden.",
+      "Hähnchen mit den Gewürzen und Salz mischen und im Öl 5 Minuten braten.",
+      "Gemüse dazugeben und weitere 5 Minuten bissfest braten.",
+      "Joghurt mit Limettensaft verrühren und alles in den erwärmten Tortillas servieren."
+    ]
+  },
+  {
+    "id": "zucchini-lasagne",
+    "title": "Zucchini-Lasagne",
+    "category": "abend",
+    "tags": ["high-protein", "low-carb", "meal-prep"],
+    "emoji": "🥘",
+    "color": "#E5E2C4",
+    "description": "Lasagne ohne Nudelplatten: Zucchinischeiben, Hack-Tomatensoße und eine Quark-Schicht.",
+    "time_min": 55,
+    "kcal": 430,
+    "protein_g": 45,
+    "ingredients": [
+      { "amount": "2 große", "name": "Zucchini" },
+      { "amount": "250 g", "name": "mageres Rinderhack" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "400 g", "name": "passierte Tomaten" },
+      { "amount": "250 g", "name": "Magerquark" },
+      { "amount": "1", "name": "Ei" },
+      { "amount": "60 g", "name": "Mozzarella, gerieben" },
+      { "amount": "1 TL", "name": "Oregano" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Ofen auf 190 °C vorheizen. Zucchini längs in dünne Scheiben schneiden, salzen und 10 Minuten ziehen lassen, dann trocken tupfen.",
+      "Zwiebel würfeln, mit dem Hack krümelig braten, Tomaten und Oregano zugeben und 5 Minuten köcheln.",
+      "Quark mit Ei, Salz und Pfeffer verrühren.",
+      "Zucchini, Hacksoße und Quark abwechselnd in eine Auflaufform schichten, mit Käse bestreuen.",
+      "30 Minuten backen und vor dem Schneiden 5 Minuten ruhen lassen."
+    ]
+  },
+  {
+    "id": "pilzrisotto-parmesan",
+    "title": "Pilzrisotto mit Parmesan",
+    "category": "abend",
+    "tags": ["vegetarisch"],
+    "emoji": "🍚",
+    "color": "#ECE1CC",
+    "description": "Cremiges Risotto mit kräftig gebratenen Champignons – Wohlfühlessen für kalte Abende.",
+    "time_min": 35,
+    "kcal": 460,
+    "protein_g": 15,
+    "ingredients": [
+      { "amount": "160 g", "name": "Risottoreis" },
+      { "amount": "300 g", "name": "Champignons" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "800 ml", "name": "Gemüsebrühe" },
+      { "amount": "40 g", "name": "Parmesan" },
+      { "amount": "1 EL", "name": "Olivenöl" },
+      { "amount": "", "name": "Petersilie, Pfeffer" }
+    ],
+    "steps": [
+      "Pilze in Scheiben schneiden, in der Hälfte des Öls kräftig anbraten und beiseitestellen.",
+      "Zwiebel fein würfeln, im restlichen Öl glasig dünsten und den Reis kurz mitrösten.",
+      "Nach und nach heiße Brühe angießen und unter Rühren etwa 18 Minuten garen.",
+      "Pilze und geriebenen Parmesan unterrühren, mit Pfeffer abschmecken und mit Petersilie servieren."
+    ]
+  },
+  {
+    "id": "kichererbsen-spinat-curry",
+    "title": "Kichererbsen-Spinat-Curry",
+    "category": "abend",
+    "tags": ["vegan", "vegetarisch"],
+    "emoji": "🍛",
+    "color": "#F2DFB8",
+    "description": "Schnelles Curry aus Dosen-Kichererbsen, Tomaten und Spinat, mit etwas Kokosmilch abgerundet.",
+    "time_min": 25,
+    "kcal": 520,
+    "protein_g": 17,
+    "ingredients": [
+      { "amount": "1 Dose (240 g abgetropft)", "name": "Kichererbsen" },
+      { "amount": "1 Dose (400 g)", "name": "stückige Tomaten" },
+      { "amount": "150 g", "name": "Blattspinat" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "1", "name": "Knoblauchzehe" },
+      { "amount": "2 cm", "name": "Ingwer" },
+      { "amount": "1 EL", "name": "Currypulver" },
+      { "amount": "100 ml", "name": "Kokosmilch" },
+      { "amount": "100 g", "name": "Basmatireis" },
+      { "amount": "1 EL", "name": "Öl" }
+    ],
+    "steps": [
+      "Reis nach Packungsangabe garen.",
+      "Zwiebel, Knoblauch und Ingwer fein hacken und im Öl andünsten, Currypulver kurz mitrösten.",
+      "Tomaten, Kokosmilch und abgespülte Kichererbsen zugeben und 10 Minuten köcheln.",
+      "Spinat unterrühren, salzen und mit dem Reis servieren."
+    ]
+  },
+  {
+    "id": "linsen-bolognese",
+    "title": "Hack-Linsen-Bolognese mit Vollkornspaghetti",
+    "category": "abend",
+    "tags": ["high-protein", "meal-prep"],
+    "emoji": "🍝",
+    "color": "#EED3C3",
+    "description": "Halb Hack, halb rote Linsen: herzhaft wie das Original, aber mit mehr Ballaststoffen.",
+    "time_min": 35,
+    "kcal": 600,
+    "protein_g": 42,
+    "ingredients": [
+      { "amount": "200 g", "name": "mageres Rinderhack" },
+      { "amount": "60 g", "name": "rote Linsen" },
+      { "amount": "1", "name": "Möhre" },
+      { "amount": "1", "name": "Zwiebel" },
+      { "amount": "400 g", "name": "passierte Tomaten" },
+      { "amount": "160 g", "name": "Vollkornspaghetti" },
+      { "amount": "1 EL", "name": "Öl" },
+      { "amount": "1 TL", "name": "Oregano" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Zwiebel und Möhre fein würfeln.",
+      "Hack im Öl krümelig braten, Gemüse 3 Minuten mitbraten.",
+      "Tomaten, Linsen, Oregano und 150 ml Wasser zugeben und 15 Minuten köcheln, bis die Linsen weich sind.",
+      "Inzwischen die Spaghetti garen, Soße abschmecken und alles zusammen servieren."
+    ]
+  },
+  {
+    "id": "bananen-erdnuss-shake",
+    "title": "Bananen-Erdnuss-Shake",
+    "category": "snack",
+    "tags": ["high-protein", "vegetarisch", "schnell"],
+    "emoji": "🥤",
+    "color": "#F3E4BE",
+    "description": "Cremiger Shake nach dem Training – mit Skyr statt Proteinpulver.",
+    "time_min": 5,
+    "kcal": 330,
+    "protein_g": 22,
+    "ingredients": [
+      { "amount": "2", "name": "Bananen" },
+      { "amount": "400 ml", "name": "Milch" },
+      { "amount": "200 g", "name": "Skyr natur" },
+      { "amount": "1 EL", "name": "Erdnussmus" },
+      { "amount": "1 Prise", "name": "Zimt" }
+    ],
+    "steps": [
+      "Bananen schälen und in Stücke brechen.",
+      "Mit Milch, Skyr, Erdnussmus und Zimt im Mixer cremig pürieren.",
+      "Auf zwei Gläser verteilen und sofort trinken."
+    ]
+  },
+  {
+    "id": "huettenkaese-gurke",
+    "title": "Hüttenkäse mit Gurke und Schnittlauch",
+    "category": "snack",
+    "tags": ["high-protein", "low-carb", "vegetarisch", "schnell"],
+    "emoji": "🥒",
+    "color": "#DDE7D4",
+    "description": "Frischer Eiweiß-Snack für zwischendurch, in fünf Minuten angerichtet.",
+    "time_min": 5,
+    "kcal": 200,
+    "protein_g": 24,
+    "ingredients": [
+      { "amount": "400 g", "name": "Hüttenkäse" },
+      { "amount": "1", "name": "Salatgurke" },
+      { "amount": "½ Bund", "name": "Schnittlauch" },
+      { "amount": "1 TL", "name": "Leinsamen" },
+      { "amount": "", "name": "Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Gurke würfeln, Schnittlauch in Röllchen schneiden.",
+      "Hüttenkäse mit Gurke und Schnittlauch mischen.",
+      "Mit Salz und Pfeffer abschmecken und mit Leinsamen bestreuen."
+    ]
+  },
+  {
+    "id": "apfelringe-erdnussmus",
+    "title": "Apfelringe mit Erdnussmus",
+    "category": "snack",
+    "tags": ["vegan", "vegetarisch", "schnell"],
+    "emoji": "🍎",
+    "color": "#F1D9D2",
+    "description": "Knackiger Apfel, nussiges Mus und ein Hauch Zimt – süß, ohne Zucker zu brauchen.",
+    "time_min": 5,
+    "kcal": 190,
+    "protein_g": 5,
+    "ingredients": [
+      { "amount": "2", "name": "Äpfel" },
+      { "amount": "2 EL", "name": "Erdnussmus" },
+      { "amount": "1 EL", "name": "Haferflocken" },
+      { "amount": "1 Prise", "name": "Zimt" }
+    ],
+    "steps": [
+      "Äpfel entkernen und quer in Ringe schneiden.",
+      "Ringe dünn mit Erdnussmus bestreichen.",
+      "Mit Haferflocken und Zimt bestreuen."
+    ]
+  },
+  {
+    "id": "frozen-joghurt-bruch",
+    "title": "Frozen-Joghurt-Bruch mit Beeren",
+    "category": "snack",
+    "tags": ["high-protein", "vegetarisch", "meal-prep"],
+    "emoji": "🍨",
+    "color": "#EBDCE5",
+    "description": "Gefrorene Skyr-Platte mit Beeren und Pistazien, in Stücke gebrochen – Eis zum Knabbern.",
+    "time_min": 10,
+    "kcal": 170,
+    "protein_g": 18,
+    "ingredients": [
+      { "amount": "300 g", "name": "Skyr natur" },
+      { "amount": "150 g", "name": "Beeren" },
+      { "amount": "1 EL", "name": "Honig" },
+      { "amount": "1 EL", "name": "Pistazien, gehackt" }
+    ],
+    "steps": [
+      "Skyr mit Honig verrühren und auf einem mit Backpapier belegten Brett etwa 1 cm dick verstreichen.",
+      "Beeren und Pistazien darauf verteilen und leicht andrücken.",
+      "Mindestens 3 Stunden einfrieren.",
+      "In Stücke brechen und direkt aus dem Gefrierfach genießen."
+    ]
+  },
+  {
+    "id": "schoko-quark-mousse",
+    "title": "Schoko-Quark-Mousse",
+    "category": "snack",
+    "tags": ["high-protein", "vegetarisch", "schnell"],
+    "emoji": "🍫",
+    "color": "#E5D3C8",
+    "description": "Luftig gerührter Schokoquark, der wie Mousse schmeckt und richtig satt macht.",
+    "time_min": 5,
+    "kcal": 200,
+    "protein_g": 20,
+    "ingredients": [
+      { "amount": "250 g", "name": "Magerquark" },
+      { "amount": "150 g", "name": "Naturjoghurt" },
+      { "amount": "1 EL", "name": "Kakaopulver" },
+      { "amount": "2 TL", "name": "Honig" },
+      { "amount": "50 g", "name": "Himbeeren" }
+    ],
+    "steps": [
+      "Quark, Joghurt, Kakao und Honig mit dem Schneebesen kräftig und luftig aufschlagen.",
+      "Auf zwei Gläser verteilen.",
+      "Mit Himbeeren garnieren und gekühlt servieren."
+    ]
+  },
+  {
+    "id": "thunfisch-gurken-happen",
+    "title": "Thunfisch-Gurken-Häppchen",
+    "category": "snack",
+    "tags": ["high-protein", "low-carb", "schnell"],
+    "emoji": "🐟",
+    "color": "#D8E3E3",
+    "description": "Gurkenscheiben als Unterlage für eine schnelle Thunfischcreme – herzhaft und leicht.",
+    "time_min": 10,
+    "kcal": 150,
+    "protein_g": 18,
+    "ingredients": [
+      { "amount": "1", "name": "Salatgurke" },
+      { "amount": "1 Dose (ca. 140 g abgetropft)", "name": "Thunfisch im eigenen Saft" },
+      { "amount": "2 EL", "name": "Naturjoghurt" },
+      { "amount": "1 TL", "name": "Senf" },
+      { "amount": "", "name": "Schnittlauch, Salz, Pfeffer" }
+    ],
+    "steps": [
+      "Thunfisch abtropfen lassen und mit Joghurt, Senf, Salz und Pfeffer zu einer Creme zerdrücken.",
+      "Gurke in dicke Scheiben schneiden.",
+      "Creme auf die Scheiben setzen und mit Schnittlauch bestreuen."
+    ]
+  }
+]

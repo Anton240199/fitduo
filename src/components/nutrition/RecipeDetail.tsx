@@ -16,11 +16,13 @@ interface Props {
   photos: Record<string, string>;
   onFav?: () => void;
   onEdit?: () => void;
+  /** Eingebautes oder Partner-Rezept als eigenes Rezept übernehmen und anpassen */
+  onCopy?: () => void;
   onDeleted: () => void;
   onBack: () => void;
 }
 
-export default function RecipeDetail({ recipe: r, userId, partner, fit, isFav, photos, onFav, onEdit, onDeleted, onBack }: Props) {
+export default function RecipeDetail({ recipe: r, userId, partner, fit, isFav, photos, onFav, onEdit, onCopy, onDeleted, onBack }: Props) {
   const [planning, setPlanning] = useState(false);
   const [planned, setPlanned] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -82,7 +84,11 @@ export default function RecipeDetail({ recipe: r, userId, partner, fit, isFav, p
       </div>
       <FitBadges fit={fit} />
 
-      <button className="btn" onClick={() => setPlanning(true)}><Glyph e="📅" /> In den Wochenplan</button>
+      {r.pending ? (
+        <p className="muted small">Neues Rezept der FitDuo-Küche. Einplanen und als Favorit merken geht, sobald Migration 014 in Supabase ausgeführt ist – oder du übernimmst es unten als eigenes Rezept.</p>
+      ) : (
+        <button className="btn" onClick={() => setPlanning(true)}><Glyph e="📅" /> In den Wochenplan</button>
+      )}
       {planned && <p className="success small" role="status">Eingeplant: {planned}</p>}
 
       {r.ingredients.length > 0 && (
@@ -118,8 +124,14 @@ export default function RecipeDetail({ recipe: r, userId, partner, fit, isFav, p
           Nährwerte sind ungefähre Angaben pro Portion. Rezept in eigenen Worten, Idee nach{' '}
           <a href={r.source_url} target="_blank" rel="noopener noreferrer">{r.source_name}</a>.
         </p>
-      ) : (
+      ) : r.own ? (
         <p className="muted small">Nährwerte sind eigene Angaben (ca. pro Portion).</p>
+      ) : (
+        <p className="muted small">Rezept der FitDuo-Küche. Nährwerte sind geschätzt (ca. pro Portion).</p>
+      )}
+
+      {onCopy && (
+        <button className="btn secondary" onClick={onCopy}>✎ Als eigenes Rezept anpassen</button>
       )}
 
       {onEdit && (

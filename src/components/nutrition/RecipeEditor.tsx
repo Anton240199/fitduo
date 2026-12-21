@@ -8,7 +8,7 @@ import type { MealCategory, RecipeTag } from '../../lib/types';
 import { Stepper } from './parts';
 import { Glyph } from '../Icon';
 
-const EMOJIS = ['🍽️', '🥗', '🍲', '🍝', '🍛', '🥘', '🌯', '🥪', '🍳', '🥣', '🥞', '🍗', '🐟', '🥦', '🍠', '🍰'];
+const EMOJIS = ['🍽️', '🥗', '🍲', '🍝', '🍛', '🥘', '🌯', '🥪', '🍳', '🥣', '🥞', '🍗', '🐟', '🥦', '🍠', '🍰', '🥙', '🍜', '🥩', '🍤', '🥑', '🍕', '🫘', '🍓'];
 const CATEGORIES = Object.keys(MEAL_LABELS) as MealCategory[];
 const TAGS = Object.keys(TAG_LABELS) as RecipeTag[];
 
@@ -27,9 +27,13 @@ function optInt(s: string, min: number, max: number): number | null | 'bad' {
 }
 
 export default function RecipeEditor({ userId, recipe, photos, onClose }: Props) {
+  // Eigenes Rezept bearbeiten oder ein fremdes (eingebaut / vom Partner) als neues eigenes übernehmen
+  const editingOwn = !!recipe?.own && recipe.owner === userId;
+  const copying = !!recipe && !editingOwn;
   const [title, setTitle] = useState(recipe?.title ?? '');
   const [category, setCategory] = useState<MealCategory>(recipe?.category ?? 'abend');
   const [emoji, setEmoji] = useState(recipe?.emoji ?? '🍽️');
+  const emojiChoices = recipe && !EMOJIS.includes(recipe.emoji) ? [recipe.emoji, ...EMOJIS] : EMOJIS;
   const [description, setDescription] = useState(recipe?.description ?? '');
   const [ingredients, setIngredients] = useState(recipe ? recipe.ingredients.map((i) => `${i.amount} ${i.name}`.trim()).join('\n') : '');
   const [steps, setSteps] = useState(recipe ? recipe.steps.join('\n') : '');
@@ -39,7 +43,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
   const [protein, setProtein] = useState(recipe?.protein_g != null ? String(recipe.protein_g) : '');
   const [tags, setTags] = useState<Set<RecipeTag>>(new Set(recipe?.tags ?? []));
   const [photo, setPhoto] = useState<Blob | null>(null);
-  const [preview, setPreview] = useState<string | null>(recipe?.photo_path ? photos[recipe.photo_path] ?? null : null);
+  const [preview, setPreview] = useState<string | null>(editingOwn && recipe?.photo_path ? photos[recipe.photo_path] ?? null : null);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +109,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
     };
 
     setBusy(true);
-    const res = recipe
+    const res = editingOwn && recipe
       ? await supabase.from('user_recipes').update(row).eq('id', recipe.ref.slice(2)).select('id, photo_path').single()
       : await supabase.from('user_recipes').insert(row).select('id, photo_path').single();
     if (res.error) {
@@ -113,7 +117,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
       return setError(errorText(res.error));
     }
     const id = (res.data as { id: string }).id;
-    const oldPath = recipe?.photo_path ?? null;
+    const oldPath = editingOwn ? recipe?.photo_path ?? null : null;
 
     if (photo) {
       const path = `${userId}/${id}-${Date.now()}.jpg`;
@@ -137,7 +141,8 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
       <div className="topbar row between">
         <button className="btn-link" disabled={busy} onClick={() => onClose(null)}>‹ Abbrechen</button>
       </div>
-      <h1>{recipe ? 'Rezept bearbeiten' : 'Eigenes Rezept'}</h1>
+      <h1>{editingOwn ? 'Rezept bearbeiten' : copying ? 'Als eigenes Rezept anpassen' : 'Eigenes Rezept'}</h1>
+      {copying && <p className="muted small">Wird als dein eigenes Rezept gespeichert. Das Original bleibt unverändert.</p>}
 
       <div className="card stack">
         <label>
@@ -192,7 +197,7 @@ export default function RecipeEditor({ userId, recipe, photos, onClose }: Props)
         <div>
           <div className="label">Symbol (ohne Foto)</div>
           <div className="chips emoji-chips" role="group" aria-label="Symbol">
-            {EMOJIS.map((e) => (
+            {emojiChoices.map((e) => (
               <button type="button" key={e} className={emoji === e ? 'chip active' : 'chip'} aria-pressed={emoji === e} onClick={() => setEmoji(e)}>{e}</button>
             ))}
           </div>
