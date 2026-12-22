@@ -2519,3 +2519,38 @@ input[type='checkbox']:not(.switch):disabled { opacity: 0.5; cursor: default; }
 .tool-text .muted { font-weight: 400; }
 .tool-chev { color: var(--muted); font-size: 1.3em; line-height: 1; }
 .tool-row:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--radius-sm); }
+/* Übungs-Skizzen (2026-12-22) */
+.xd { display: flex; flex-direction: column; gap: var(--sp-2); }
+.xd-svg { width: 100%; max-width: 420px; aspect-ratio: 200 / 160; margin: 0 auto; display: block; background: var(--card-2); border-radius: var(--radius); }
+.xd-svg line { stroke-linecap: round; fill: none; }
+.xd-body, .xd-back { stroke: var(--accent-strong); }
+.xd-back { opacity: 0.38; }
+.xd-head { fill: var(--accent-strong); }
+.xd-eq { stroke: var(--muted); fill: none; }
+circle.xd-eq { stroke-width: 2; }
+.xd-eq-fill { fill: var(--border); }
+.xd-weight { fill: var(--text); stroke: var(--text); }
+line.xd-weight { fill: none; }
+.xd-cable { stroke: var(--muted); }
+.xd-floor { stroke: var(--border); }
+.xd-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
+.xd-steps { flex: 0 1 200px; }
+.xd-meta { margin: 0; }
+.xd-tips { margin: 0; }
+.xd-head-actions { gap: var(--sp-3); flex-wrap: wrap; justify-content: flex-end; }
+.xd-link {
+  display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 0;
+  background: none; border: none; color: var(--accent-strong); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.xd-link .glyph { flex: 0 0 auto; width: 18px; height: 18px; }
+.catalog-item { padding: 0 !important; }
+.catalog-open {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 56px; padding: var(--sp-2) 0;
+  background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.catalog-text { flex: 1; min-width: 0; }
+.xd-thumb {
+  flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-strong);
+}
+.xd-thumb .glyph { width: 16px; height: 16px; }

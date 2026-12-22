@@ -16,6 +16,7 @@ import type { QuickActionId } from '../lib/quickadd';
 import EmptyState from '../components/EmptyState';
 import TrainingWeek from '../components/training/TrainingWeek';
 import { Glyph } from '../components/Icon';
+import ExerciseDemoSheet, { hasDemo } from '../components/training/ExerciseDemo';
 
 type View =
   | { kind: 'list' }
@@ -43,6 +44,7 @@ export default function TrainingPage({ userId, profile, onSave, intent, onIntent
   const [starting, setStarting] = useState(false);
   const [section, choose] = useSection<Section>('training', 'plaene');
   const [runIntent, setRunIntent] = useState(false);
+  const [demoName, setDemoName] = useState<string | null>(null);
 
   useEffect(() => {
     if (intent !== 'lauf' && intent !== 'workout') return;
@@ -185,7 +187,14 @@ export default function TrainingPage({ userId, profile, onSave, intent, onIntent
                   <ul className="plain">
                     {plan.plan_exercises.map((ex) => (
                       <li key={ex.id}>
-                        <span>{ex.name}</span>
+                        {hasDemo(ex.name) ? (
+                          <button type="button" className="xd-link" onClick={() => setDemoName(ex.name)} aria-label={`So geht’s: ${ex.name}`}>
+                            <Glyph e="▶" />
+                            <span>{ex.name}</span>
+                          </button>
+                        ) : (
+                          <span>{ex.name}</span>
+                        )}
                         <span className="muted nowrap num">
                           {ex.sets} × {ex.rep_min && ex.rep_max && ex.rep_min !== ex.rep_max ? `${ex.rep_min}–${ex.rep_max}` : ex.reps}
                           {ex.rest_seconds ? <span className="small"> · {formatClock(ex.rest_seconds)}</span> : null}
@@ -228,6 +237,7 @@ export default function TrainingPage({ userId, profile, onSave, intent, onIntent
           <p className="muted small">Fertige Workouts erscheinen automatisch unter Fortschritt → Verlauf.</p>
         </>
       )}
+      {demoName && <ExerciseDemoSheet name={demoName} onClose={() => setDemoName(null)} />}
     </>
   );
 }

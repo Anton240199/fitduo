@@ -23,6 +23,7 @@ import { confirmDialog } from './ConfirmDialog';
 import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
 import InfoButton from './InfoButton';
 import { Glyph } from './Icon';
+import ExerciseDemoSheet, { hasDemo } from './training/ExerciseDemo';
 
 interface SetState {
   setNumber: number;
@@ -100,6 +101,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
   const [toast, setToast] = useState<PrHit | null>(null);
   const [rpeFor, setRpeFor] = useState<{ ei: number; si: number } | null>(null);
   const [swapFor, setSwapFor] = useState<number | null>(null);
+  const [demoName, setDemoName] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ minutes: number; sets: number; tonnage: number } | null>(null);
   const restKey = `fitduo-rest-${workout.id}`;
   const [rest, setRest] = useState<Rest | null>(() => {
@@ -526,11 +528,18 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
           <div className="card" key={ex.planExerciseId ?? ex.name + ei}>
             <div className="card-head">
               <div className="card-title">{ex.name}</div>
-              {!anySaved && (
-                <button className="btn-link small-link" onClick={() => setSwapFor(ei)} aria-label={`${ex.name} tauschen`}>
-                  ⇄ Tauschen
-                </button>
-              )}
+              <div className="row xd-head-actions">
+                {hasDemo(ex.name) && (
+                  <button className="btn-link small-link" onClick={() => setDemoName(ex.name)} aria-label={`So geht’s: ${ex.name}`}>
+                    <Glyph e="▶" /> So geht’s
+                  </button>
+                )}
+                {!anySaved && (
+                  <button className="btn-link small-link" onClick={() => setSwapFor(ei)} aria-label={`${ex.name} tauschen`}>
+                    ⇄ Tauschen
+                  </button>
+                )}
+              </div>
             </div>
             <div className="muted small last">
               {ex.last.length ? `Letztes Mal: ${ex.last.map((l) => setLabel(l.weight, l.reps)).join(' · ')}` : 'Noch keine Werte vom letzten Mal'}
@@ -664,6 +673,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
         </Sheet>
       )}
 
+      {demoName && <ExerciseDemoSheet name={demoName} onClose={() => setDemoName(null)} />}
       {swapFor !== null && exercises && (
         <Sheet title={`Statt ${exercises[swapFor].name}`} onClose={() => setSwapFor(null)}>
           {swapList.length === 0 ? (

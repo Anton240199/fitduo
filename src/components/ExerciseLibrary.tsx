@@ -16,6 +16,9 @@ import {
 } from '../lib/exerciseCatalog';
 import Sheet from './Sheet';
 import { confirmDialog } from './ConfirmDialog';
+import { Glyph } from './Icon';
+import ExerciseDemoSheet from './training/ExerciseDemo';
+import { demoFor } from '../lib/exerciseDemo';
 
 interface Props {
   userId: string;
@@ -42,6 +45,7 @@ export default function ExerciseLibrary({ userId, onClose }: Props) {
   const [tab, setTab] = useState<'eigene' | 'liste'>('eigene');
   const [muscle, setMuscle] = useState<Muscle | ''>('');
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [demoName, setDemoName] = useState<string | null>(null);
 
   useEffect(() => {
     supabase
@@ -134,27 +138,33 @@ export default function ExerciseLibrary({ userId, onClose }: Props) {
               </button>
             ))}
           </div>
+          <p className="muted small">Tippe auf eine Übung, um zu sehen, wie sie geht.</p>
           <div className="card">
             <ul className="plain">
               {catalog.map((c) => (
                 <li key={c.id} className="catalog-item">
-                  <span>
-                    {c.name}
-                    <span className="muted small block">
-                      {c.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}
-                      {c.secondary.length ? ` (+ ${c.secondary.map((m) => MUSCLE_LABELS[m]).join(', ')})` : ''}
+                  <button type="button" className="catalog-open" onClick={() => setDemoName(c.name)}>
+                    <span className="xd-thumb" aria-hidden="true">{demoFor(c.id) && <Glyph e="▶" />}</span>
+                    <span className="catalog-text">
+                      {c.name}
+                      <span className="muted small block">
+                        {c.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}
+                        {c.secondary.length ? ` (+ ${c.secondary.map((m) => MUSCLE_LABELS[m]).join(', ')})` : ''}
+                      </span>
                     </span>
-                  </span>
-                  <span className="muted small nowrap">
-                    {EQUIPMENT_LABELS[c.equipment]}
-                    {c.location !== 'beide' && <span className="block">{LOCATION_LABELS[c.location]}</span>}
-                  </span>
+                    <span className="muted small nowrap">
+                      {EQUIPMENT_LABELS[c.equipment]}
+                      {c.location !== 'beide' && <span className="block">{LOCATION_LABELS[c.location]}</span>}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
           </div>
         </>
       )}
+
+      {demoName && <ExerciseDemoSheet name={demoName} onClose={() => setDemoName(null)} />}
 
       {draft && (
         <ExerciseEditor

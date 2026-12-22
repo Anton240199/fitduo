@@ -20,6 +20,7 @@ export const ICONS = {
   ),
   flame: P('M12 3c.8 3.4 5 5.6 5 10.5a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.4-5 .2 1.7 1 2.8 2.3 3.1C11.2 9.2 11.2 6 12 3z'),
   dumbbell: P('M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11'),
+  play: P('M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z'),
   sparkles: (
     <>
       {P('M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z')}
@@ -277,7 +278,7 @@ const EMOJI_ICON: Record<string, IconName> = {
   '📝': 'note', '✍': 'note', '🎯': 'target', '💊': 'pill', '👫': 'people', '👥': 'people', '🤝': 'people',
   '😴': 'moon', '🌙': 'moon', '🛏': 'bed', '🛌': 'bed',
   '📅': 'calendar', '🗓': 'calendar', '📆': 'calendar',
-  '☀': 'sun', '🌞': 'sun', '🌅': 'sunrise', '⏸': 'pause', '⏭': 'skip',
+  '☀': 'sun', '🌞': 'sun', '🌅': 'sunrise', '⏸': 'pause', '▶': 'play', '⏭': 'skip',
   '🙂': 'smile', '😄': 'smile', '😊': 'smile', '😐': 'neutral', '😕': 'frown', '😣': 'frown',
   '⏳': 'hourglass', '⏱': 'timer', '🕒': 'timer',
   '🍽': 'utensils', '🍴': 'utensils', '🍳': 'pan', '🍲': 'bowl', '🥘': 'bowl', '🍛': 'bowl', '🍝': 'bowl', '🥣': 'bowl', '🍜': 'bowl',
