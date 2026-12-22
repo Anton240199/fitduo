@@ -419,7 +419,10 @@ export default function PartnerPage({ profile, partner, userId, solo, onSolo }: 
 
           <details className="card disclosure">
             <summary>
-              Wochenwertung und Vergleich <span className="muted small">· {leader}</span>
+              <span className="disc-text">
+                <span className="disc-title">Wochenwertung und Vergleich</span>
+                <span className="disc-meta">{leader}</span>
+              </span>
             </summary>
             <div className="stack">
               <div className="segmented">
@@ -474,8 +477,14 @@ export default function PartnerPage({ profile, partner, userId, solo, onSolo }: 
 
           <details className="card disclosure">
             <summary>
-              Von {pName} freigegeben <span className="muted small">· {partnerHabits.length} {partnerHabits.length === 1 ? 'Gewohnheit' : 'Gewohnheiten'}, {photos.length} {photos.length === 1 ? 'Foto' : 'Fotos'}</span>
+              <span className="disc-text">
+                <span className="disc-title">Von {pName} freigegeben</span>
+                <span className="disc-meta">{partnerHabits.length} {partnerHabits.length === 1 ? 'Gewohnheit' : 'Gewohnheiten'}, {photos.length} {photos.length === 1 ? 'Foto' : 'Fotos'}</span>
+              </span>
             </summary>
+            <p className="muted small">
+              Du siehst nur, was {pName} ausdrücklich freigibt. Was du selbst teilst, steht unter Profil → Gemeinsames.
+            </p>
             {partnerHabits.length === 0 ? (
               <p className="muted small">{pName} hat noch keine Gewohnheit freigegeben.</p>
             ) : (

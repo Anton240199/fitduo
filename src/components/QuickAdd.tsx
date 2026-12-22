@@ -40,14 +40,15 @@ export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) =
               </button>
             ))}
           </div>
-          <div className="chips quick-more" aria-label="Weitere">
+          <p className="quick-label" id="quick-more-label">Weitere</p>
+          <div className="chips quick-more" role="group" aria-labelledby="quick-more-label">
             {rest.map((a) => (
               <button key={a.id} className="chip" onClick={() => pick(a.id)}>
                 <span aria-hidden="true"><Glyph e={a.emoji} /></span> {a.label}
               </button>
             ))}
           </div>
-          <p className="muted small">Was du oft nutzt, rückt nach vorn.</p>
+          <p className="muted small">Was du oft nutzt, rückt automatisch nach oben.</p>
         </Sheet>
       )}
     </>

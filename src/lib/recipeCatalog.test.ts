@@ -50,4 +50,13 @@ describe('Rezepte der FitDuo-Küche', () => {
     const linkable = withHouseRecipes([HOUSE_RECIPES[1]]).filter((r) => !r.pending);
     expect(swipeQueue(linkable, new Set(), 'me').map((r) => r.ref)).toEqual([HOUSE_RECIPES[1].id]);
   });
+
+  it('sind nach Migration 014 alle swipebar und favorisierbar, ohne doppelte Einträge', () => {
+    const dbRows = [...(base as Recipe[]), ...HOUSE_RECIPES];
+    const all = withHouseRecipes(dbRows);
+    expect(all).toHaveLength(dbRows.length);
+    expect(all.some((r) => r.pending)).toBe(false);
+    const queue = swipeQueue(all, new Set(), 'me').map((r) => r.ref);
+    for (const r of HOUSE_RECIPES) expect(queue).toContain(r.id);
+  });
 });

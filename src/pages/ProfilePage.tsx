@@ -10,6 +10,7 @@ import SetupCard from '../components/setup/SetupCard';
 import type { SetupStepId } from '../lib/setup';
 import GoalsForm from '../components/goals/GoalsForm';
 import { GOAL_ORDER, openGoals } from '../lib/goals';
+import SharingSummary from '../components/together/SharingSummary';
 
 interface Props {
   profile: Profile;
@@ -21,9 +22,11 @@ interface Props {
   onSolo?: (solo: boolean) => void;
   /** Einrichtung öffnen (nur mit Migration 013) */
   onSetup?: (step?: SetupStepId) => void;
+  /** Name der verbundenen Person (null ohne Partner) */
+  partnerName?: string | null;
 }
 
-export default function ProfilePage({ profile, email, onSaved, onSave, solo, onSolo, onSetup }: Props) {
+export default function ProfilePage({ profile, email, onSaved, onSave, solo, onSolo, onSetup, partnerName }: Props) {
   // Spalten aus Migration 002 vorhanden?
   const extended = 'onboarding_done' in profile;
 
@@ -216,6 +219,13 @@ export default function ProfilePage({ profile, email, onSaved, onSave, solo, onS
             </label>
             <p className="muted small">Das blendet nur bei dir etwas aus. Nichts wird gelöscht, und was du schon teilst, bleibt geteilt. Auch die Einkaufsliste bleibt eine gemeinsame Liste.</p>
           </div>
+          {partnerName && (
+            <div className="card stack">
+              <div className="card-title">Was {partnerName} sieht</div>
+              <SharingSummary name={partnerName} />
+              <p className="muted small">Gewohnheiten gibst du beim Bearbeiten einer Gewohnheit frei, Fotos direkt beim Foto („Nur ich“ oder „Für Partner“).</p>
+            </div>
+          )}
         </Group>
       )}
 

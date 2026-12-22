@@ -9,6 +9,7 @@ import { PLACE_LABELS, SETUP_STEPS, fmt, type SetupStepId } from '../../lib/setu
 import RingGraphic from '../rings/RingGraphic';
 import { ChipPick, StepError, StepSkeleton, useRegister, type StepProps, type StepResult } from './ui';
 import { Glyph } from '../Icon';
+import SharingSummary from '../together/SharingSummary';
 const NotificationSettings = lazy(() => import('../NotificationSettings'));
 
 const POSITIONS = ['Außen', 'Zweiter Ring', 'Dritter Ring', 'Innen'];
@@ -192,12 +193,7 @@ export function PartnerStep({ partner, userId, register }: StepProps) {
     <div className="stack">
       <div className="card stack">
         <div className="card-title">Was {name} sieht</div>
-        <ul className="setup-visible">
-          <li><Glyph e="✅" /> Wie viele deiner Ringe zu sind, Schritte, Wasser und Training</li>
-          <li><Glyph e="✅" /> Aktivitäten, Workouts und euren gemeinsamen Kalender</li>
-          <li><Glyph e="✅" /> Gewohnheiten, die du ausdrücklich teilst</li>
-          <li><Glyph e="🔒" /> Nicht: Gewicht, Körpermaße, Fotos, Check-ins und private Gewohnheiten</li>
-        </ul>
+        <SharingSummary name={name} />
       </div>
       {error && <StepError text={error} onRetry={load} />}
       {running === null && !error && <StepSkeleton />}

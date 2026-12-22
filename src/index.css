@@ -2385,3 +2385,93 @@ ul.plain.record-list li.record-row {
   font-weight: 700;
   vertical-align: 0.1em;
 }
+
+/* =====================================================================
+   Ruhiger und hochwertiger (2026-12-22): weniger Verläufe und Schatten,
+   einheitliche Umschalter, dezente Hinweise, kompakte Einrichtungs-Zeile
+   auf „Heute“, Seitenkopf beim Laden. Inhalte und Abläufe bleiben gleich.
+   ===================================================================== */
+:root {
+  --btn-flat: var(--accent-strong);
+  --shadow-sm: 0 1px 2px rgba(59, 51, 43, 0.05);
+}
+body {
+  background:
+    radial-gradient(110% 50% at 100% 0%, rgba(124, 139, 92, 0.07) 0%, rgba(124, 139, 92, 0) 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Knöpfe: flache Akzentfarbe statt Verlauf, kleiner Schatten */
+.btn {
+  background: var(--btn-flat);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px -6px rgba(61, 74, 40, 0.45);
+}
+.btn.secondary { background: var(--card); box-shadow: var(--shadow-sm); }
+.btn.danger { background: transparent; box-shadow: none; }
+.fab { background: var(--btn-flat); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px -8px rgba(61, 74, 40, 0.55); }
+
+/* Ansicht innerhalb eines Bereichs: gleiche Segment-Optik wie oben, nur kleiner */
+.sub-tabs { background: var(--card-2); padding: var(--sp-1); gap: var(--sp-1); }
+.sub-tabs button { min-height: var(--tap-min); background: transparent; border: none; box-shadow: none; color: var(--muted); font-weight: 600; }
+.sub-tabs button.active {
+  background: var(--card);
+  color: var(--accent-strong);
+  border: none;
+  box-shadow: 0 1px 2px rgba(59, 51, 43, 0.08), 0 4px 12px -4px rgba(59, 51, 43, 0.18);
+}
+.section-tabs button:not(.active), .segmented button:not(.active) { color: var(--muted); }
+
+/* Hinweise: hell und ohne Rahmen, damit sie nicht wie Warnungen wirken */
+.hint { background: var(--accent-soft); border-color: transparent; }
+
+/* Seitenkopf beim Nachladen eines Tabs: Titel sofort, Inhalt als Skelett */
+.page-skeleton { display: flex; flex-direction: column; gap: var(--sp-3-5); }
+.page-skeleton h1 { margin: 0; }
+
+/* „Heute“: noch nicht Eingerichtetes als eine ruhige Zeile statt gestrichelter Kacheln */
+.ring-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5) var(--sp-2);
+  padding: var(--sp-1) var(--sp-0-5);
+}
+.ring-setup-label { color: var(--muted); font-size: var(--fs-md); margin-right: var(--sp-0-5); }
+.ring-setup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ring-setup-btn .icon { color: var(--accent-strong); }
+.ring-setup-btn:active { background: var(--card-2); }
+
+/* Ausklappbare Karten: Titel oben, Zusammenfassung darunter */
+.disclosure > summary { align-items: flex-start; }
+.disclosure > summary::before { margin-top: 0.15em; }
+.disc-text { display: flex; flex-direction: column; gap: var(--sp-0-5); min-width: 0; }
+.disc-title { font-weight: 650; }
+.disc-meta { color: var(--muted); font-size: var(--fs-md); font-weight: 500; }
+
+/* Schnelleingabe: Überschrift für die weiteren Einträge */
+.quick-label { margin: var(--sp-1) 0 0; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+
+/* Sichtbarkeit: was die andere Person sieht */
+.share-list { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.share-list li { display: flex; gap: var(--sp-2-5); align-items: flex-start; line-height: 1.4; }
+.share-list .icon { flex: none; margin-top: 0.15em; color: var(--accent-strong); }
+.share-list li.private .icon { color: var(--muted); }
+.share-head { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); letter-spacing: 0.02em; text-transform: uppercase; margin: var(--sp-1) 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ring-setup-btn { transition: none; }
+}

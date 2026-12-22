@@ -22,7 +22,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   { id: 'gewicht', label: 'Gewicht', emoji: '⚖️', tab: 'fortschritt' },
   { id: 'schritte', label: 'Schritte', emoji: '🚶', tab: 'heute' },
   { id: 'mahlzeit', label: 'Mahlzeit planen', emoji: '🍽️', tab: 'rezepte' },
-  { id: 'lauf', label: 'Lauf', emoji: '👟', tab: 'training' },
+  { id: 'lauf', label: 'Lauf', emoji: '🏁', tab: 'training' },
   { id: 'supplement', label: 'Supplement', emoji: '💊', tab: 'heute' },
   { id: 'foto', label: 'Foto', emoji: '📷', tab: 'fortschritt' },
 ];

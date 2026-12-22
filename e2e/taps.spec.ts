@@ -219,7 +219,8 @@ test('14 Rezept finden', async () => {
   await start();
   await tap(page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Rezepte' }));
   await page.getByRole('tab', { name: 'Rezepte' }).click(); // steht schon auf „Rezepte“ → nicht gezählt
-  await page.getByRole('searchbox', { name: 'Rezepte durchsuchen' }).fill('Quark');
+  // Suchbegriff nur in den 31 Rezepten aus Migration 003 (die neuen brauchen 014 zum Einplanen)
+  await page.getByRole('searchbox', { name: 'Rezepte durchsuchen' }).fill('Porridge');
   await tap(page.locator('.recipe-open').first());
   await expect(page.getByRole('button', { name: /In den Wochenplan/ })).toBeVisible();
   record('Rezept finden', 'Rezepte → Suchbegriff tippen → Treffer');

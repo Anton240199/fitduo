@@ -517,6 +517,22 @@ export default function TodayPage({ profile, partner: anyPartner, solo, onAction
     </div>
   );
 
+  // Höchstens ein Hinweis auf einmal: offene Tagesziele vor den Einführungs-Tipps
+  const promptCard: ReactNode = askGoals ? (
+    <section className="card stack goals-card" aria-label="Tagesziele festlegen">
+      <div className="card-title">Lege deine Tagesziele fest</div>
+      <p className="muted small">
+        {missingGoals.length === 4 ? 'Bisher rechnet FitDuo mit Startwerten.' : `${4 - missingGoals.length} von 4 Zielen hast du festgelegt, für den Rest gelten Startwerte.`} Schau dir die Vorschläge an und entscheide selbst.
+      </p>
+      <div className="action-row">
+        <button className="btn small" onClick={() => setGoalsOpen(true)}>Vorschläge ansehen</button>
+        <button className="btn-link" onClick={() => updateProfile({ dashboard_layout: withPrefs(profile.dashboard_layout, { goalsLater: true }) }).then((err) => showToast(err ?? 'Okay. Du findest die Tagesziele unter Profil → Ziele.'))}>Später</button>
+      </div>
+    </section>
+  ) : (
+    <Hint id={hintSeen('schnell') ? 'ringe' : 'schnell'} key={hintSeen('schnell') ? 'ringe' : 'schnell'} />
+  );
+
   return (
     <>
       <RingsHero
@@ -554,19 +570,6 @@ export default function TodayPage({ profile, partner: anyPartner, solo, onAction
         onQuick={(r) => setQuick(r.id)}
       />
 
-      {askGoals && (
-        <section className="card stack goals-card" aria-label="Tagesziele festlegen">
-          <div className="card-title">Lege deine Tagesziele fest</div>
-          <p className="muted small">
-            {missingGoals.length === 4 ? 'Bisher rechnet FitDuo mit Startwerten.' : `${4 - missingGoals.length} von 4 Zielen hast du festgelegt, für den Rest gelten Startwerte.`} Schau dir die Vorschläge an und entscheide selbst.
-          </p>
-          <div className="action-row">
-            <button className="btn small" onClick={() => setGoalsOpen(true)}>Vorschläge ansehen</button>
-            <button className="btn-link" onClick={() => updateProfile({ dashboard_layout: withPrefs(profile.dashboard_layout, { goalsLater: true }) }).then((err) => showToast(err ?? 'Okay. Du findest die Tagesziele unter Profil → Ziele.'))}>Später</button>
-          </div>
-        </section>
-      )}
-
       {!solo && nudges.map((n) => (
         <div className="card nudge" key={n.id}>
           <div>
@@ -578,7 +581,6 @@ export default function TodayPage({ profile, partner: anyPartner, solo, onAction
         </div>
       ))}
 
-      <Hint id={hintSeen('schnell') ? 'ringe' : 'schnell'} key={hintSeen('schnell') ? 'ringe' : 'schnell'} />
       {healthReady && health.error && <p className="error small" role="alert">{health.error}</p>}
 
       <div className="today-head">
@@ -588,7 +590,10 @@ export default function TodayPage({ profile, partner: anyPartner, solo, onAction
         )}
       </div>
 
-      {arrangement.cards.map(card)}
+      {/* Das Wichtigste zuerst, danach höchstens ein Hinweis, dann der Rest */}
+      {arrangement.cards.slice(0, 1).map(card)}
+      {promptCard}
+      {arrangement.cards.slice(1).map(card)}
 
       {arrangement.done.length > 0 && (
         <section className="card done-list" aria-label="Heute erledigt">

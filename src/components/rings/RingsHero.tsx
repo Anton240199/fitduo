@@ -249,6 +249,9 @@ export default function RingsHero(p: Props) {
       </section>
     );
 
+  // Eingerichtete kleine Ringe als Kacheln, der Rest als eine ruhige Zeile
+  const activeChips = chips.filter((r) => r.status !== 'einrichten');
+  const setupChips = chips.filter((r) => r.status === 'einrichten');
   const summary = planned === 0 ? 'Heute ist nichts geplant' : `${closed} von ${planned} ${planned === 1 ? 'Ring' : 'Ringen'} geschlossen`;
   const streakText = p.streak > 0 ? `${p.streak} ${p.streak === 1 ? 'Tag' : 'Tage'} in Folge` : 'Schließe alle Ringe, dann startet dein Streak.';
   return (
@@ -303,10 +306,20 @@ export default function RingsHero(p: Props) {
 
       {p.actions}
 
-      {chips.length > 0 && (
+      {activeChips.length > 0 && (
         <div className="ring-chips">
-          {chips.map((r) => (
+          {activeChips.map((r) => (
             <ChipButton key={r.id} ring={r} pop={pops.has(r.id)} onOpen={() => p.onOpen(r)} onQuick={() => p.onQuick(r)} />
+          ))}
+        </div>
+      )}
+      {setupChips.length > 0 && (
+        <div className="ring-setup" role="group" aria-label="Noch nicht eingerichtet">
+          <span className="ring-setup-label">Noch einrichten:</span>
+          {setupChips.map((r) => (
+            <button key={r.id} className="ring-setup-btn" onClick={() => p.onOpen(r)} aria-label={`${r.label} einrichten`}>
+              <Glyph e={r.emoji} /> {r.label}
+            </button>
           ))}
         </div>
       )}

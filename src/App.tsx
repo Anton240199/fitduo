@@ -17,13 +17,46 @@ import { Glyph } from './components/Icon';
 const GoalsStart = lazy(() => import('./components/goals/GoalsStart'));
 const SetupWizard = lazy(() => import('./components/setup/SetupWizard'));
 const NotificationBell = lazy(() => import('./components/NotificationBell'));
-// Größere Seiten werden erst beim ersten Öffnen geladen (kleineres Start-Bundle)
-const TrainingPage = lazy(() => import('./pages/TrainingPage'));
-const ProgressPage = lazy(() => import('./pages/ProgressPage'));
-const PartnerPage = lazy(() => import('./pages/PartnerPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const RecipesPage = lazy(() => import('./pages/RecipesPage'));
+// Größere Seiten werden erst nach dem Start geladen (kleineres Start-Bundle).
+// Sobald „Heute“ steht, holt die App sie im Hintergrund, damit Tabs sofort da sind.
+const loadTraining = () => import('./pages/TrainingPage');
+const loadProgress = () => import('./pages/ProgressPage');
+const loadPartner = () => import('./pages/PartnerPage');
+const loadProfile = () => import('./pages/ProfilePage');
+const loadRecipes = () => import('./pages/RecipesPage');
+const TrainingPage = lazy(loadTraining);
+const ProgressPage = lazy(loadProgress);
+const PartnerPage = lazy(loadPartner);
+const ProfilePage = lazy(loadProfile);
+const RecipesPage = lazy(loadRecipes);
 const TABS: Tab[] = ['heute', 'training', 'rezepte', 'fortschritt', 'wir', 'profil'];
+const PAGE_TITLES: Record<Tab, string> = { heute: 'Heute', training: 'Training', rezepte: 'Rezepte', fortschritt: 'Fortschritt', wir: 'Wir', profil: 'Profil' };
+
+/** Platzhalter beim Nachladen: Titel sofort, Inhalt als ruhiges Skelett */
+function PageFallback({ tab }: { tab: Tab }) {
+  return (
+    <div className="page-skeleton" aria-busy="true">
+      <h1>{PAGE_TITLES[tab]}</h1>
+      <span className="skel-block" style={{ height: 52, borderRadius: 16 }} />
+      <div className="card stack">
+        <span className="skeleton-line" />
+        <span className="skeleton-line short" />
+      </div>
+    </div>
+  );
+}
+
+/** Übrige Seiten im Leerlauf vorladen (einmal pro App-Start) */
+function usePrefetchPages() {
+  useEffect(() => {
+    const run = () => {
+      for (const load of [loadTraining, loadRecipes, loadProgress, loadPartner, loadProfile]) load().catch(() => {});
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+    else window.setTimeout(run, 2500);
+  }, []);
+}
 
 export default function App() {
   return isConfigured ? <Main /> : <SetupHint />;
@@ -243,6 +276,8 @@ function Shell({ session }: { session: Session }) {
     };
   }, []);
 
+  usePrefetchPages();
+
   if (error && !profile) {
     const offline = !navigator.onLine || /fetch|network|netz/i.test(error);
     return (
@@ -350,13 +385,13 @@ function Shell({ session }: { session: Session }) {
             onIntentDone={clearIntent}
           />
         )}
-        <Suspense fallback={<div className="card stack" aria-busy="true"><span className="skeleton-line" /><span className="skeleton-line short" /></div>}>
+        <Suspense fallback={<PageFallback tab={tab} />}>
         {tab === 'training' && <TrainingPage userId={userId} profile={profile} onSave={saveProfile} intent={intent} onIntentDone={clearIntent} />}
         {tab === 'rezepte' && <RecipesPage profile={profile} partner={partner} solo={prefs.solo} userId={userId} intent={intent} onIntentDone={clearIntent} />}
         {tab === 'fortschritt' && <ProgressPage profile={profile} userId={userId} onAction={quickAction} onToday={() => changeTab('heute', { top: true })} intent={intent} onIntentDone={clearIntent} />}
         {tab === 'wir' && <PartnerPage profile={profile} partner={partner} userId={userId} solo={prefs.solo} onSolo={canSolo ? setSolo : undefined} />}
         {tab === 'profil' && (
-          <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} onSave={saveProfile} solo={prefs.solo} onSolo={canSolo ? setSolo : undefined} onSetup={canSetup ? openSetup : undefined} />
+          <ProfilePage profile={profile} email={session.user.email ?? ''} onSaved={setProfile} onSave={saveProfile} solo={prefs.solo} onSolo={canSolo ? setSolo : undefined} onSetup={canSetup ? openSetup : undefined} partnerName={partner && !prefs.solo ? partner.name || 'dein Partner' : null} />
         )}
         </Suspense>
         </Fragment>

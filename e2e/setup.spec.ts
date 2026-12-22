@@ -102,7 +102,7 @@ test('Neuer Nutzer: kompletter Durchlauf mit Abbruch, Fortsetzen und Überspring
   await expect(page.getByText(/Zum Home-Bildschirm/).first()).toBeVisible();
   await next(page).click();
   await expect(stepText(page, 11)).toBeVisible();
-  await expect(page.getByText(/Nicht: Gewicht, Körpermaße/)).toBeVisible();
+  await expect(page.getByText(/Gewicht in Kilo, Körpermaße und Check-ins/)).toBeVisible();
   await next(page).click();
 
   // 12. Zusammenfassung: Werte prüfen, einen Eintrag ändern
@@ -145,8 +145,9 @@ test('Einrichten-Chip springt in den Schritt, Neustart aus dem Profil', async ({
 
   // Supplements sind bei B nicht eingerichtet → Chip öffnet genau diesen Schritt
   const hero = page.getByRole('region', { name: 'Dein Tag in Ringen' });
-  const chip = hero.getByRole('button', { name: /^Supplements/ });
-  await expect(chip).toContainText('Einrichten');
+  // Noch nicht Eingerichtetes steht gesammelt in der Zeile „Noch einrichten“
+  const chip = hero.getByRole('button', { name: 'Supplements einrichten' });
+  await expect(chip).toBeVisible();
   await chip.click();
   await expect(stepText(page, 6)).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nimmst du Supplements?');
@@ -155,7 +156,8 @@ test('Einrichten-Chip springt in den Schritt, Neustart aus dem Profil', async ({
   await expect(stepText(page, 7)).toBeVisible();
   await page.getByRole('button', { name: 'Später fortsetzen' }).click();
   await expect(card).toContainText('1 von 11 erledigt');
-  await expect(hero.getByRole('button', { name: /^Supplements/ })).not.toContainText('Einrichten');
+  await expect(hero.getByRole('button', { name: 'Supplements einrichten' })).toHaveCount(0);
+  await expect(hero.getByRole('button', { name: /^Supplements/ })).toBeVisible();
 
   // Profil → Einrichtung → einzelner Schritt
   await page.getByRole('button', { name: 'Profil öffnen' }).click();
