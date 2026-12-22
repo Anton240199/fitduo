@@ -38,7 +38,9 @@ test('Gewohnheit anlegen und abhaken', async () => {
   // Nach dem Neuladen ist der Haken gespeichert; erledigt → kompakte Zeile, antippen klappt auf
   await page.reload();
   const done = page.getByRole('button', { name: /^Gewohnheiten: erledigt/ });
-  if (await done.isVisible({ timeout: 3000 }).catch(() => false)) await done.click();
+  // isVisible() wartet nicht – erst warten, bis die kompakte Zeile oder die Gewohnheit selbst da ist
+  await expect(done.or(row())).toBeVisible();
+  if (await done.isVisible()) await done.click();
   await expect(row()).toHaveAttribute('aria-pressed', 'true');
 });
 

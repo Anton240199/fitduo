@@ -131,7 +131,7 @@ export default function RecipeDetail({ recipe: r, userId, partner, fit, isFav, p
       )}
 
       {onCopy && (
-        <button className="btn secondary" onClick={onCopy}>✎ Als eigenes Rezept anpassen</button>
+        <button className="btn secondary" onClick={onCopy}><Glyph e="📝" /> Als eigenes Rezept anpassen</button>
       )}
 
       {onEdit && (

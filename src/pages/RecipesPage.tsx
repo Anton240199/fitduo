@@ -274,7 +274,7 @@ function RecipeBrowser({
         <button className={extraFilters > 0 ? 'btn secondary small active' : 'btn secondary small'} aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
           Filter{extraFilters > 0 ? ` (${extraFilters})` : ''}
         </button>
-        {onNew && <button className="btn small" onClick={onNew}>+ Eigenes Rezept erstellen</button>}
+        {onNew && <button className="btn secondary small" onClick={onNew}>+ Eigenes Rezept</button>}
       </div>
 
       {showFilters && (

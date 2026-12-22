@@ -126,9 +126,9 @@ export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping
       </div>
 
       {partner && (
-        <label className="check-row">
-          <input type="checkbox" checked={showPartner} onChange={(e) => setShowPartner(e.target.checked)} />
-          Plan von {partner.name || 'deinem Partner'} mit anzeigen
+        <label className="switch-row plan-partner">
+          <span className="switch-title">Plan von {partner.name || 'deinem Partner'} mit anzeigen</span>
+          <input type="checkbox" className="switch" checked={showPartner} onChange={(e) => setShowPartner(e.target.checked)} />
         </label>
       )}
 
@@ -144,20 +144,21 @@ export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping
         <div className="card stack empty-state">
           <div className="empty-emoji"><Glyph e="📅" /></div>
           <div className="card-title">Noch nichts geplant</div>
-          <p className="muted">Tippe bei einem Tag auf „+ Gericht“ oder öffne ein Rezept und wähle „In den Wochenplan“. Aus dem Plan entsteht per Knopfdruck die Einkaufsliste.</p>
+          <p className="muted">Tippe bei einem Tag auf „+ Gericht“ oder wähle bei einem Rezept „In den Wochenplan“. Daraus entsteht mit einem Tipp deine Einkaufsliste.</p>
         </div>
       )}
 
-      {entries &&
-        days.map((d) => {
+      {entries && (
+        <div className="card plan-week">
+        {days.map((d) => {
           const dayMine = mine.filter((e) => e.plan_date === d).sort((a, b) => MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal));
           const dayTheirs = showPartner ? theirs.filter((e) => e.plan_date === d).sort((a, b) => MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal)) : [];
           const n = dayNutrition(dayMine, data.byRef);
           return (
-            <section key={d} className={`card stack plan-day${d === today ? ' today' : ''}${d < today ? ' past' : ''}`} aria-label={`${WEEKDAYS[isoWeekday(d) - 1]}, ${formatDateB(d)}`}>
+            <section key={d} className={`stack plan-day${d === today ? ' today' : ''}${d < today ? ' past' : ''}`} aria-label={`${WEEKDAYS[isoWeekday(d) - 1]}, ${formatDateB(d)}`}>
               <div className="card-head">
                 <div>
-                  <div className="card-title">{WEEKDAYS[isoWeekday(d) - 1]}, {formatDateB(d)}{d === today ? ' · heute' : ''}</div>
+                  <div className="card-title">{WEEKDAYS[isoWeekday(d) - 1]}, {formatDateB(d)}{d === today && <span className="plan-today">heute</span>}</div>
                   {dayMine.length > 0 && (
                     <div className="muted small">
                       {n.kcal > 0 ? `ca. ${fmt(n.kcal)}\u00a0kcal · ${fmt(n.protein)}\u00a0g Eiweiß` : 'ohne Nährwerte'}
@@ -184,12 +185,16 @@ export default function MealPlanWeek({ userId, partner, data, onOpen, onShopping
             </section>
           );
         })}
+        </div>
+      )}
 
       {entries && (
         <div className="card stack">
           <div className="card-title"><Glyph e="🛒" /> Einkaufsliste</div>
           <p className="muted small">
-            Fasst die Zutaten deiner {recipeCount} geplanten {recipeCount === 1 ? 'Mahlzeit' : 'Mahlzeiten'} dieser Woche zusammen – umgerechnet auf die geplanten Portionen. Erstellst du sie neu, ersetzt sie deine noch offenen Plan-Zutaten dieser Woche; selbst eingetragene und abgehakte bleiben.
+            {recipeCount === 0
+              ? 'Plane erst ein Gericht, dann stellt FitDuo die Zutaten zusammen.'
+              : `Alle Zutaten deiner ${recipeCount} geplanten ${recipeCount === 1 ? 'Mahlzeit' : 'Mahlzeiten'}, passend zu den Portionen. Neu erstellt ersetzt nur offene Plan-Zutaten – selbst eingetragene und abgehakte bleiben.`}
           </p>
           <button className="btn" disabled={busy || recipeCount === 0} onClick={makeShoppingList}>{busy ? 'Erstellt …' : 'Einkaufsliste erstellen'}</button>
           {shopMsg && (

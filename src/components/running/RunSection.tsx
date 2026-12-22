@@ -177,7 +177,7 @@ export default function RunSection({ userId, startNew }: { userId: string; /** S
                             <span className="muted small"> · {formatDateB(r.date)}</span>
                           </span>
                         ) : (
-                          <span className="muted small">noch kein Lauf</span>
+                          <span className="muted"><span aria-hidden="true">–</span><span className="sr-only">noch kein Lauf</span></span>
                         )}
                       </li>
                     );

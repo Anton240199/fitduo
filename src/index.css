@@ -2475,3 +2475,47 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ring-setup-btn { transition: none; }
 }
+/* Training und Rezepte (2026-12-22) */
+/* Häkchen-Kästchen: sichtbar und einheitlich (vorher durch appearance:none unsichtbar) */
+input[type='checkbox']:not(.switch) {
+  width: 24px; height: 24px; min-height: 0; flex: 0 0 24px; padding: 0; margin: 0;
+  border: 2px solid var(--muted); border-radius: 7px;
+  background: var(--card) center / 16px 16px no-repeat; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+input[type='checkbox']:not(.switch):checked {
+  background-color: var(--accent-strong); border-color: var(--accent-strong);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+input[type='checkbox']:not(.switch):focus { background-color: var(--card); }
+input[type='checkbox']:not(.switch):checked:focus { background-color: var(--accent-strong); }
+input[type='checkbox']:not(.switch):disabled { opacity: 0.5; cursor: default; }
+
+/* Wochenplan: eine Karte, Tage als Zeilen */
+.plan-partner { padding: 0 var(--sp-1); }
+.plan-week { padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+.plan-week .plan-day { padding: var(--sp-3) 0; border-top: 1px solid var(--border); gap: var(--sp-1); }
+.plan-week .plan-day:first-child { border-top: none; }
+.plan-week .plan-day.today { border-color: var(--border); }
+.plan-week .plan-day .card-title { font-size: var(--fs-md); display: flex; align-items: center; gap: var(--sp-2); }
+.plan-week .plan-day.past .card-title { color: var(--muted); }
+.plan-week .plan-day.past { opacity: 1; }
+.plan-today {
+  font-size: var(--fs-xs, 12px); font-weight: 600; letter-spacing: 0.02em;
+  padding: 2px var(--sp-2); border-radius: var(--radius-pill);
+  background: var(--accent-soft); color: var(--accent-strong);
+}
+
+/* Weitere Aktionen als ruhige Liste */
+.tool-list { padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+.tool-row {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 60px;
+  padding: var(--sp-2) 0; background: none; border: none; border-top: 1px solid var(--border);
+  border-radius: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.tool-row:first-child { border-top: none; }
+.tool-row > .icon, .tool-row > svg { color: var(--accent-strong); flex: 0 0 auto; }
+.tool-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
+.tool-text .muted { font-weight: 400; }
+.tool-chev { color: var(--muted); font-size: 1.3em; line-height: 1; }
+.tool-row:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--radius-sm); }

@@ -15,6 +15,7 @@ import Hint from '../components/Hint';
 import type { QuickActionId } from '../lib/quickadd';
 import EmptyState from '../components/EmptyState';
 import TrainingWeek from '../components/training/TrainingWeek';
+import { Glyph } from '../components/Icon';
 
 type View =
   | { kind: 'list' }
@@ -208,10 +209,20 @@ export default function TrainingPage({ userId, profile, onSave, intent, onIntent
             />
           )}
           {plans && (
-            <div className="action-row" aria-label="Weitere Aktionen">
-              {plans.length > 0 && <button className="btn secondary small" onClick={() => setView({ kind: 'edit', plan: null })}>+ Neuer Plan</button>}
-              {plans.length > 0 && <button className="btn secondary small" onClick={() => setView({ kind: 'generator' })}>Vorschlagen lassen</button>}
-              <button className="btn secondary small" onClick={() => setView({ kind: 'exercises' })}>Meine Übungen</button>
+            <div className="card tool-list" role="group" aria-label="Weitere Aktionen">
+              {plans.length > 0 && (
+                <button className="tool-row" onClick={() => setView({ kind: 'edit', plan: null })}>
+                  <Glyph e="📝" /><span className="tool-text">Neuer Plan<span className="muted small">Übungen selbst zusammenstellen</span></span><span className="tool-chev" aria-hidden="true">›</span>
+                </button>
+              )}
+              {plans.length > 0 && (
+                <button className="tool-row" onClick={() => setView({ kind: 'generator' })}>
+                  <Glyph e="✨" /><span className="tool-text">Vorschlagen lassen<span className="muted small">Plan passend zu Ziel und Tagen</span></span><span className="tool-chev" aria-hidden="true">›</span>
+                </button>
+              )}
+              <button className="tool-row" onClick={() => setView({ kind: 'exercises' })}>
+                <Glyph e="💪" /><span className="tool-text">Meine Übungen<span className="muted small">Bibliothek und eigene Übungen</span></span><span className="tool-chev" aria-hidden="true">›</span>
+              </button>
             </div>
           )}
           <p className="muted small">Fertige Workouts erscheinen automatisch unter Fortschritt → Verlauf.</p>
