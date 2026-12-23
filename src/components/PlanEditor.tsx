@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, errorText } from '../lib/supabase';
 import type { Plan } from '../lib/types';
 import { CATALOG, MUSCLE_LABELS, exerciseMeta } from '../lib/exerciseCatalog';
@@ -6,6 +6,7 @@ import { formatClock } from '../lib/strength';
 import { confirmDialog } from './ConfirmDialog';
 import { Glyph } from './Icon';
 import ExerciseDemoSheet, { hasDemo } from './training/ExerciseDemo';
+import ExercisePicker, { type OwnExercise } from './training/ExercisePicker';
 import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
 
 interface Row {
@@ -48,34 +49,92 @@ export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [own, setOwn] = useState<string[]>([]);
+  const [own, setOwn] = useState<OwnExercise[]>([]);
   const [demoName, setDemoName] = useState<string | null>(null);
+  /** Auswahlfenster offen: für welche Zeile, oder 'new' für eine neue Übung */
+  const [picker, setPicker] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ key: string; dy: number } | null>(null);
+  const [announce, setAnnounce] = useState('');
+  const dragRef = useRef<{ key: string; y0: number; s0: number } | null>(null);
+  const cardRefs = useRef(new Map<string, HTMLDivElement>());
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
 
   useEffect(() => {
     supabase
       .from('exercises')
-      .select('name')
+      .select('name, primary_muscles')
       .eq('user_id', userId)
       .order('name')
-      .then(({ data }) => setOwn((data ?? []).map((x: { name: string }) => x.name)));
+      .then(({ data }) => setOwn((data ?? []) as OwnExercise[]));
   }, [userId]);
 
   // Eigene Übungen zuerst, dann die eingebaute Liste
   const suggestions = useMemo(() => {
-    const seen = new Set(own.map((n) => n.toLowerCase()));
-    return [...own, ...CATALOG.map((c) => c.name).filter((n) => !seen.has(n.toLowerCase())).sort((a, b) => a.localeCompare(b))];
+    const names = own.map((o) => o.name);
+    const seen = new Set(names.map((n) => n.toLowerCase()));
+    return [...names, ...CATALOG.map((c) => c.name).filter((n) => !seen.has(n.toLowerCase())).sort((a, b) => a.localeCompare(b))];
   }, [own]);
 
   const update = (key: string, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
-  const move = (index: number, dir: -1 | 1) =>
-    setRows((rs) => {
-      const j = index + dir;
-      if (j < 0 || j >= rs.length) return rs;
+  const move = (index: number, dir: -1 | 1) => {
+    const j = index + dir;
+    if (j < 0 || j >= rows.length) return;
+    const copy = [...rows];
+    [copy[index], copy[j]] = [copy[j], copy[index]];
+    setRows(copy);
+    setAnnounce(`${copy[j].name.trim() || 'Übung'} ist jetzt an Position ${j + 1} von ${copy.length}.`);
+  };
+
+  // Sortieren per Ziehen am Griff: die Karte folgt dem Finger, Nachbarn tauschen beim Überqueren der Mitte
+  const startDrag = (e: React.PointerEvent<HTMLButtonElement>, key: string) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { key, y0: e.clientY, s0: window.scrollY };
+    setDrag({ key, dy: 0 });
+  };
+  const moveDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    // Am Rand mitscrollen
+    if (e.clientY < 90) window.scrollBy(0, -10);
+    else if (e.clientY > window.innerHeight - 140) window.scrollBy(0, 10);
+    let dy = e.clientY - d.y0 + (window.scrollY - d.s0);
+    const rs = rowsRef.current;
+    const i = rs.findIndex((r) => r.key === d.key);
+    const cur = cardRefs.current.get(d.key);
+    const next = i < rs.length - 1 ? cardRefs.current.get(rs[i + 1].key) : undefined;
+    const prev = i > 0 ? cardRefs.current.get(rs[i - 1].key) : undefined;
+    if (cur && next && dy > next.offsetHeight / 2) {
+      const step = next.offsetTop - cur.offsetTop;
       const copy = [...rs];
-      [copy[index], copy[j]] = [copy[j], copy[index]];
-      return copy;
-    });
+      [copy[i], copy[i + 1]] = [copy[i + 1], copy[i]];
+      rowsRef.current = copy;
+      setRows(copy);
+      d.y0 += step;
+      dy -= step;
+    } else if (cur && prev && dy < -prev.offsetHeight / 2) {
+      const step = cur.offsetTop - prev.offsetTop;
+      const copy = [...rs];
+      [copy[i], copy[i - 1]] = [copy[i - 1], copy[i]];
+      rowsRef.current = copy;
+      setRows(copy);
+      d.y0 -= step;
+      dy += step;
+    }
+    setDrag({ key: d.key, dy });
+  };
+  const endDrag = () => {
+    const d = dragRef.current;
+    if (!d) return;
+    dragRef.current = null;
+    setDrag(null);
+    const rs = rowsRef.current;
+    const i = rs.findIndex((r) => r.key === d.key);
+    if (i >= 0) setAnnounce(`${rs[i].name.trim() || 'Übung'} ist jetzt an Position ${i + 1} von ${rs.length}.`);
+  };
 
   async function save() {
     setError(null);
@@ -162,14 +221,51 @@ export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
         </label>
       </div>
 
+      {rows.length > 1 && <p className="muted small">Zum Sortieren eine Übung am Griff <span aria-hidden="true">⠿</span> ziehen.</p>}
+      <p className="sr-only" aria-live="polite">{announce}</p>
       {rows.map((r, i) => {
         const meta = r.name.trim() ? exerciseMeta(r.name) : null;
+        const dragging = drag?.key === r.key;
         return (
-          <div className="card stack" key={r.key}>
-            <label>
-              Übung {i + 1}
-              <input value={r.name} list="exercise-suggestions" onChange={(e) => update(r.key, { name: e.target.value })} placeholder="z. B. Bankdrücken" />
-            </label>
+          <div
+            className={`card stack pe-card${dragging ? ' dragging' : ''}`}
+            key={r.key}
+            ref={(el) => {
+              if (el) cardRefs.current.set(r.key, el);
+              else cardRefs.current.delete(r.key);
+            }}
+            style={dragging ? { transform: `translateY(${drag.dy}px)` } : undefined}
+          >
+            <div className="pe-head">
+              <label htmlFor={`ex-${r.key}`} className="pe-label">Übung {i + 1}</label>
+              {rows.length > 1 && (
+                <button
+                  type="button"
+                  className="drag-handle"
+                  aria-label={`${r.name.trim() || `Übung ${i + 1}`} verschieben, mit Pfeiltasten`}
+                  onPointerDown={(e) => startDrag(e, r.key)}
+                  onPointerMove={moveDrag}
+                  onPointerUp={endDrag}
+                  onPointerCancel={endDrag}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      move(i, e.key === 'ArrowUp' ? -1 : 1);
+                    }
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    {[7, 12, 17].map((y) => [9, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.7" fill="currentColor" />))}
+                  </svg>
+                </button>
+              )}
+            </div>
+            <div className="pe-name">
+              <input id={`ex-${r.key}`} value={r.name} list="exercise-suggestions" onChange={(e) => update(r.key, { name: e.target.value })} placeholder="z. B. Bankdrücken" />
+              <button type="button" className="btn secondary small" onClick={() => setPicker(r.key)} aria-label={`Übung ${i + 1} aus der Liste wählen`}>
+                Liste
+              </button>
+            </div>
             {meta && <div className="muted small">Trainiert: {meta.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}</div>}
             {meta && hasDemo(r.name) && (
               <button type="button" className="xd-link" onClick={() => setDemoName(r.name)} aria-label={`So geht’s: ${r.name.trim()}`}>
@@ -220,12 +316,32 @@ export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
         Wiederholungsbereich: Schaffst du in allen Sätzen „bis“, schlägt FitDuo beim nächsten Mal mehr Gewicht vor. Gleiche Zahl bei „von“ und „bis“ = feste
         Wiederholungen.
       </p>
-      <button className="btn secondary" onClick={() => setRows((rs) => [...rs, newRow(defaults)])}>+ Übung hinzufügen</button>
+      <button className="btn secondary" onClick={() => setPicker('new')}>+ Übung hinzufügen</button>
 
       {error && <p className="error">{error}</p>}
       <button className="btn" disabled={busy} onClick={save}>{busy ? 'Speichert …' : 'Plan speichern'}</button>
       {plan && (
         <button className="btn danger" disabled={busy} onClick={remove}>Plan löschen</button>
+      )}
+      {picker && (
+        <ExercisePicker
+          own={own}
+          allowFree={picker === 'new'}
+          onClose={() => setPicker(null)}
+          onPick={(picked) => {
+            if (picker === 'new') {
+              const row = { ...newRow(defaults), name: picked };
+              setRows((rs) => [...rs, row]);
+              // Neues Feld ansteuern, damit man direkt weitertippen kann
+              setTimeout(() => {
+                const el = document.getElementById(`ex-${row.key}`);
+                el?.scrollIntoView({ block: 'center' });
+                if (!picked) el?.focus();
+              }, 50);
+            } else update(picker, { name: picked });
+            setPicker(null);
+          }}
+        />
       )}
       {demoName && <ExerciseDemoSheet name={demoName} onClose={() => setDemoName(null)} />}
     </>

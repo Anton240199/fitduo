@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Sheet from './Sheet';
 import { PRIMARY_COUNT, loadUsage, rankActions, recordUse, type QuickActionId } from '../lib/quickadd';
 import { Glyph } from './Icon';
@@ -15,6 +15,7 @@ export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) =
   const ranked = rankActions(usage);
   const primary = ranked.slice(0, PRIMARY_COUNT);
   const rest = ranked.slice(PRIMARY_COUNT);
+  const tucked = useTuckOnScroll();
 
   function pick(id: QuickActionId) {
     recordUse(id);
@@ -24,7 +25,7 @@ export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) =
 
   return (
     <>
-      <button className="fab" aria-label="Schnell eintragen" aria-haspopup="dialog" onClick={() => {
+      <button className={`fab${tucked ? ' fab-tucked' : ''}`} aria-label="Schnell eintragen" aria-haspopup="dialog" onClick={() => {
           setUsage(loadUsage());
           setOpen(true);
         }}>
@@ -53,4 +54,34 @@ export default function QuickAdd({ onAction }: { onAction: (id: QuickActionId) =
       )}
     </>
   );
+}
+
+/**
+ * Beim Herunterscrollen rückt das „+“ aus dem Weg, damit es keine Listen
+ * verdeckt. Es kommt zurück beim Hochscrollen, oben und am Seitenende.
+ */
+function useTuckOnScroll() {
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 96;
+      if (y < 80 || atEnd) setTucked(false);
+      else if (y > last + 8) setTucked(true);
+      else if (y < last - 8) setTucked(false);
+      if (Math.abs(y - last) > 8) last = y;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return tucked;
 }

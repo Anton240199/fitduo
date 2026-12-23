@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Sheet from '../Sheet';
 import { Glyph } from '../Icon';
 import { EQUIPMENT_LABELS, MUSCLE_LABELS, findCatalog } from '../../lib/exerciseCatalog';
-import { VIEW_H, VIEW_W, cycleT, demoFor, shapesAt, type Demo } from '../../lib/exerciseDemo';
+import { FLOOR, cycleT, demoFor, frameOf, shapesAt, type Demo } from '../../lib/exerciseDemo';
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -29,10 +29,12 @@ export function ExerciseAnimation({ demo, name }: { demo: Demo; name: string }) 
     return () => cancelAnimationFrame(raf);
   }, [playing, total]);
 
-  const shapes = shapesAt(demo, t);
+  const shapes = shapesAt(demo, t).filter((s) => s.c !== 'floor');
+  const [fx, fy, fw, fh] = frameOf(demo);
   return (
     <div className="xd">
-      <svg className="xd-svg" viewBox={`0 ${demo.top ?? 0} ${VIEW_W} ${VIEW_H - (demo.top ?? 0)}`} role="img" aria-label={`Animation: so geht ${name}`}>
+      <svg className="xd-svg" viewBox={`${fx} ${fy} ${fw} ${fh}`} role="img" aria-label={`Animation: so geht ${name}`}>
+        {demo.floor !== false && <line className="xd-floor" x1={fx + fw * 0.04} y1={FLOOR} x2={fx + fw * 0.96} y2={FLOOR} strokeWidth={fw / 100} />}
         {shapes.map((s, i) =>
           s.t === 'line' ? (
             <line key={i} className={`xd-${s.c}`} x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} strokeWidth={s.w} />

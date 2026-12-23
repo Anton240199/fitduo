@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from './exerciseCatalog';
-import { DEMOS, FLOOR, VIEW_H, VIEW_W, cycleT, figureAt, shapesAt, solveIK } from './exerciseDemo';
+import { DEMOS, FLOOR, MIN_FRAME_W, VIEW_H, VIEW_W, cycleT, figureAt, frameOf, shapesAt, solveIK } from './exerciseDemo';
 
 describe('Übungs-Skizzen', () => {
   it('gibt es für jede Übung der Übungsliste, mit drei Tipps', () => {
@@ -62,5 +62,26 @@ describe('Übungs-Skizzen', () => {
     const mid = cycleT(900, 3000);
     expect(mid).toBeGreaterThan(0);
     expect(mid).toBeLessThan(1);
+  });
+
+  it('Bildausschnitt umschließt die ganze Bewegung und zeigt den Boden', () => {
+    for (const [id, d] of Object.entries(DEMOS)) {
+      const [x, y, w, h] = frameOf(d);
+      expect(w / h, id).toBeCloseTo(VIEW_W / VIEW_H, 1);
+      expect(w, id).toBeGreaterThanOrEqual(MIN_FRAME_W - 0.1);
+      if (d.floor !== false) expect(y + h, id).toBeGreaterThan(FLOOR);
+      for (const t of [0, 0.3, 0.5, 0.8, 1]) {
+        for (const s of shapesAt(d, t)) {
+          if (s.c === 'floor') continue;
+          const pts = s.t === 'line' ? [s.a, s.b] : s.t === 'circle' ? [s.c0] : [[s.x, s.y], [s.x + s.w, s.y + s.h]];
+          for (const [px, py] of pts) {
+            expect(px, `${id} x`).toBeGreaterThanOrEqual(x);
+            expect(px, `${id} x`).toBeLessThanOrEqual(x + w);
+            expect(py, `${id} y`).toBeGreaterThanOrEqual(y);
+            expect(py, `${id} y`).toBeLessThanOrEqual(y + h);
+          }
+        }
+      }
+    }
   });
 });

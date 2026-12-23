@@ -819,4 +819,39 @@ export function shapesAt(demo: Demo, t: number): Shape[] {
 }
 
 /** Skizze zu einer Katalog-Übung (über die id aus exerciseCatalog). */
-export const demoFor = (catalogId: string | undefined | null): Demo | undefined => (catalogId ? DEMOS[catalogId] : undefined);
+/**
+ * Bildausschnitt [x, y, w, h], der die ganze Bewegung eng umschließt (Boden
+ * bleibt unten im Bild). Seitenverhältnis wie VIEW_W:VIEW_H, damit das Fenster
+ * nicht springt; nie kleiner als MIN_FRAME_W, damit kleine Figuren nicht riesig werden.
+ */
+export const MIN_FRAME_W = 120;
+const frames = new WeakMap<Demo, [number, number, number, number]>();
+export function frameOf(demo: Demo): [number, number, number, number] {
+  const hit = frames.get(demo);
+  if (hit) return hit;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (x: number, y: number, r = 0) => {
+    x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r);
+  };
+  for (let i = 0; i <= 20; i++) {
+    for (const s of shapesAt(demo, i / 20)) {
+      if (s.c === 'floor') continue;
+      if (s.t === 'line') { add(s.a[0], s.a[1], s.w / 2); add(s.b[0], s.b[1], s.w / 2); }
+      else if (s.t === 'circle') add(s.c0[0], s.c0[1], s.r + 1);
+      else { add(s.x, s.y); add(s.x + s.w, s.y + s.h); }
+    }
+  }
+  const pad = 10;
+  x0 -= pad; x1 += pad; y0 -= pad;
+  y1 = demo.floor !== false ? Math.max(y1 + 4, FLOOR + 8) : y1 + pad;
+  const ratio = VIEW_W / VIEW_H;
+  const w = Math.max(x1 - x0, (y1 - y0) * ratio, MIN_FRAME_W);
+  const h = w / ratio;
+  const cx = (x0 + x1) / 2;
+  // Unten bündig (Boden), überschüssige Höhe nach oben
+  const f: [number, number, number, number] = [r1(cx - w / 2), r1(y1 - h), r1(w), r1(h)];
+  frames.set(demo, f);
+  return f;
+}
+
+export const demoFor =(catalogId: string | undefined | null): Demo | undefined => (catalogId ? DEMOS[catalogId] : undefined);

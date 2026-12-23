@@ -151,11 +151,12 @@ export default function ExerciseLibrary({ userId, onClose }: Props) {
                         {c.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}
                         {c.secondary.length ? ` (+ ${c.secondary.map((m) => MUSCLE_LABELS[m]).join(', ')})` : ''}
                       </span>
+                      <span className="catalog-tags">
+                        <span className="tag">{EQUIPMENT_LABELS[c.equipment]}</span>
+                        {c.location !== 'beide' && <span className="tag">{LOCATION_LABELS[c.location]}</span>}
+                      </span>
                     </span>
-                    <span className="muted small nowrap">
-                      {EQUIPMENT_LABELS[c.equipment]}
-                      {c.location !== 'beide' && <span className="block">{LOCATION_LABELS[c.location]}</span>}
-                    </span>
+                    <span className="tool-chev" aria-hidden="true">›</span>
                   </button>
                 </li>
               ))}
