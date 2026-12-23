@@ -1,5 +1,6 @@
 import { Fragment, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import QuickAdd from './components/QuickAdd';
+import CompactHeader from './components/CompactHeader';
 import { ToastHost, showToast } from './components/Toast';
 import { resolvePrefs, withPrefs } from './lib/prefs';
 import { actionTab, type QuickActionId } from './lib/quickadd';
@@ -396,6 +397,7 @@ function Shell({ session }: { session: Session }) {
         </Suspense>
         </Fragment>
       </main>
+      <CompactHeader />
       {tab !== 'profil' && <QuickAdd onAction={quickAction} />}
       <TabBar active={tab} onChange={changeTab} solo={prefs.solo} />
       <ToastHost />

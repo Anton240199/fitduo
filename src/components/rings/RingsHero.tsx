@@ -258,7 +258,7 @@ export default function RingsHero(p: Props) {
     <section ref={heroRef} className={`rings-hero${allClosed ? ' all-closed' : ''}`} aria-label="Dein Tag in Ringen">
       <div className="hero-head">
         <span className="rings-date">{p.dateText}</span>
-        <h1 className="rings-greeting">{p.greeting}</h1>
+        <h1 className="rings-greeting" data-compact="Heute">{p.greeting}</h1>
       </div>
 
       <div className="card ring-board">

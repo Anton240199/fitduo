@@ -2590,3 +2590,128 @@ ul.plain.xp-list li { display: flex; align-items: center; gap: var(--sp-2); padd
 .xp-name { font-weight: 600; }
 .xp-demo { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); cursor: pointer; }
 .xp-demo .glyph { width: 18px; height: 18px; }
+
+/* Schmale Titelleiste, sobald die große Überschrift wegscrollt */
+.compact-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 19;
+  height: calc(env(safe-area-inset-top) + 44px);
+  padding: env(safe-area-inset-top) var(--sp-4) 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--tabbar-bg);
+  backdrop-filter: saturate(1.6) blur(20px); -webkit-backdrop-filter: saturate(1.6) blur(20px);
+  border-bottom: 1px solid var(--border);
+  opacity: 0; transform: translateY(-6px); pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease);
+}
+.compact-header.show { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
+.compact-title {
+  max-width: 560px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: var(--fs-body); font-weight: 700; letter-spacing: -0.01em; color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) { .compact-header { transition: none; transform: none; } }
+/* Erfolgsbildschirm nach dem Training */
+.ws { display: flex; flex-direction: column; gap: var(--sp-3-5); padding-bottom: 72px; } /* Platz für Glocke/Profil oben und den -Knopf unten */
+.ws-hero { margin-top: 52px; }
+.ws-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-1); padding-top: var(--sp-6); padding-bottom: var(--sp-5);
+  background: radial-gradient(120% 90% at 50% 0%, var(--accent-soft) 0%, var(--card) 70%); }
+.ws-hero h1 { margin: var(--sp-2) 0 0; font-size: var(--fs-3xl); }
+.ws-hero h1:focus { outline: none; }
+.ws-badge { width: 76px; height: 76px; }
+.ws-badge-ring { fill: var(--accent-strong); transform-origin: 32px 32px; animation: ws-pop 0.5s var(--ease) both; }
+.ws-badge-check { fill: none; stroke: var(--accent-text); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 40; stroke-dashoffset: 40; animation: ws-draw 0.45s 0.3s var(--ease) forwards; }
+@keyframes ws-pop { from { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); } }
+@keyframes ws-draw { to { stroke-dashoffset: 0; } }
+.ws-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4) var(--sp-3); }
+.ws-stat { display: flex; flex-direction: column; gap: var(--sp-0-5); }
+.ws-value { font-size: var(--fs-3xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ws-value small { font-size: var(--fs-md); font-weight: 600; color: var(--muted); }
+.ws-label { color: var(--muted); font-size: var(--fs-md); }
+.ws-delta { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.ws-delta.up { color: var(--accent-strong); }
+.ws-delta.down { color: var(--warn); }
+ul.plain.ws-lines li { flex-direction: column; align-items: flex-start; gap: var(--sp-0-5); }
+.ws-line-name { font-weight: 600; }
+.ws > .card { animation: ws-rise 0.4s var(--ease) both; }
+.ws > .card:nth-child(2) { animation-delay: 0.08s; }
+.ws > .card:nth-child(3) { animation-delay: 0.16s; }
+.ws > .card:nth-child(4) { animation-delay: 0.24s; }
+.ws > .card:nth-child(5) { animation-delay: 0.32s; }
+@keyframes ws-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ws > .card, .ws-badge-ring { animation: none; }
+  .ws-badge-check { animation: none; stroke-dashoffset: 0; }
+}
+/* =====================================================================
+   Dunkelmodus (2026-12-23): folgt der Einstellung des Geräts. Warme
+   dunkle Töne statt Schwarz; Knöpfe hell-oliv mit dunkler Schrift.
+   Kontraste: Text 13:1, Zweittext ≥ 6:1, Knopftext 7:1.
+   ===================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1A1714;
+    --bg-2: #221E1A;
+    --card: #25211C;
+    --card-2: #312B25;
+    --border: rgba(240, 226, 204, 0.10);
+    --border-strong: rgba(240, 226, 204, 0.20);
+    --text: #F2EBE0;
+    --muted: #B8AC98;
+    --accent: #9AAB74;
+    --accent-strong: #AFC089;
+    --accent-soft: #2E3525;
+    --accent-text: #1A1714;
+    --danger: #E8897B;
+    --danger-border: rgba(232, 137, 123, 0.4);
+    --warn: #E0976C;
+    --warn-soft: #3B2B21;
+    --gold: #E6B85A;
+    --ring-1-lap: #F4BC98;
+    --ring-1-track: rgba(224, 151, 108, 0.2);
+    --ring-2-lap: #D3E0AF;
+    --ring-2-track: rgba(175, 192, 137, 0.18);
+    --ring-3: #DDAE4E;
+    --ring-3-lap: #F2CD7E;
+    --ring-3-track: rgba(221, 174, 78, 0.2);
+    --ring-4: #74A9C6;
+    --ring-4-lap: #A6CDE2;
+    --ring-4-track: rgba(116, 169, 198, 0.2);
+    --ring-chip-track: rgba(154, 171, 116, 0.2);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --tabbar-bg: rgba(37, 33, 28, 0.84);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px -6px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 14px 32px -10px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --glass: rgba(26, 23, 20, 0.6);
+    --on-accent-muted: rgba(26, 23, 20, 0.75);
+    --on-accent-line: rgba(26, 23, 20, 0.2);
+    --knob: #F2EBE0;
+    --knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --accent-glow: rgba(154, 171, 116, 0.5);
+    --accent-glow-0: rgba(154, 171, 116, 0);
+    --btn-grad: var(--accent-strong);
+    --btn-flat: var(--accent-strong);
+  }
+  body {
+    background:
+      radial-gradient(110% 50% at 100% 0%, rgba(154, 171, 116, 0.08) 0%, rgba(154, 171, 116, 0) 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .btn, .fab { box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.6); }
+  .btn.secondary { box-shadow: var(--shadow-sm); }
+  .btn.danger { box-shadow: none; }
+  .tabbar { border-color: var(--border); box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3); }
+  .ring-board { border-color: var(--border); }
+  .goal-tile.closed .tile-bar { background: rgba(26, 23, 20, 0.35); }
+  .skeleton-line, .skel-block { background-image: linear-gradient(90deg, var(--card-2) 0%, #3B342C 50%, var(--card-2) 100%); }
+  .sheet-backdrop { background: rgba(0, 0, 0, 0.5); }
+  .sheet { box-shadow: 0 -12px 40px -12px rgba(0, 0, 0, 0.6); }
+  .segmented button.active, .sub-tabs button.active { background: #453D34; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+  .thumb-label { color: #FFFFFF; }
+  input[type='checkbox']:not(.switch):checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%231A1714' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}

@@ -24,6 +24,8 @@ import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
 import InfoButton from './InfoButton';
 import { Glyph } from './Icon';
 import ExerciseDemoSheet, { hasDemo } from './training/ExerciseDemo';
+import WorkoutSuccess from './training/WorkoutSuccess';
+import { totals, type WorkoutTotals } from '../lib/workoutSummary';
 
 interface SetState {
   setNumber: number;
@@ -102,7 +104,7 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
   const [rpeFor, setRpeFor] = useState<{ ei: number; si: number } | null>(null);
   const [swapFor, setSwapFor] = useState<number | null>(null);
   const [demoName, setDemoName] = useState<string | null>(null);
-  const [summary, setSummary] = useState<{ minutes: number; sets: number; tonnage: number } | null>(null);
+  const [summary, setSummary] = useState<{ minutes: number; finishedAt: string; totals: WorkoutTotals } | null>(null);
   const restKey = `fitduo-rest-${workout.id}`;
   const [rest, setRest] = useState<Rest | null>(() => {
     try {
@@ -436,11 +438,15 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
     setFinishing(false);
     if (error) return setError(errorText(error));
     stopRest();
-    const work = exercises!.flatMap((x) => x.sets.filter((s) => s.savedId && !s.warmup));
     setSummary({
       minutes: Math.max(1, Math.round((end.getTime() - new Date(workout.started_at).getTime()) / 60000)),
-      sets: work.length,
-      tonnage: work.reduce((t, s) => t + (parseDecimal(s.weight) ?? 0) * Number(s.reps), 0),
+      finishedAt: end.toISOString(),
+      totals: totals(
+        exercises!.map((x) => ({
+          name: x.name,
+          sets: x.sets.filter((s) => s.savedId).map((s) => ({ weight: parseDecimal(s.weight), reps: Number(s.reps) || 0, warmup: s.warmup })),
+        })),
+      ),
     });
   }
 
@@ -462,44 +468,17 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
   // ---------- Zusammenfassung ----------
   if (summary) {
     return (
-      <>
-        <h1>Workout geschafft <Glyph e="💪" /></h1>
-        <div className="stats">
-          <div className="stat">
-            <div className="stat-value">{summary.minutes}</div>
-            <div className="stat-label">Minuten</div>
-          </div>
-          <div className="stat">
-            <div className="stat-value">{summary.sets}</div>
-            <div className="stat-label">Arbeitssätze</div>
-          </div>
-        </div>
-        <div className="stats">
-          <div className="stat">
-            <div className="stat-value">{formatNumber(Math.round(summary.tonnage))}</div>
-            <div className="stat-label">kg bewegt</div>
-          </div>
-          <div className="stat">
-            <div className="stat-value">{prs.length}</div>
-            <div className="stat-label">{prs.length === 1 ? 'neuer Rekord' : 'neue Rekorde'}</div>
-          </div>
-        </div>
-        {prs.length > 0 && (
-          <div className="card stack">
-            <div className="card-title"><Glyph e="🏆" /> Rekorde</div>
-            <ul className="plain">
-              {prs.map((p, i) => (
-                <li key={i}>
-                  <span>{p.exercise}</span>
-                  <span className="muted small">{PR_LABELS[p.kinds[0]]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <p className="muted small">Das Workout steht jetzt auch als „Krafttraining“ in deinen Aktivitäten.</p>
-        <button className="btn" onClick={onClose}>Fertig</button>
-      </>
+      <WorkoutSuccess
+        userId={userId}
+        workoutId={workout.id}
+        planId={workout.plan_id}
+        planName={workout.plan_name}
+        finishedAt={summary.finishedAt}
+        minutes={summary.minutes}
+        totals={summary.totals}
+        records={prs.map((p) => ({ exercise: p.exercise, label: PR_LABELS[p.kinds[0]] }))}
+        onDone={onClose}
+      />
     );
   }
 
