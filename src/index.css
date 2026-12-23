@@ -2554,3 +2554,10 @@ line.xd-weight { fill: none; }
   background: var(--accent-soft); color: var(--accent-strong);
 }
 .xd-thumb .glyph { width: 16px; height: 16px; }
+/* Übungen beim Plan-Vorschlag: Name, darunter Muskeln */
+.gen-ex { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.gen-ex .xd-link { min-height: 44px; }
+.gen-ex .xd-link { padding: var(--sp-1) 0; }
+.gen-muscles { margin-top: calc(-1 * var(--sp-1)); padding-left: 26px; }
+/* Fenster liegen immer über dem „+“-Knopf */
+.sheet-backdrop { z-index: 25; }

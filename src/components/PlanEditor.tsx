@@ -4,6 +4,8 @@ import type { Plan } from '../lib/types';
 import { CATALOG, MUSCLE_LABELS, exerciseMeta } from '../lib/exerciseCatalog';
 import { formatClock } from '../lib/strength';
 import { confirmDialog } from './ConfirmDialog';
+import { Glyph } from './Icon';
+import ExerciseDemoSheet, { hasDemo } from './training/ExerciseDemo';
 import { trainingDefaults, type TrainingDefaults } from '../lib/setup';
 
 interface Row {
@@ -47,6 +49,7 @@ export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [own, setOwn] = useState<string[]>([]);
+  const [demoName, setDemoName] = useState<string | null>(null);
 
   useEffect(() => {
     supabase
@@ -168,6 +171,12 @@ export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
               <input value={r.name} list="exercise-suggestions" onChange={(e) => update(r.key, { name: e.target.value })} placeholder="z. B. Bankdrücken" />
             </label>
             {meta && <div className="muted small">Trainiert: {meta.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}</div>}
+            {meta && hasDemo(r.name) && (
+              <button type="button" className="xd-link" onClick={() => setDemoName(r.name)} aria-label={`So geht’s: ${r.name.trim()}`}>
+                <Glyph e="▶" />
+                <span>So geht’s</span>
+              </button>
+            )}
             <div className="row">
               <label>
                 Sätze
@@ -218,6 +227,7 @@ export default function PlanEditor({ userId, plan, onClose, defaults }: Props) {
       {plan && (
         <button className="btn danger" disabled={busy} onClick={remove}>Plan löschen</button>
       )}
+      {demoName && <ExerciseDemoSheet name={demoName} onClose={() => setDemoName(null)} />}
     </>
   );
 }

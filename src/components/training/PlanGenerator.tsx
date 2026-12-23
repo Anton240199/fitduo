@@ -3,6 +3,8 @@ import { supabase, errorText } from '../../lib/supabase';
 import type { Profile } from '../../lib/types';
 import { WEEKDAYS } from '../../lib/habits';
 import { MUSCLE_LABELS, findCatalog, type Level } from '../../lib/exerciseCatalog';
+import { Glyph } from '../Icon';
+import ExerciseDemoSheet, { hasDemo } from './ExerciseDemo';
 import { GEN_GOAL_LABELS, GEN_WEEKDAYS, formatClock, generatePlans, scheduleDates, type GenGoal, type GenInput } from '../../lib/strength';
 
 interface Props {
@@ -32,6 +34,7 @@ export default function PlanGenerator({ userId, profile, onClose }: Props) {
   const [toCalendar, setToCalendar] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [demoName, setDemoName] = useState<string | null>(null);
 
   const plans = useMemo(() => generatePlans({ days, location, level, goal }), [days, location, level, goal]);
   // Feste Trainingstage aus der Einrichtung nutzen, wenn die Anzahl passt
@@ -110,9 +113,16 @@ export default function PlanGenerator({ userId, profile, onClose }: Props) {
               const c = findCatalog(e.name);
               return (
                 <li key={e.name}>
-                  <span>
-                    {e.name}
-                    {c && <span className="muted small"> · {c.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}</span>}
+                  <span className="gen-ex">
+                    {hasDemo(e.name) ? (
+                      <button type="button" className="xd-link" onClick={() => setDemoName(e.name)} aria-label={`So geht’s: ${e.name}`}>
+                        <Glyph e="▶" />
+                        <span>{e.name}</span>
+                      </button>
+                    ) : (
+                      e.name
+                    )}
+                    {c && <span className="muted small gen-muscles">{c.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}</span>}
                   </span>
                   <span className="muted small nowrap">
                     {e.sets} × {e.rep_min}–{e.rep_max} · {formatClock(e.rest_seconds)}
@@ -132,6 +142,7 @@ export default function PlanGenerator({ userId, profile, onClose }: Props) {
       {error && <p className="error">{error}</p>}
       <button className="btn" disabled={busy} onClick={create}>{busy ? 'Erstellt …' : `${plans.length} Pläne anlegen`}</button>
       <p className="muted small">Ersetzt keine Trainerberatung. Bei Schmerzen oder Vorerkrankungen bitte ärztlich abklären.</p>
+      {demoName && <ExerciseDemoSheet name={demoName} onClose={() => setDemoName(null)} />}
     </>
   );
 }
