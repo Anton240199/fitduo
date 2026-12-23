@@ -2642,6 +2642,85 @@ ul.plain.ws-lines li { flex-direction: column; align-items: flex-start; gap: var
   .ws > .card, .ws-badge-ring { animation: none; }
   .ws-badge-check { animation: none; stroke-dashoffset: 0; }
 }
+/* Workout: Fortschritt, Muskeln, Pausenring (2026-12-23) */
+.wo-progress {
+  position: sticky; top: calc(env(safe-area-inset-top) + 44px); z-index: 7;
+  display: flex; flex-direction: column; gap: var(--sp-1-5);
+  margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-4);
+  background: var(--bg);
+}
+.wo-progress-text { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.wo-progress-track { height: 6px; border-radius: var(--radius-pill); background: var(--card-2); overflow: hidden; }
+.wo-progress-track > span { display: block; height: 100%; background: var(--accent-strong); border-radius: inherit; transform-origin: left; transition: transform 0.35s var(--ease); }
+.wo-muscles { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: calc(-1 * var(--sp-1)); }
+.wo-muscles .tag { padding: 2px 9px; font-size: var(--fs-xs); }
+.wo-muscles .tag.strong { background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); font-weight: 600; }
+.rest-ring { flex: 0 0 44px; width: 44px; height: 44px; transform: rotate(-90deg); }
+.rest-ring circle { fill: none; stroke-width: 4; }
+.rest-ring-track { stroke: var(--card-2); }
+.rest-ring-fg { stroke: var(--accent-strong); stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; }
+@media (prefers-reduced-motion: reduce) { .wo-progress-track > span, .rest-ring-fg { transition: none; } }
+/* Läuft die Pause, rückt „+“ über die Pausenleiste (sonst verdeckt es „Überspringen“) */
+body:has(.rest-bar) .fab { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 108px); }
+/* Erholung, antippbare Muskelkarte, Übungsverlauf (2026-12-23) */
+.rec-group { display: flex; flex-direction: column; gap: var(--sp-1-5); }
+.rec-status { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
+.rec-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-strong); }
+.rec-frisch .rec-dot { background: var(--warn); }
+.rec-laeuft .rec-dot { background: var(--gold); }
+.rec-chip { min-height: var(--tap-min); }
+ul.plain.muscle-list li { padding: 0; }
+.muscle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; min-height: 48px;
+  padding: var(--sp-1-5) 0; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.muscle-row > .muted { text-align: right; }
+.mm-hit { cursor: pointer; }
+.mm-hit:hover { filter: brightness(0.95); }
+.seg-small button { min-height: 40px; font-size: var(--fs-sm); }
+.lc-readout { display: flex; flex-direction: column; gap: var(--sp-0-5); }
+.lc-big { font-size: var(--fs-3xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.lc-big small { font-size: var(--fs-md); font-weight: 600; color: var(--muted); }
+.line-chart { cursor: pointer; }
+.lc-dot.on { fill: var(--accent-strong); stroke: var(--card); stroke-width: 2; }
+.plan-actions { gap: var(--sp-3); }
+/* Level und Erfolge */
+.ach-level { display: flex; align-items: center; gap: var(--sp-3-5); }
+.ach-badge {
+  flex: 0 0 60px; height: 60px; border-radius: 20px; display: grid; place-items: center;
+  background: var(--accent-strong); color: var(--accent-text); font-size: var(--fs-3xl); font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.ach-level-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.ach-bar, .ach-mini { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--card-2); overflow: hidden; }
+.ach-bar > span, .ach-mini > span { display: block; height: 100%; border-radius: inherit; background: var(--accent-strong); transition: width 0.6s var(--ease); }
+.ach-mini { height: 4px; width: 100%; margin-top: auto; }
+.ach-streak { display: flex; align-items: center; gap: var(--sp-1-5); font-weight: 600; }
+.ach-streak .icon { color: var(--warn); }
+.ach-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-2); }
+.ach-tile {
+  display: flex; flex-direction: column; gap: var(--sp-1); min-height: 112px; padding: var(--sp-3);
+  border-radius: var(--radius-md); background: var(--card-2); color: var(--muted);
+}
+.ach-tile .ach-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--card); font-size: 18px; }
+.ach-tile .ach-name { font-weight: 700; font-size: var(--fs-ui); line-height: 1.25; }
+.ach-tile.done { background: var(--accent-soft); color: var(--text); }
+.ach-tile.done .ach-icon { background: var(--accent-strong); color: var(--accent-text); }
+.ach-tile.done .ach-meta { color: var(--accent-strong); font-weight: 600; }
+.ach-tile.fresh { box-shadow: 0 0 0 2px var(--gold); animation: ws-pop 0.5s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .ach-tile.fresh { animation: none; } .ach-bar > span, .ach-mini > span { transition: none; } }
+/* Kontrast: „Neu“-Schild bei Rekorden (vorher nur 4:1) */
+.record-new { color: var(--ring-1-lap); }
+
+/* Feedback nach dem Training */
+.fb-scale { display: flex; flex-direction: column; gap: var(--sp-1-5); }
+.fb-label { font-weight: 600; }
+.fb-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-1); }
+.fb-opt {
+  min-height: 48px; padding: var(--sp-1); border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font: inherit; font-size: var(--fs-xs); font-weight: 600; line-height: 1.2; cursor: pointer;
+  -webkit-hyphens: auto; hyphens: auto;
+}
+.fb-opt.active { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-text); }
 /* =====================================================================
    Dunkelmodus (2026-12-23): folgt der Einstellung des Geräts. Warme
    dunkle Töne statt Schwarz; Knöpfe hell-oliv mit dunkler Schrift.

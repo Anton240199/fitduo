@@ -5,6 +5,7 @@ import { prefersReducedMotion } from '../../lib/habits';
 import { celebrate } from '../../lib/confetti';
 import { change, compareText, headline, type WorkoutTotals } from '../../lib/workoutSummary';
 import { Glyph } from '../Icon';
+import WorkoutFeedback from './WorkoutFeedback';
 
 export interface SuccessRecord {
   exercise: string;
@@ -173,6 +174,8 @@ export default function WorkoutSuccess({ userId, workoutId, planId, planName, fi
           </ul>
         </div>
       )}
+
+      <WorkoutFeedback workoutId={workoutId} />
 
       <p className="muted small">Das Workout steht jetzt auch als „Krafttraining“ in deinen Aktivitäten.</p>
       <button className="btn" onClick={onDone}>Fertig</button>

@@ -178,6 +178,30 @@ Oben auf „Heute“ fasst ein Ringe-Dashboard den Tag zusammen. Alles wird aus 
 - **Belohnung:** Glanz, Häkchen und Funken beim Schließen; „Alle Ringe geschlossen!“ mit Streak-Flamme einmal pro Tag (gemerkt im Gerät). „Bewegung reduzieren“ schaltet Animationen ab.
 - **Partner:** geschlossene Ringe des anderen (Schritte, Wasser, Gewohnheiten über `daily_metrics`, Training über Kalender/Aktivitäten, Eiweiß über den Wochenplan) und die letzte Aktivität.
 
+## Level, XP und Erfolge
+
+Unter Fortschritt → Auswertung, Karte „Level & Erfolge“. Alles wird aus abgeschlossenen Workouts und eingetragenen Läufen berechnet: keine eigene Tabelle, **keine Migration**, nichts erfunden. Logik in [`src/lib/achievements.ts`](src/lib/achievements.ts), getestet in `fitduo2.test.ts`.
+
+- **XP:** Workout 50, Lauf 30 plus 5 je km, Workout mit neuem Rekord +20, Woche mit mindestens zwei Einheiten +40. „So zählt’s“ zeigt die Aufstellung.
+- **Level:** Level 2 ab 100 XP, 3 ab 300, 4 ab 600, 5 ab 1.000 … (jedes Level braucht 100 XP mehr als das vorige).
+- **Erfolge:** erstes Workout, 10, 50 und 100 Workouts, erster Lauf, 10-km-Lauf, 100 km gesamt, erster Rekord, 10 Rekord-Workouts, „Starke Woche“ (3 Einheiten), „4 Wochen dran“. Jeweils mit Fortschritt bzw. Datum. Neu freigeschaltete werden einmal hervorgehoben (gemerkt im Gerät).
+- **Serie fair:** gezählt werden Wochen in Folge mit mindestens zwei Einheiten, nicht lückenlose Tage. Ruhetage brechen also nichts. Die laufende Woche zählt erst, wenn sie erreicht ist.
+
+## Erscheinungsbild und Bedienung (2026-12-23)
+
+- **Dunkelmodus** folgt der Geräte-Einstellung (`prefers-color-scheme`). Die dunklen Werte stehen als eigener Block am Ende von `src/index.css`, die Statusleiste nutzt zwei `theme-color`-Einträge in `index.html`.
+- **Titelleiste:** Sobald die große Überschrift wegscrollt, erscheint oben eine schmale Leiste (`CompactHeader.tsx`). Antippen scrollt nach oben.
+- **Fenster wegwischen:** Alle Bottom Sheets schließen per Wisch nach unten (ab 110 px oder mit Schwung). Eingabefelder, Schieberegler und Sortier-Griffe sind ausgenommen.
+- **Tab-Wechsel** gleitet kurz in Richtung des neuen Tabs. Mit „Bewegung reduzieren“ entfallen alle Animationen.
+- **Erfolgsbildschirm** nach „Workout beenden“: Kennzahlen, Vergleich zum letzten Training desselben Plans, Rekorde, Übungen mit bestem Satz, dazu optional „Wie war’s?“ (Anstrengung, Tagesform, Gefühl; braucht Migration 015).
+
+## Bewusst nicht umgesetzt und warum
+
+- **KI-Coach:** Es gibt keine KI-Anbindung. Alle Empfehlungen (Steigerungsvorschlag, Plan-Generator, Erholung, Auswertungstexte) sind regelbasiert und als solche erklärt. Für echte KI-Texte bräuchte es einen Serverdienst (z. B. eine Supabase Edge Function mit API-Schlüssel als Secret), damit kein Schlüssel ins Frontend gelangt. Kosten und Datenschutz müssten vorher entschieden werden.
+- **Apple Health:** Eine Web-App (PWA) kann HealthKit nicht direkt lesen. Schritte kommen deshalb über einen Kurzbefehl und den Import-Token (Migration 007) oder per Hand. Eine direkte Anbindung bräuchte eine native iOS-Hülle.
+- **GPS-Lauftracking:** Safari stoppt die Standortabfrage, sobald der Bildschirm gesperrt ist. Ein Live-Tracker wäre deshalb unzuverlässig. Läufe werden eingetragen (Distanz, Dauer, Pace, Rekorde). Erfundene Strecken gibt es nicht.
+- **Vibration:** iPhone-Safari unterstützt `navigator.vibrate` nicht. Der Pausentimer vibriert nur auf Geräten, die es können, und gibt sonst ein sichtbares Signal.
+
 ## Einrichtung (geführt)
 
 Ein Assistent im Vollbild stellt in 3–5 Minuten alles Persönliche ein: Profil und Ist-Stand, Ernährungsziele, Trinkziel, Schrittziel (mit Kurzbefehl-Anleitung), Training, Supplements, Gewohnheiten, Routinen, Dashboard, Erinnerungen, Zusammen und eine Zusammenfassung. Braucht **Migration 013** (siehe unten).
@@ -217,6 +241,7 @@ Rezepte ändern oder ergänzen: `data/recipes.json` bearbeiten → `npm run reci
 | [`supabase/migrations/012_qa_indizes.sql`](supabase/migrations/012_qa_indizes.sql) | 012 – Indizes für 25 Fremdschlüssel (rein additiv, keine Datenänderung); Kontrolle `fk_ohne_index = 0` |
 | [`supabase/migrations/013_einrichtung.sql`](supabase/migrations/013_einrichtung.sql) | 013 – neue optionale Profilfelder für die Einrichtung (Geburtsjahr, Geschlecht, Kohlenhydrate/Fett, Trinkmengen, Trainingstage/-ort/Equipment, Standards fürs Training), `setup_state`, Ziel „Fitness halten“; Kontrolle `einrichtung_spalten = 15` |
 | [`supabase/migrations/014_mehr_rezepte.sql`](supabase/migrations/014_mehr_rezepte.sql) | 014 – 30 weitere Rezepte der FitDuo-Küche (aus `data/recipes-more.json`, erzeugt mit `npm run recipes:sql`). Optional: Die App zeigt sie auch ohne; erst mit 014 lassen sie sich als Favorit merken, einplanen und matchen |
+| [`supabase/migrations/015_workout_feedback.sql`](supabase/migrations/015_workout_feedback.sql) | 015 – optionale Spalten `effort`, `day_form` (je 1–5) und `feeling` (bis 200 Zeichen) an `workouts` für das Feedback nach dem Training. Rein additiv, bestehende RLS gilt mit. Ohne 015 blendet die App die Frage aus |
 | [`supabase/functions/push-dispatch/`](supabase/functions/push-dispatch/) | Edge Function: Erinnerungen anlegen, Web Push verschicken (VAPID + aes128gcm in `webpush.ts`) |
 
 Jede Migration einzeln und in dieser Reihenfolge im **SQL Editor** ausführen. Alle Dateien können gefahrlos erneut ausgeführt werden.
@@ -329,6 +354,14 @@ Im Projekt bereits ausgeführt und bereitgestellt. Ohne Migration bleibt die Glo
 
 Rein additiv: neue Spalten sind optional (leer = nicht gesetzt), bestehende Werte bleiben unverändert; erlaubt zusätzlich das Ziel „Fitness halten“. Gefahrlos erneut ausführbar. **Ohne die Migration** bleibt die App wie bisher (altes Onboarding, keine Einrichtungskarte, „Einrichten“-Chips blenden das Widget ein). Im Testprojekt ausgeführt (2026-12-11). Nächste Migration wäre `014_…sql`.
 
+### Migration 015 ausführen (Feedback nach dem Training)
+
+1. Supabase öffnen → **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von `supabase/migrations/015_workout_feedback.sql` einfügen → **Run**.
+3. Prüfen: Unter **Table Editor → workouts** gibt es die Spalten `effort`, `day_form` und `feeling`.
+
+Rein additiv und gefahrlos erneut ausführbar. **Ohne die Migration** erscheint die Karte „Wie war’s?“ auf dem Erfolgsbildschirm nicht; alles andere funktioniert. Die App erkennt die Spalten über `select('*')`, damit entsteht vorher kein Fehler.
+
 ### Benachrichtigungen: wie es funktioniert
 
 - **Ereignisse** (Anstupser, Reaktion, Rezept-Match, Challenge-Einladung und -Antwort, Einladung zu gemeinsamen Terminen und Zu-/Absagen, gemeinsames Ziel erreicht, Glow-up geschafft) legen per Trigger eine Mitteilung an.
@@ -346,6 +379,10 @@ Alles regelbasiert in [`src/lib/strength.ts`](src/lib/strength.ts), ohne externe
 - **Rekord** erst ab dem zweiten Mal (das erste Mal ist der Startwert). Aufwärmsätze zählen nie.
 - **Vorschlag**: Alle Arbeitssätze am oberen Ende des Bereichs (und kein RPE 10) → Gewicht + Schritt (Langhantel 2,5 kg, Kurzhantel 2 kg, Maschine/Kabel 5 kg, Isolationsübungen kleiner). Zweimal in Folge unter dem Bereich → ca. 10 % leichter. Sonst gleiches Gewicht, eine Wiederholung mehr.
 - **Muskel-Heatmap**: Hauptmuskel = 1 Satz, Nebenmuskel = ½. Stufen: 0 / unter 5 / unter 10 / 10–20 / über 20 Sätze pro Woche (grobe Orientierung, kein fester Wert).
+- **Erholung (Schätzung)** in [`src/lib/recovery.ts`](src/lib/recovery.ts): je Muskel Abstand zum letzten Training und dessen Umfang. Bis 2 Sätze ≈ 24 h, 3–5 Sätze ≈ 48 h, ab 6 Sätzen ≈ 72 h. Unter 24 h „Kürzlich trainiert“, danach bis zur Schwelle „Regeneration läuft“, sonst „Wieder trainierbar“. Immer als Schätzung gekennzeichnet, keine medizinische Aussage. Zu sehen als Karte „Erholung“ unter Training → Pläne und beim Antippen eines Muskels in der Muskelkarte (Training → Analyse). Dort stehen auch letztes Training, Einheiten und Sätze der letzten 28 Tage, kg als Hauptmuskel, Übungen und der Vergleich der letzten 14 Tage mit den 14 davor.
+- **Übungsverlauf**: Zeitraum 30 Tage, 90 Tage, 6 Monate, 1 Jahr oder alles. Ein Punkt im Diagramm lässt sich antippen und zeigt Wert, Datum, schwersten Satz und die Veränderung seit dem Anfang des Zeitraums.
+- **Workout**: Leiste oben mit „Übung x von y · a von b Sätzen“ (bleibt beim Scrollen stehen), Muskel-Schilder je Übung (Hauptmuskeln hervorgehoben), Pause als Ring mit −15/+15.
+- **Plan duplizieren**: kopiert Plan und Übungen als „… (Kopie)“. Schlägt das Kopieren der Übungen fehl, wird die Kopie wieder entfernt.
 - Die eingebaute Übungsliste steht im Code ([`src/lib/exerciseCatalog.ts`](src/lib/exerciseCatalog.ts)); Übungen werden über den Namen (inkl. englischer Namen) erkannt.
 
 ### Gewohnheiten: wie gezählt wird

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import EmptyState from '../EmptyState';
 import { supabase, errorText } from '../../lib/supabase';
 import type { Exercise, Workout } from '../../lib/types';
@@ -16,15 +16,54 @@ import {
   type WorkoutLike,
 } from '../../lib/strength';
 import MuscleMap from './MuscleMap';
+import { MuscleSheet } from './Recovery';
+import { RECOVERY_TEXT, muscleDetails } from '../../lib/recovery';
+import type { Muscle } from '../../lib/exerciseCatalog';
 import InfoButton from '../InfoButton';
 
 type Range = 'woche' | 'vier';
 type Metric = 'sets' | 'tonnage' | 'workouts';
+type Span = 30 | 90 | 182 | 365 | 0;
+const SPANS: { k: Span; l: string }[] = [
+  { k: 30, l: '30 T' },
+  { k: 90, l: '90 T' },
+  { k: 182, l: '6 M' },
+  { k: 365, l: '1 J' },
+  { k: 0, l: 'Alles' },
+];
 
 const num = (w: Workout): WorkoutLike => ({
   ...w,
   sets: (w.sets ?? []).map((s) => ({ ...s, weight: s.weight === null ? null : Number(s.weight) })),
 });
+
+/** Nächster Punkt zur angetippten Stelle im Diagramm */
+function nearest(e: MouseEvent<SVGSVGElement>, n: number, x: (i: number) => number, W: number) {
+  const r = e.currentTarget.getBoundingClientRect();
+  const px = ((e.clientX - r.left) / r.width) * W;
+  let best = 0;
+  for (let j = 1; j < n; j++) if (Math.abs(x(j) - px) < Math.abs(x(best) - px)) best = j;
+  return best;
+}
+
+/** Wert des gewählten (sonst letzten) Punkts mit Veränderung seit dem ersten im Zeitraum */
+function ChartReadout({ pts, history, point, kg }: { pts: { date: string; v: number }[]; history: { topWeight: number | null }[]; point: number | null; kg: boolean }) {
+  const i = point !== null && point < pts.length ? point : pts.length - 1;
+  const diff = Math.round((pts[i].v - pts[0].v) * 10) / 10;
+  return (
+    <div className="lc-readout" aria-live="polite">
+      <span className="lc-big">
+        {formatNumber(pts[i].v)}
+        <small> {kg ? 'kg' : 'Wdh.'}</small>
+      </span>
+      <span className="muted small">
+        {formatDateB(pts[i].date)}
+        {history[i]?.topWeight != null ? ` · schwerster Satz ${formatNumber(history[i].topWeight)}\u00a0kg` : ''}
+        {i > 0 ? ` · ${diff >= 0 ? '+' : '−'}${formatNumber(Math.abs(diff))} seit ${formatDateB(pts[0].date, { day: 'numeric', month: 'numeric' })}` : ''}
+      </span>
+    </div>
+  );
+}
 
 export default function TrainingAnalysis({ userId, onStart }: { userId: string; onStart?: () => void }) {
   const [workouts, setWorkouts] = useState<WorkoutLike[] | null>(null);
@@ -33,9 +72,12 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
   const [range, setRange] = useState<Range>('woche');
   const [metric, setMetric] = useState<Metric>('sets');
   const [exercise, setExercise] = useState<string>('');
+  const [span, setSpan] = useState<Span>(90);
+  const [point, setPoint] = useState<number | null>(null);
+  const [openMuscle, setOpenMuscle] = useState<Muscle | null>(null);
 
   useEffect(() => {
-    const since = new Date(Date.now() - 1000 * 86400 * 400).toISOString();
+    const since = new Date(Date.now() - 1000 * 86400 * 3650).toISOString();
     Promise.all([
       supabase
         .from('workouts')
@@ -44,7 +86,7 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
         .not('finished_at', 'is', null)
         .gte('started_at', since)
         .order('started_at', { ascending: false })
-        .limit(300),
+        .limit(600),
       supabase.from('exercises').select('*').eq('user_id', userId),
     ]).then(([w, e]) => {
       if (w.error) return setError(errorText(w.error));
@@ -71,7 +113,9 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
   }, [workouts]);
 
   const selected = exercise || names[0] || '';
-  const history = useMemo(() => (workouts && selected ? exerciseHistory(workouts, selected) : []), [workouts, selected]);
+  const allHistory = useMemo(() => (workouts && selected ? exerciseHistory(workouts, selected) : []), [workouts, selected]);
+  const history = useMemo(() => (span ? allHistory.filter((h) => h.date >= addDaysB(today, -span)) : allHistory), [allHistory, span, today]);
+  const details = useMemo(() => (workouts ? muscleDetails(workouts, custom) : null), [workouts, custom]);
   const best = useMemo(
     () => (workouts && selected ? bestsOf(workouts.flatMap((w) => (w.sets ?? []).filter((s) => s.exercise_name === selected))) : null),
     [workouts, selected],
@@ -156,7 +200,8 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
           <button aria-pressed={range === 'woche'} className={range === 'woche' ? 'active' : ''} onClick={() => setRange('woche')}>Diese Woche</button>
           <button aria-pressed={range === 'vier'} className={range === 'vier' ? 'active' : ''} onClick={() => setRange('vier')}>Ø 4 Wochen</button>
         </div>
-        {muscle && <MuscleMap sets={muscle.sets} weeks={scale} />}
+        {muscle && <MuscleMap sets={muscle.sets} weeks={scale} onSelect={setOpenMuscle} />}
+        <p className="muted small">Tippe auf einen Muskel für Details und die geschätzte Erholung.</p>
         {muscle && (
           <ul className="plain muscle-list">
             {MUSCLES.map((m) => {
@@ -164,14 +209,17 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
               const lvl = muscleLevel(perWeek);
               return (
                 <li key={m}>
-                  <span>
-                    <i className={`mm-swatch lvl-${lvl}`} aria-hidden="true" />
-                    {MUSCLE_LABELS[m]}
-                  </span>
-                  <span className="muted small">
-                    {formatNumber(Math.round(perWeek * 10) / 10)} {perWeek === 1 ? 'Satz' : 'Sätze'}
-                    {scale > 1 ? '/Woche' : ''} · {LEVEL_TEXT[lvl]}
-                  </span>
+                  <button className="muscle-row" onClick={() => setOpenMuscle(m)} aria-label={`${MUSCLE_LABELS[m]}: Details`}>
+                    <span>
+                      <i className={`mm-swatch lvl-${lvl}`} aria-hidden="true" />
+                      {MUSCLE_LABELS[m]}
+                    </span>
+                    <span className="muted small">
+                      {formatNumber(Math.round(perWeek * 10) / 10)} {perWeek === 1 ? 'Satz' : 'Sätze'}
+                      {scale > 1 ? '/Woche' : ''} · {LEVEL_TEXT[lvl]}
+                      {details && details[m].status !== 'bereit' ? ` · ${RECOVERY_TEXT[details[m].status]}` : ''}
+                    </span>
+                  </button>
                 </li>
               );
             })}
@@ -191,7 +239,13 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
         <div className="card-title">Fortschritt pro Übung</div>
         <label>
           Übung
-          <select value={selected} onChange={(e) => setExercise(e.target.value)}>
+          <select
+            value={selected}
+            onChange={(e) => {
+              setExercise(e.target.value);
+              setPoint(null);
+            }}
+          >
             {names.map((n) => (
               <option key={n} value={n}>
                 {n}
@@ -199,12 +253,29 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
             ))}
           </select>
         </label>
+        <div className="segmented seg-small" role="group" aria-label="Zeitraum">
+          {SPANS.map(({ k, l }) => (
+            <button
+              key={k}
+              aria-pressed={span === k}
+              className={span === k ? 'active' : ''}
+              onClick={() => {
+                setSpan(k);
+                setPoint(null);
+              }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        {pts.length === 0 && <p className="muted small">In diesem Zeitraum keine Sätze für {selected}.</p>}
         {pts.length > 0 && (
           <>
-            <svg className="line-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Verlauf ${selected} in ${unit}`}>
+            <ChartReadout pts={pts} history={history} point={point} kg={unit.startsWith('kg')} />
+            <svg className="line-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Verlauf ${selected} in ${unit}`} onClick={(e) => setPoint(nearest(e, pts.length, x, W))}>
               <path d={line} className="lc-line" />
               {pts.map((p, i) => (
-                <circle key={i} cx={x(i)} cy={y(p.v)} r="3.5" className="lc-dot">
+                <circle key={i} cx={x(i)} cy={y(p.v)} r={point === i ? 6 : 3.5} className={`lc-dot${point === i ? ' on' : ''}`}>
                   <title>
                     {formatDateB(p.date)}: {formatNumber(p.v)}
                   </title>
@@ -242,6 +313,7 @@ export default function TrainingAnalysis({ userId, onStart }: { userId: string; 
             <dd>{best.count}</dd>
           </dl>
         )}
+        {openMuscle && details && <MuscleSheet d={details[openMuscle]} onClose={() => setOpenMuscle(null)} />}
         <p className="muted small">Das 1RM ist eine Schätzung (Epley-Formel, bis 12 Wiederholungen), kein getesteter Maximalversuch. <InfoButton topic="einrm" /></p>
       </div>
     </>

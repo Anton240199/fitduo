@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, errorText } from '../lib/supabase';
-import type { Plan, Profile, Workout } from '../lib/types';
+import type { Plan, PlanExercise, Profile, Workout } from '../lib/types';
 import PlanEditor from '../components/PlanEditor';
 import ActiveWorkout from '../components/ActiveWorkout';
 import ExerciseLibrary from '../components/ExerciseLibrary';
@@ -17,6 +17,8 @@ import EmptyState from '../components/EmptyState';
 import TrainingWeek from '../components/training/TrainingWeek';
 import { Glyph } from '../components/Icon';
 import ExerciseDemoSheet, { hasDemo } from '../components/training/ExerciseDemo';
+import RecoveryCard from '../components/training/Recovery';
+import { showToast } from '../components/Toast';
 
 type View =
   | { kind: 'list' }
@@ -80,6 +82,34 @@ export default function TrainingPage({ userId, profile, onSave, intent, onIntent
     setStarting(false);
     if (error) return setError(errorText(error));
     setView({ kind: 'workout', workout: data as Workout });
+  }
+
+  /** Plan samt Übungen kopieren; schlägt das Kopieren der Übungen fehl, wird die Kopie wieder entfernt */
+  async function duplicate(plan: Plan) {
+    setStarting(true);
+    setError(null);
+    const { data, error } = await supabase.from('plans').insert({ user_id: userId, name: `${plan.name} (Kopie)` }).select().single();
+    if (error) {
+      setStarting(false);
+      return setError(errorText(error));
+    }
+    const copyId = (data as Plan).id;
+    if (plan.plan_exercises.length) {
+      const rows = plan.plan_exercises.map((e) => {
+        const { id: _id, plan_id: _p, ...rest } = e as PlanExercise & { created_at?: string };
+        delete (rest as { created_at?: string }).created_at;
+        return { ...rest, plan_id: copyId, user_id: userId };
+      });
+      const ins = await supabase.from('plan_exercises').insert(rows);
+      if (ins.error) {
+        await supabase.from('plans').delete().eq('id', copyId);
+        setStarting(false);
+        return setError(errorText(ins.error));
+      }
+    }
+    setStarting(false);
+    showToast(`„${plan.name} (Kopie)“ ist angelegt.`);
+    load();
   }
 
   if (view.kind === 'exercises') {
@@ -175,7 +205,10 @@ export default function TrainingPage({ userId, profile, onSave, intent, onIntent
             <section className="card stack" key={plan.id} aria-label={plan.name}>
               <div className="card-head">
                 <div className="card-title">{plan.name}</div>
-                <button className="btn-link" onClick={() => setView({ kind: 'edit', plan })} aria-label={`${plan.name} bearbeiten`}>Bearbeiten</button>
+                <div className="row plan-actions">
+                  <button className="btn-link" disabled={starting} onClick={() => duplicate(plan)} aria-label={`${plan.name} duplizieren`}>Duplizieren</button>
+                  <button className="btn-link" onClick={() => setView({ kind: 'edit', plan })} aria-label={`${plan.name} bearbeiten`}>Bearbeiten</button>
+                </div>
               </div>
               {plan.plan_exercises.length === 0 ? (
                 <p className="muted small">Noch keine Übungen – tippe auf „Bearbeiten“.</p>
@@ -217,6 +250,7 @@ export default function TrainingPage({ userId, profile, onSave, intent, onIntent
               onCalendar={() => choose('kalender')}
             />
           )}
+          {plans && plans.length > 0 && <RecoveryCard userId={userId} />}
           {plans && (
             <div className="card tool-list" role="group" aria-label="Weitere Aktionen">
               {plans.length > 0 && (

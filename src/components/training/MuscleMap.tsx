@@ -33,7 +33,7 @@ const BACK: Shape[] = [
 const OUTLINE =
   'M56 40 h28 v10 l20 6 q18 4 18 24 l6 70 h-12 l-8 -56 l-6 2 v40 l2 6 q2 30 -4 70 v50 h-14 l-2 -50 l-6 -40 h-2 l-6 40 l-2 50 h-14 v-50 q-6 -40 -4 -70 l2 -6 v-40 l-6 -2 l-8 56 h-12 l6 -70 q0 -20 18 -24 l20 -6 z';
 
-function Figure({ shapes, sets, label, scale }: { shapes: Shape[]; sets: MuscleSets; label: string; scale: number }) {
+function Figure({ shapes, sets, label, scale, onSelect }: { shapes: Shape[]; sets: MuscleSets; label: string; scale: number; onSelect?: (m: Muscle) => void }) {
   return (
     <figure className="muscle-fig">
       <svg viewBox="0 0 140 250" role="img" aria-label={`Muskelkarte ${label}`}>
@@ -42,7 +42,7 @@ function Figure({ shapes, sets, label, scale }: { shapes: Shape[]; sets: MuscleS
         {shapes.map((s, i) => {
           const lvl = muscleLevel(sets[s.m] * scale);
           return (
-            <path key={i} d={s.d} className={`mm lvl-${lvl}`}>
+            <path key={i} d={s.d} className={`mm lvl-${lvl}${onSelect ? ' mm-hit' : ''}`} onClick={onSelect ? () => onSelect(s.m) : undefined}>
               <title>
                 {MUSCLE_LABELS[s.m]}: {formatNumber(sets[s.m])} Sätze ({LEVEL_TEXT[lvl]})
               </title>
@@ -56,13 +56,13 @@ function Figure({ shapes, sets, label, scale }: { shapes: Shape[]; sets: MuscleS
 }
 
 /** Heatmap vorne/hinten. scale rechnet den Zeitraum auf eine Woche um. */
-export default function MuscleMap({ sets, weeks = 1 }: { sets: MuscleSets; weeks?: number }) {
+export default function MuscleMap({ sets, weeks = 1, onSelect }: { sets: MuscleSets; weeks?: number; onSelect?: (m: Muscle) => void }) {
   const scale = 1 / Math.max(1, weeks);
   return (
     <div className="stack">
       <div className="muscle-map">
-        <Figure shapes={FRONT} sets={sets} label="Vorne" scale={scale} />
-        <Figure shapes={BACK} sets={sets} label="Hinten" scale={scale} />
+        <Figure shapes={FRONT} sets={sets} label="Vorne" scale={scale} onSelect={onSelect} />
+        <Figure shapes={BACK} sets={sets} label="Hinten" scale={scale} onSelect={onSelect} />
       </div>
       <div className="mm-legend small muted" aria-hidden="true">
         {LEVEL_TEXT.map((t, i) => (

@@ -139,6 +139,25 @@ function Shell({ session }: { session: Session }) {
     go();
   }, [tab]);
 
+  // Weicher Übergang beim Tab-Wechsel (nicht beim Start, nicht bei „Bewegung reduzieren“)
+  const mainRef = useRef<HTMLElement>(null);
+  const prevTab = useRef(tab);
+  useLayoutEffect(() => {
+    if (prevTab.current === tab) return;
+    const from = TABS.indexOf(prevTab.current);
+    prevTab.current = tab;
+    const el = mainRef.current;
+    if (!el?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const dx = TABS.indexOf(tab) > from ? 14 : -14;
+    el.animate(
+      [
+        { opacity: 0, transform: `translateX(${dx}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+  }, [tab]);
+
   // Schnelleingabe: Aktion merken, Ziel-Tab öffnen; die Seite führt sie einmal aus
   const [intent, setIntent] = useState<QuickActionId | null>(null);
   const clearIntent = useCallback(() => setIntent(null), []);
@@ -358,7 +377,7 @@ function Shell({ session }: { session: Session }) {
       {!online && (
         <div className="offline-banner" role="status">Offline – Änderungen werden erst mit Verbindung gespeichert.</div>
       )}
-      <main className="page">
+      <main className="page" ref={mainRef}>
         {tab !== 'profil' && (
           <button
             className="profile-btn"

@@ -48,7 +48,7 @@ export function ToastHost() {
           Rückgängig
         </button>
       ) : (
-        <button className="btn-link" aria-label="Hinweis schließen" onClick={() => setT(null)}>
+        <button className="btn-link" aria-label="OK, Hinweis schließen" onClick={() => setT(null)}>
           OK
         </button>
       )}

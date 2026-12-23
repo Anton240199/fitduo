@@ -16,7 +16,7 @@ import {
   type PrKind,
   type Suggestion,
 } from '../lib/strength';
-import { alternatives, findCatalog, EQUIPMENT_LABELS } from '../lib/exerciseCatalog';
+import { alternatives, exerciseMeta, findCatalog, EQUIPMENT_LABELS, MUSCLE_LABELS } from '../lib/exerciseCatalog';
 import { celebrate } from '../lib/confetti';
 import Sheet from './Sheet';
 import { confirmDialog } from './ConfirmDialog';
@@ -491,6 +491,19 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
         Gestartet um {formatTime(workout.started_at)} · {doneCount} Sätze erledigt
         {prs.length > 0 && ` · 🏆 ${prs.length}`}
       </p>
+      {exercises && exercises.length > 0 && (() => {
+        const total = exercises.reduce((n, x) => n + x.sets.length, 0);
+        const cur = exercises.findIndex((x) => x.sets.some((s) => !s.savedId));
+        const label = `${cur === -1 ? 'Alle Übungen erledigt' : `Übung ${cur + 1} von ${exercises.length}`} · ${doneCount} von ${total} Sätzen`;
+        return (
+          <div className="wo-progress">
+            <span className="wo-progress-text small">{label}</span>
+            <div className="wo-progress-track" role="progressbar" aria-label="Fortschritt im Workout" aria-valuemin={0} aria-valuemax={total} aria-valuenow={doneCount} aria-valuetext={label}>
+              <span style={{ transform: `scaleX(${total ? doneCount / total : 0})` }} />
+            </div>
+          </div>
+        );
+      })()}
       {error && <p className="error">{error}</p>}
       {!exercises && !error && (
         <div className="stack">
@@ -520,6 +533,16 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
                 )}
               </div>
             </div>
+            {(() => {
+              const mm = exerciseMeta(ex.name, custom);
+              return mm && mm.primary.length > 0 ? (
+                <div className="wo-muscles">
+                  {[...mm.primary, ...mm.secondary].slice(0, 4).map((m, i) => (
+                    <span key={m} className={`tag${i < mm.primary.length ? ' strong' : ''}`}>{MUSCLE_LABELS[m]}</span>
+                  ))}
+                </div>
+              ) : null;
+            })()}
             <div className="muted small last">
               {ex.last.length ? `Letztes Mal: ${ex.last.map((l) => setLabel(l.weight, l.reps)).join(' · ')}` : 'Noch keine Werte vom letzten Mal'}
               {' · '}Ziel {ex.repMin === ex.repMax ? ex.repMin : `${ex.repMin}–${ex.repMax}`}&nbsp;Wdh. · Pause {formatClock(ex.rest)}
@@ -609,6 +632,10 @@ export default function ActiveWorkout({ userId, workout, plan, onClose, defaults
       {rest && (
         <div className={`rest-bar${left === 0 ? ' over' : ''}`} role="timer" aria-live={left === 0 ? 'assertive' : 'off'}>
           <div className="rest-progress" style={{ transform: `scaleX(${rest.total ? left / rest.total : 0})` }} />
+          <svg className="rest-ring" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="16" className="rest-ring-track" />
+            <circle cx="20" cy="20" r="16" className="rest-ring-fg" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - (rest.total ? (left / rest.total) * 100 : 0)} />
+          </svg>
           <div className="rest-info">
             <span className="small muted">{left === 0 ? 'Pause vorbei – weiter geht’s' : `Pause · ${rest.label}`}</span>
             <span className="rest-time">{formatClock(left)}</span>
