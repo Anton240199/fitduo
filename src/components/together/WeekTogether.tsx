@@ -85,6 +85,27 @@ export default function WeekTogether({ userId, partnerId, meName, partnerName, a
       <p className="week-headline">{weekHeadline(week)}</p>
       {week.partial && week.hasData && <p className="muted small">Stand heute, die Woche läuft noch bis Sonntag.</p>}
 
+      {week.totalMinutes > 0 && (
+        <div className="duo">
+          <div className="duo-people">
+            {([[meName, week.me, 'me'], [partnerName, week.partner, 'partner']] as const).map(([name, p, who]) => (
+              <div key={who} className={`duo-person ${who}`}>
+                <span className="duo-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+                <span className="duo-text">
+                  <span className="duo-name">{name}</span>
+                  <span className="duo-value num">{p.minutes}&nbsp;min</span>
+                  <span className="muted small">{p.trainings === 1 ? '1 Einheit' : `${p.trainings} Einheiten`}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="duo-bar" role="img" aria-label={`Aktive Minuten: ${meName} ${week.me.minutes}, ${partnerName} ${week.partner.minutes}`}>
+            <span className="me" style={{ flexGrow: week.me.minutes }} />
+            <span className="partner" style={{ flexGrow: week.partner.minutes }} />
+          </div>
+        </div>
+      )}
+
       {week.highlights.length > 0 && (
         <ul className="plain week-highlights">
           {week.highlights.map((h) => (

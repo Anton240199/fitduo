@@ -333,7 +333,7 @@ function RecipeBrowser({
           {filterActive && <button className="btn secondary" onClick={resetFilters}>Filter zurücksetzen</button>}
         </div>
       ) : (
-        <ul className="recipe-list">
+        <ul className="recipe-list recipe-grid">
           {list.map((r) => (
             <li key={r.ref} className="card recipe-card">
               <button className="recipe-open" onClick={() => onOpen(r.ref)}>

@@ -2721,6 +2721,218 @@ ul.plain.muscle-list li { padding: 0; }
   -webkit-hyphens: auto; hyphens: auto;
 }
 .fb-opt.active { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-text); }
+
+/* =====================================================================
+   Premium-Designsystem (2026-12-24)
+   Eine Sprache für alle Screens: warmes Off-White, Sand und Stein,
+   Anthrazit für Text, tiefes Oliv als Marke, Salbei und Terrakotta als
+   leise Akzente. Flache Flächen statt Verläufen, eine Schattenstufe für
+   Karten, große ruhige Zahlen. Nur Darstellung – Inhalte, Daten und
+   Abläufe bleiben unverändert.
+
+   Regeln
+   - Radien: 12 Steuerelemente · 16 Knöpfe/Kacheln · 22 Karten · Pille
+   - Abstände: 4er-Raster, Karten innen 18, zwischen Karten 14
+   - Schatten: --shadow (Karten), --shadow-md (schwebend), --shadow-lg (Fenster)
+   - Text: Titel 34 · Abschnitt 20 · Kartentitel 17 · Text 17 · klein 14/13 · Eyebrow 12
+   - Bewegung: 150–250 ms, --ease; „Bewegung reduzieren“ schaltet alles ab
+   ===================================================================== */
+:root {
+  /* Flächen */
+  --bg: #F7F3EC;            /* warmes Off-White */
+  --card: #FFFDF9;
+  --card-2: #F1EBE1;        /* Sandbeige: Felder, Spuren, sekundäre Flächen */
+  --stone: #E4DBCC;         /* Steinbeige: Trenner, inaktive Punkte */
+  --border: rgba(74, 62, 48, 0.12);
+  --border-strong: rgba(74, 62, 48, 0.22);
+  /* Text */
+  --text: #2A2621;          /* Anthrazit, 14:1 auf Off-White */
+  --muted: #6A6054;         /* 5,7:1 */
+  /* Marke */
+  --accent: #7D8C5E;        /* Linien, Diagramme */
+  --accent-strong: #55643A; /* tiefes Oliv: Knöpfe, farbiger Text (6,3:1 mit Weiß) */
+  --accent-soft: #E9EDDE;   /* Salbei, sehr hell */
+  --sage: #A9B590;
+  --terracotta: #A85B3B;
+  --hero-bg: #46522F;       /* dunkle Oliv-Fläche für die wichtigste Karte */
+  --hero-text: #FBF8F1;
+  --hero-muted: rgba(251, 248, 241, 0.78);
+  --hero-chip: rgba(251, 248, 241, 0.14);
+  /* Tiefe */
+  --shadow-sm: 0 1px 2px rgba(42, 38, 33, 0.05);
+  --shadow: 0 1px 2px rgba(42, 38, 33, 0.04), 0 8px 24px -14px rgba(42, 38, 33, 0.14);
+  --shadow-md: 0 2px 6px rgba(42, 38, 33, 0.06), 0 16px 36px -14px rgba(42, 38, 33, 0.22);
+  --btn-flat: var(--accent-strong);
+  --tabbar-bg: rgba(255, 253, 249, 0.86);
+  /* Formen */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius: 22px;
+  /* Schrift */
+  --fs-title: 34px;
+  --fs-num: 30px;
+}
+
+/* Flacher Hintergrund, keine Farbschleier */
+body { background: var(--bg); }
+
+/* Typografie: wenige Größen, klare Hierarchie */
+h1 { font-size: var(--fs-title); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+h2 { font-size: var(--fs-xl); font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+.card-title { font-size: var(--fs-body); font-weight: 700; letter-spacing: -0.012em; line-height: 1.3; }
+.eyebrow { font-size: var(--fs-xs); font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.num, .tnum, .stat-value, .board-count, .lc-big, .ws-value, .record-value, .duo-value, dl.kv dd, .table td { font-variant-numeric: tabular-nums; }
+.stat-value { font-size: var(--fs-num); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; color: var(--text); }
+.stat-label { font-size: var(--fs-sm); font-weight: 500; }
+.muted.small, .small.muted { line-height: 1.45; }
+
+/* Karten: eine Tiefe, feine Kante */
+.card, .stat { border-color: var(--border); box-shadow: var(--shadow); }
+.stat { border-radius: var(--radius-md); }
+
+/* Drücken: alles Antippbare gibt nach */
+.btn, .chip, .today-action, .tool-row, .recipe-open, .catalog-open, .muscle-row, .done-row, .type-btn, .quick-tile, button.card {
+  transition: transform 0.15s var(--ease), background-color 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.btn:active:not(:disabled), .chip:active, .today-action:active, .type-btn:active, .quick-tile:active, button.card:active { transform: scale(0.97); }
+.tool-row:active, .recipe-open:active, .catalog-open:active, .muscle-row:active, .done-row:active { transform: scale(0.99); }
+
+/* Knöpfe */
+.btn { font-weight: 650; letter-spacing: -0.01em; }
+.btn.secondary { background: var(--card); border-color: var(--border-strong); }
+.btn-link { font-weight: 650; }
+
+/* Felder: Fokus als weicher Ring */
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* Segmente und Filter-Chips: ruhiger */
+.segmented { background: var(--card-2); }
+.chip { border-color: var(--border-strong); }
+.chip.active { box-shadow: none; }
+.badge { font-weight: 650; }
+
+/* Hinweise: kompakt, ohne Kasten-Gefühl */
+.hint { padding: var(--sp-3) var(--sp-3-5); font-size: var(--fs-md); line-height: 1.45; }
+
+/* Navigation: kompakte, schwebende Leiste mit klarer Markierung */
+.tabbar { border-color: rgba(255, 255, 255, 0.75); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, var(--shadow-md); }
+.tab { color: var(--muted); }
+.tab.active { color: var(--accent-strong); }
+.tab.active svg { transform: translateY(-1px) scale(1.06); }
+.tab:active svg { transform: scale(0.9); }
+
+/* Kopf: Glocke und Profil kleiner und leiser */
+.bell-btn, .profile-btn { box-shadow: var(--shadow-sm); }
+
+/* ---------- Heute ---------- */
+/* Häufige Aktionen: runde Kurzbefehle statt weiterer Karten */
+.today-actions { gap: var(--sp-1); }
+.today-action {
+  min-height: 0; padding: var(--sp-1) 0; gap: var(--sp-1-5);
+  background: none; border: none; box-shadow: none; color: var(--text);
+  font-size: var(--fs-xs); font-weight: 600;
+}
+.today-action-emoji {
+  width: 52px; height: 52px; border-radius: 18px; font-size: 22px;
+  background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+}
+.today-action:active .today-action-emoji { background: var(--accent-soft); }
+.ring-board { background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.board-count { font-size: var(--fs-2xl); }
+.today-head h2 { font-size: var(--fs-xl); }
+
+/* Trainingskarte: das Wichtigste des Tages als dunkle Oliv-Fläche */
+.wo-hero { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-5); }
+.wo-hero .btn { width: 100%; margin-top: var(--sp-2); }
+.wo-hero-title { font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+.wo-hero-sub { color: var(--muted); }
+.wo-hero-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1-5); }
+.wo-hero-tags li { padding: var(--sp-0-75) var(--sp-2-5); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-strong); font-size: var(--fs-sm); font-weight: 600; }
+.wo-hero-meta { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--muted); font-size: var(--fs-md); font-weight: 500; }
+.wo-hero-meta .icon { margin-right: var(--sp-1); }
+.wo-hero.today, .wo-hero.running { background: var(--hero-bg); border-color: transparent; color: var(--hero-text); box-shadow: var(--shadow-md); }
+.wo-hero.today .eyebrow, .wo-hero.running .eyebrow, .wo-hero.today .wo-hero-meta { color: var(--hero-muted); }
+.wo-hero.today .wo-hero-tags li { background: var(--hero-chip); color: var(--hero-text); }
+.wo-hero.today .btn, .wo-hero.running .btn { background: var(--hero-text); color: var(--hero-bg); box-shadow: none; }
+.wo-hero.today :focus-visible, .wo-hero.running :focus-visible { outline-color: var(--hero-text); }
+.live-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border-radius: 50%; background: #C9D7A6; vertical-align: 0.05em; animation: live 1.6s ease-in-out infinite; }
+@keyframes live { 50% { opacity: 0.35; } }
+
+/* ---------- Training ---------- */
+.plan-actions { flex: 0 0 auto; gap: var(--sp-3); }
+.plan-actions > * { flex: 0 0 auto; white-space: nowrap; }
+.card-head:has(.plan-actions) { flex-wrap: wrap; row-gap: 0; }
+.card-head:has(.plan-actions) .card-title { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.card-head:has(.plan-actions) .plan-actions { margin-left: auto; }
+/* Sätze: Werte groß, erledigte Zeilen ruhig hervorgehoben */
+.set-row input { font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.set-row.done input { background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); -webkit-text-fill-color: var(--accent-strong); }
+.set-row.done .check { animation: set-pop 0.32s var(--ease); }
+@keyframes set-pop { 0% { transform: scale(0.82); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.rest-bar { border-color: var(--border); box-shadow: var(--shadow-md); }
+
+/* ---------- Diagramme: Linie zeichnet sich ein ---------- */
+.chart-line, .lc-line { animation: line-in 0.8s var(--ease) both; }
+@keyframes line-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.chart-grid { stroke: var(--stone); stroke-dasharray: 2 4; }
+
+/* ---------- Erfolge: eine ruhige, wischbare Reihe ---------- */
+.ach-grid {
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  margin: 0 calc(-1 * var(--sp-4-5)); padding: 0 var(--sp-4-5) var(--sp-1); scroll-padding: 0 var(--sp-4-5);
+  scrollbar-width: none;
+  contain: paint; /* sonst wächst die Seite auf Mobilgeräten mit der Reihe in die Breite */
+}
+.ach-grid::-webkit-scrollbar { display: none; }
+.ach-tile { scroll-snap-align: start; min-height: 120px; border: 1px solid transparent; }
+.ach-tile:not(.done) { background: var(--bg); border-color: var(--border); }
+
+/* ---------- Rezepte: Magazin-Raster ---------- */
+.recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.recipe-grid .recipe-card { position: relative; flex-direction: column; border-radius: var(--radius); }
+.recipe-grid .recipe-open { flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; height: 100%; }
+.recipe-grid .recipe-emoji { flex: none; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; font-size: 52px; }
+.recipe-grid .recipe-main { padding: var(--sp-3) var(--sp-3) var(--sp-3-5); gap: var(--sp-1); }
+.recipe-grid .recipe-title { font-size: var(--fs-ui); font-weight: 700; letter-spacing: -0.01em; }
+.recipe-grid .recipe-meta { font-size: var(--fs-xs); line-height: 1.4; }
+.recipe-grid .recipe-cat { font-size: var(--fs-2xs); }
+.recipe-grid .badges { margin-top: var(--sp-0-5); }
+.recipe-grid .badge { font-size: var(--fs-2xs); }
+.recipe-grid .heart {
+  position: absolute; top: var(--sp-2); right: var(--sp-2); width: 44px; height: 44px; min-height: 44px; flex: none;
+  border-radius: 50%; background: var(--tabbar-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: var(--shadow-sm);
+  display: grid; place-items: center; font-size: var(--fs-xl); line-height: 1;
+}
+/* Das erste Gericht groß, wie ein Aufmacher */
+.recipe-grid > li:first-child { grid-column: 1 / -1; }
+.recipe-grid > li:first-child .recipe-emoji { aspect-ratio: 16 / 9; font-size: 76px; }
+.recipe-grid > li:first-child .recipe-title { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.recipe-grid > li:first-child .recipe-meta { font-size: var(--fs-md); }
+.recipe-grid > li:first-child .recipe-main { padding: var(--sp-4); }
+@media (max-width: 339px) { .recipe-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Wir: zwei Personen nebeneinander ---------- */
+.duo { display: flex; flex-direction: column; gap: var(--sp-3); }
+.duo-people { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.duo-person { display: flex; align-items: center; gap: var(--sp-2-5); min-width: 0; }
+.duo-person.partner { flex-direction: row-reverse; text-align: right; }
+.duo-avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: var(--fs-lg); color: var(--hero-text); background: var(--accent-strong); }
+.duo-person.partner .duo-avatar { background: var(--terracotta); }
+.duo-text { display: flex; flex-direction: column; min-width: 0; }
+.duo-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo-value { font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.duo-bar { display: flex; gap: 3px; height: 10px; }
+.duo-bar span { min-width: 6px; border-radius: var(--radius-pill); }
+.duo-bar .me { background: var(--accent-strong); }
+.duo-bar .partner { background: var(--terracotta); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .chip, .today-action, .tool-row, .recipe-open, .catalog-open, .muscle-row, .done-row, .type-btn, .quick-tile, button.card, .tab svg { transition: none; }
+  .btn:active:not(:disabled), .chip:active, .today-action:active, .type-btn:active, .quick-tile:active, button.card:active,
+  .tool-row:active, .recipe-open:active, .catalog-open:active, .muscle-row:active, .done-row:active, .tab.active svg, .tab:active svg { transform: none; }
+  .set-row.done .check, .chart-line, .lc-line, .live-dot { animation: none; }
+}
 /* =====================================================================
    Dunkelmodus (2026-12-23): folgt der Einstellung des Geräts. Warme
    dunkle Töne statt Schwarz; Knöpfe hell-oliv mit dunkler Schrift.
@@ -2772,13 +2984,15 @@ ul.plain.muscle-list li { padding: 0; }
     --accent-glow-0: rgba(154, 171, 116, 0);
     --btn-grad: var(--accent-strong);
     --btn-flat: var(--accent-strong);
+    --stone: #3A332B;
+    --terracotta: #D08A66;
+    --hero-bg: #3A4528;
+    --hero-text: #F4F0E6;
+    --hero-muted: rgba(244, 240, 230, 0.78);
   }
-  body {
-    background:
-      radial-gradient(110% 50% at 100% 0%, rgba(154, 171, 116, 0.08) 0%, rgba(154, 171, 116, 0) 60%),
-      var(--bg);
-    background-attachment: fixed;
-  }
+  body { background: var(--bg); }
+  .duo-avatar { color: var(--accent-text); }
+  .tabbar { border-color: var(--border); }
   .btn, .fab { box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.6); }
   .btn.secondary { box-shadow: var(--shadow-sm); }
   .btn.danger { box-shadow: none; }

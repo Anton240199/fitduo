@@ -36,8 +36,8 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         // passend zu --bg in src/index.css
-        background_color: '#F5EFE6',
-        theme_color: '#F5EFE6',
+        background_color: '#F7F3EC',
+        theme_color: '#F7F3EC',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

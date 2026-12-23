@@ -291,7 +291,7 @@ export default function TodayPage({ profile, partner: anyPartner, solo, onAction
     if (!rings.raw || !src) return null;
     const doneToday = src.workoutDays.has(day0);
     const e = rings.raw.events.find((x) => x.kind === 'training' && (x.event_date > day0 || (x.event_date === day0 && !doneToday)));
-    return e ? { date: e.event_date, title: e.title } : null;
+    return e ? { date: e.event_date, title: e.title, planId: e.plan_id } : null;
   }, [rings.raw, src, day0]);
 
   // ---------- Deine Woche: Kalender, Trainingstage, Erledigtes, Wochenziel ----------

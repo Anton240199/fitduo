@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react';
 import RingGraphic, { type Tone } from './RingGraphic';
+import { supabase } from '../../lib/supabase';
+import { exerciseMeta, MUSCLE_LABELS, type Muscle } from '../../lib/exerciseCatalog';
+import type { PlanExercise } from '../../lib/types';
 import { closedCount, isClosed, plannedCount, type NextStep, type Ring, type WeekDay } from '../../lib/rings';
 import { WEEKDAYS, formatDateB } from '../../lib/habits';
 import { formatDay } from '../../lib/format';
 import type { Activity } from '../../lib/types';
-import { plural } from '../../lib/text';
+import { count, plural } from '../../lib/text';
 import { Glyph } from '../Icon';
 
 const TONES: Tone[] = [1, 2, 3, 4];
@@ -78,38 +82,83 @@ export function NextUp({ next, allClosed, onAction }: { next: NextStep | null; a
 export interface PlannedWorkout {
   date: string;
   title: string | null;
+  planId?: string | null;
+}
+
+interface PlanInfo {
+  muscles: string[];
+  minutes: number;
+  exercises: number;
+}
+
+/** Muskeln und geschätzte Dauer eines Plans (nur lesen, nichts speichern) */
+function usePlanInfo(planId: string | null | undefined): PlanInfo | null {
+  const [info, setInfo] = useState<PlanInfo | null>(null);
+  useEffect(() => {
+    if (!planId) return setInfo(null);
+    let alive = true;
+    supabase
+      .from('plan_exercises')
+      .select('*')
+      .eq('plan_id', planId)
+      .then(({ data, error }) => {
+        if (!alive || error || !data?.length) return;
+        const rows = data as PlanExercise[];
+        const count = new Map<string, number>();
+        let sec = 0;
+        for (const r of rows) {
+          for (const m of exerciseMeta(r.name)?.primary ?? []) count.set(m, (count.get(m) ?? 0) + r.sets);
+          sec += r.sets * (40 + (r.rest_seconds ?? 90));
+        }
+        const muscles = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m]) => MUSCLE_LABELS[m as Muscle]);
+        setInfo({ muscles, minutes: Math.max(10, Math.round(sec / 300) * 5), exercises: rows.length });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [planId]);
+  return info;
 }
 
 /** Nächstes geplantes Workout (oder laufendes) mit Start-Button */
 export function NextWorkout({ running, planned, doneToday, today, onStart, onPlan }: { running: string | null | false; planned: PlannedWorkout | null; doneToday: boolean; today: string; onStart: () => void; onPlan: () => void }) {
+  const info = usePlanInfo(running === false ? planned?.planId : null);
   if (running !== false)
     return (
-      <section className="card next-workout">
-        <div>
-          <div className="card-title">Workout läuft</div>
-          <div className="muted small">{running ?? 'Freies Training'}</div>
-        </div>
+      <section className="card wo-hero running" aria-label="Workout läuft">
+        <span className="eyebrow"><span className="live-dot" aria-hidden="true" /> Läuft gerade</span>
+        <div className="wo-hero-title">{running ?? 'Freies Training'}</div>
         <button className="btn" onClick={onStart}>Fortsetzen</button>
       </section>
     );
   if (!planned)
     return (
-      <section className="card next-workout">
-        <div>
-          <div className="card-title"><Glyph e="🏋️" /> {doneToday ? 'Training erledigt' : 'Nächstes Workout'}</div>
-          <div className="muted small">Noch kein Training im Kalender geplant.</div>
-        </div>
+      <section className="card wo-hero quiet" aria-label="Nächstes Workout">
+        <span className="eyebrow">{doneToday ? 'Training erledigt' : 'Nächstes Workout'}</span>
+        <div className="wo-hero-sub">Noch kein Training im Kalender geplant.</div>
         <button className="btn secondary" onClick={onPlan}>Planen</button>
       </section>
     );
-  const when = planned.date === today ? 'heute' : formatDateB(planned.date, { weekday: 'long', day: 'numeric', month: 'short' });
+  const isToday = planned.date === today;
+  const when = isToday ? 'Heute geplant' : `Geplant für ${formatDateB(planned.date, { weekday: 'long', day: 'numeric', month: 'short' })}`;
   return (
-    <section className="card next-workout">
-      <div>
-        <div className="card-title"><Glyph e="🏋️" /> {planned.title ?? 'Training'}</div>
-        <div className="muted small">Geplant {when}</div>
-      </div>
-      <button className={planned.date === today ? 'btn' : 'btn secondary'} onClick={onStart}>Starten</button>
+    <section className={`card wo-hero${isToday ? ' today' : ''}`} aria-label="Nächstes Workout">
+      <span className="eyebrow">{when}</span>
+      <div className="wo-hero-title">{planned.title ?? 'Training'}</div>
+      {info && (
+        <>
+          {info.muscles.length > 0 && (
+            <ul className="wo-hero-tags" aria-label="Muskelgruppen">
+              {info.muscles.map((m) => <li key={m}>{m}</li>)}
+            </ul>
+          )}
+          <div className="wo-hero-meta num">
+            <span><Glyph e="⏱️" /> ca. {info.minutes}&nbsp;min</span>
+            <span><Glyph e="🏋️" /> {count(info.exercises, 'Übung', 'Übungen')}</span>
+          </div>
+        </>
+      )}
+      <button className={isToday ? 'btn' : 'btn secondary'} onClick={onStart}>Workout starten</button>
     </section>
   );
 }
