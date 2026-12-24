@@ -44,6 +44,7 @@ export default function AuthPage() {
 
   return (
     <div className="page center">
+      <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={72} height={72} />
       <h1 className="brand">FitDuo</h1>
       <form className="card stack" onSubmit={submit}>
         <div className="segmented">

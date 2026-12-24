@@ -2264,6 +2264,7 @@ input[type='range']::-moz-range-thumb { background: var(--card); border: 2px sol
 }
 /* Anmeldung: Marke mittig und größer */
 .brand { padding-right: 0 !important; font-size: 44px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: var(--sp-2); }
+.brand-mark { display: block; margin: 0 auto var(--sp-2); width: 72px; height: 72px; border-radius: 18px; box-shadow: var(--shadow-md); }
 
 /* Linien-Icons statt Emojis */
 .icon { display: inline-block; flex: none; vertical-align: -0.14em; overflow: visible; }
